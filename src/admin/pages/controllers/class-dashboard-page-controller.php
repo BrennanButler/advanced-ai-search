@@ -24,20 +24,12 @@ class Dashboard_Page_Controller extends Abstract_Page_Controller implements Admi
 	}
 
 	public static function render_dashboard_page() {
-		$integration_manager = WooSearch::get_instance()->get_integration_manager();
-		$collection_blueprint_registry = $integration_manager->get_collection_blueprint_registry();
-		$collection_blueprints = $collection_blueprint_registry->get_all();
-
-		global $wpdb;
-
-		$data_collection_storage = new WP_Collection_Storage( $wpdb );
-		$data_collections = $data_collection_storage->get_all_collections();
+		$data_collections = get_all_data_collections();
 
 		self::render_page(
 			__DIR__ . '/../views/view-dashboard.php', 
 			compact(
 				array(
-					'collection_blueprints',
 					'data_collections'
 				)
 			)

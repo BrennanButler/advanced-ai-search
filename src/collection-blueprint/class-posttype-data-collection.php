@@ -2,11 +2,12 @@
 /**
  * PostType collection blueprint for core and custom WordPress post types.
  *
- * @package WooSearch\CollectionBlueprints
+ * @package WooSearch\CollectionBlueprint
  */
 
-namespace WooSearch\CollectionBlueprints;
+namespace WooSearch\CollectionBlueprint;
 
+use Override;
 use WooSearch\Integrations\Abstract_Collection_Blueprint_Integration;
 use WooSearch\RecordModel\PostType_Record_Model;
 use WooSearch\Integrations\Collection_Blueprint_Integration_Interface;
@@ -23,26 +24,19 @@ class PostType_Collection_Blueprint extends Abstract_Collection_Blueprint implem
 	 *
 	 * @var string
 	 */
-	protected static string $post_type;
+	protected string $post_type;
 
-	/**
-	 * Constructor.
-	 *
-	 * @param string  $name The name of the collection blueprint.
-	 * @param string  $record_prefix The record prefix.
-	 * @param string  $post_type The post type to use for this collection blueprint.
-	 * @param boolean $forward_to_replicas Whether to forward the settings to replica collection blueprints.
-	 */
-	public static function init( $blueprint_settings ): void {
-
-		self::$post_type     = 'post';
+	public function __construct( array $blueprint_settings ) {
+		$this->post_type     = 'post';
 
 		if ( isset( $blueprint_settings['post_type'] ) ) {
-			self::$post_type = $blueprint_settings['post_type'];
+			$this->post_type = $blueprint_settings['post_type'];
 		}
 
-		self::$record        = new PostType_Record_Model();
-		self::$record_prefix = 'wp_';
+		$this->record        =  PostType_Record_Model::class;
+		$this->record_prefix = 'wp_';
+
+		return parent::__construct( $blueprint_settings );
 	}
 
 	/**
@@ -50,7 +44,7 @@ class PostType_Collection_Blueprint extends Abstract_Collection_Blueprint implem
 	 *
 	 * @return array
 	 */
-	public static function get_ranking(): array {
+	public function get_ranking(): array {
 		return array(
 			'desc(post_date)',
 			'typo',
@@ -69,7 +63,7 @@ class PostType_Collection_Blueprint extends Abstract_Collection_Blueprint implem
 	 *
 	 * @return array
 	 */
-	public static function get_searchable_attributes(): array {
+	public function get_searchable_attributes(): array {
 
 		$attributes = self::$record::get_attributes();
 
@@ -92,7 +86,7 @@ class PostType_Collection_Blueprint extends Abstract_Collection_Blueprint implem
 	 *
 	 * @return string
 	 */
-	public static function get_record(): string {
+	public function get_record(): string {
 		return PostType_Record_Model::class;
 	}
 
@@ -103,7 +97,7 @@ class PostType_Collection_Blueprint extends Abstract_Collection_Blueprint implem
 	 * @param integer $per_page The amount of records to retrieve per page.
 	 * @return array
 	 */
-	public static function fetch_records( int $page, $per_page = 100 ): array {
+	public function fetch_records( int $page, $per_page = 100 ): array {
 
 		$records = new \WP_Query(
 			array(
@@ -135,15 +129,15 @@ class PostType_Collection_Blueprint_Integration extends Abstract_Collection_Blue
 
 	public function __construct()
 	{
-		$this->slug = "post_type_index";
-		$this->name = "Post type index";
-		$this->description = "My description";
-
-		
-		$this->index_class = PostType_Collection_Blueprint::class;
+		return parent::__construct(
+			"post_type_index", // slug
+			"Post type index", // name,
+			"My description", // description
+			PostType_Collection_Blueprint::class // blueprint_class
+		);
 	}
 
-	public function get_blueprint_settings(): array {
+	public function get_blueprint_settings_schema(): array {
 
 		$registered_post_types = get_post_types( array(), 'objects' );
 
@@ -170,38 +164,9 @@ class PostType_Collection_Blueprint_Integration extends Abstract_Collection_Blue
 			)
 		);
 	}
-
-	public function register_rest_routes(): void
-	{
-		parent::register_rest_routes();
-
-		remove_action("index_type_integration_register_rest_routes_post_type_index", "register_fetch_records_route");
-
-		register_rest_route(
-			'advanced-ai-search/v1',
-			'/integration/index/' . $this->slug . '/records/(?P<post_type>\w+)/(?P<page>\d+)/(?P<per_page>\d+)',
-			array(
-				'methods' => 'GET',
-				'callback' => array($this, '_fetch_post_type_records_route'),
-				'permission_callback' => '__return_true'
-			)
-		);
-	}
-
-	protected function _fetch_post_type_records_route( WP_REST_Request $request ) {
-		$page = $request->get_param('page');
-		$per_page = $request->get_param('per_page');
-		$post_type = $request->get_param("post_type");
-
-		$index = new $this->index_class( $post_type );
-
-		return $index->fetch_records( intval($page), intval($per_page) );
-	}
 }
 
 add_action( 'woo_search_register_collection_blueprints', function ( Collection_Blueprint_Integrations_Registry $collection_blueprint_registry ) {
-
-
 	$collection_blueprint_registry->register(
 		new PostType_Collection_Blueprint_Integration()
 	);

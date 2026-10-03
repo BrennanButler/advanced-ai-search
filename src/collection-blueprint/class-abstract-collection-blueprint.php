@@ -2,13 +2,12 @@
 /**
  * An abstract collection blueprint
  *
- * @package WooSearch\CollectionBlueprints
+ * @package WooSearch\CollectionBlueprint
  */
 
-namespace WooSearch\CollectionBlueprints;
+namespace WooSearch\CollectionBlueprint;
 
-use Exception;
-use WooSearch\CollectionBlueprints\Collection_Blueprint_Interface;
+use WooSearch\CollectionBlueprint\Collection_Blueprint_Interface;
 
 /**
  * Abstract collection blueprint
@@ -21,52 +20,58 @@ abstract class Abstract_Collection_Blueprint implements Collection_Blueprint_Int
 	 *
 	 * @var string
 	 */
-	protected static string $name;
+	protected string $name;
 
 	/**
 	 * The slug of the Collection Blueprint.
 	 *
 	 * @var string
 	 */
-	protected static string $slug;
+	protected string $slug;
 
 	/**
 	 * An array of Collection_Blueprint_Interface objects.
 	 *
 	 * @var array
 	 */
-	protected static array $replicas;
+	protected array $replicas;
 
 	/**
 	 * Whether to forward settings to replicas.
 	 *
 	 * @var boolean
 	 */
-	protected static bool $forward_to_replicas;
+	protected bool $forward_to_replicas;
 
 	/**
 	 * The record class.
 	 *
 	 * @var string
 	 */
-	protected static $record;
+	protected $record;
 
 	/**
 	 * The record prefix. This is used primarily for the unique objectId assigned to each record.
 	 *
 	 * @var string
 	 */
-	protected static string $record_prefix;
+	protected string $record_prefix;
 
-	protected static $collection_settings;
+	protected array $blueprint_settings;
+
+	public function __construct( array $blueprint_settings ) {
+		$this->blueprint_settings = $blueprint_settings;
+		$this->slug = "unkown-collection-blueprint";
+		$this->name = "Unkown Collection Blueprint";
+	}
 
 	/**
 	 * Get the name of the collection blueprint.
 	 *
 	 * @return string
 	 */
-	public static function get_name(): string {
-		return self::$name;
+	public function get_name(): string {
+		return $this->name;
 	}
 
 	/**
@@ -74,20 +79,21 @@ abstract class Abstract_Collection_Blueprint implements Collection_Blueprint_Int
 	 *
 	 * @return string
 	 */
-	public static function get_slug(): string {
-		return self::$slug;
+	public function get_slug(): string {
+		return $this->slug;
 	}
 
-	public static function get_collection_settings(): array {
-		return self::$collection_settings;
+	public function get_blueprint_settings(): array {
+		return $this->blueprint_settings;
 	}
+
 	/**
 	 * Get the attributes that can be searched.
 	 *
 	 * @return array
 	 */
-	public static function get_searchable_attributes(): array {
-		return self::$record::get_attributes();
+	public function get_searchable_attributes(): array {
+		return $this->record::get_attributes();
 	}
 
 	/**
@@ -95,8 +101,8 @@ abstract class Abstract_Collection_Blueprint implements Collection_Blueprint_Int
 	 *
 	 * @return string
 	 */
-	public static function get_record_prefix(): string {
-		return self::$record_prefix;
+	public function get_record_prefix(): string {
+		return $this->record_prefix;
 	}
 
 	/**
@@ -104,9 +110,9 @@ abstract class Abstract_Collection_Blueprint implements Collection_Blueprint_Int
 	 *
 	 * @return array
 	 */
-	public static function get_attributes_for_faceting(): array {
+	public function get_attributes_for_faceting(): array {
 
-		$attributes_available = self::$record::get_attributes_available_for_faceting();
+		$attributes_available = $this->record::get_attributes_available_for_faceting();
 
 		/**
 		 *
@@ -123,8 +129,8 @@ abstract class Abstract_Collection_Blueprint implements Collection_Blueprint_Int
 	 * @param Collection_Blueprint_Interface $replica The replica index to add.
 	 * @return void
 	 */
-	public static function add_replica( Collection_Blueprint_Interface $replica ): void {
-		self::$replicas[] = $replica;
+	public function add_replica( Collection_Blueprint_Interface $replica ): void {
+		$this->replicas[] = $replica;
 	}
 
 	/**
@@ -132,8 +138,8 @@ abstract class Abstract_Collection_Blueprint implements Collection_Blueprint_Int
 	 *
 	 * @return array
 	 */
-	public static function get_replicas(): array {
-		return self::$replicas;
+	public function get_replicas(): array {
+		return $this->replicas;
 	}
 
 	/**
@@ -141,7 +147,7 @@ abstract class Abstract_Collection_Blueprint implements Collection_Blueprint_Int
 	 *
 	 * @return boolean
 	 */
-	public static function forward_to_replicas(): bool {
-		return self::$forward_to_replicas;
+	public function forward_to_replicas(): bool {
+		return $this->forward_to_replicas;
 	}
 }

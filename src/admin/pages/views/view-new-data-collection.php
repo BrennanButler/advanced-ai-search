@@ -48,7 +48,9 @@ if ( ! isset( $collection_blueprints ) ) {
 <div class="wrap">
 	<h1>New Data Collection</h1>
 	<p>Choose a blueprint and create a collection that can power intelligent data experiences.
-	<form method="post" action="">
+	<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
+		<input type="hidden" name="action" value="create_data_collection">
+		<?php wp_nonce_field( 'create_data_collection' ); ?>
 		<div class="collection-details settings-card">
 			<div class="settings-card__header">
 				<h2>Collection Details</h2>
@@ -70,28 +72,18 @@ if ( ! isset( $collection_blueprints ) ) {
 					<legend><span>Select a starting point for your data collection to pre-configure records and syncing.</span></legend>
 					<?php foreach ( $collection_blueprints as $blueprint ) : ?>
 						<label>
-							<input type="radio" name="collection_blueprint" value="<?php echo esc_attr( $blueprint->get_name() ); ?>" required>
+							<input type="radio" name="collection_blueprint" value="<?php echo esc_attr( $blueprint->get_slug() ); ?>" required>
 							<?php echo esc_html( $blueprint->get_name() ); ?>
 							<?php echo esc_html( $blueprint->get_description() ); ?>
-							<?php 
-								$blueprint_class = $blueprint->get_blueprint_class();
-								$blueprint_class::init( array() );
-								if ( class_exists( $blueprint_class ) ) :
-									$searchable_attributes = $blueprint_class::get_searchable_attributes();
-							?>
-							<ul>
-								<?php foreach ( $searchable_attributes as $attribute ) : ?>
-									<li><?php echo esc_html( $attribute ); ?></li>
-								<?php endforeach; ?>
-							</ul>
+							
 							<?php
-									$blueprint_settings = $blueprint->get_blueprint_settings();
-									if ( ! empty( $blueprint_settings ) ) :
-										foreach ( $blueprint_settings as $setting ) : ?>
+									$blueprint_settings_schema = $blueprint->get_blueprint_settings_schema();
+									if ( ! empty( $blueprint_settings_schema ) ) :
+										foreach ( $blueprint_settings_schema as $setting ) : ?>
 											<?php echo render_collection_blueprint_setting( $setting ); ?>
 										<?php endforeach;
 									endif;
-								endif;
+								
 							?>
 						</label><br>
 					<?php endforeach; ?>

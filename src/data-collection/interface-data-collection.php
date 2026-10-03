@@ -2,7 +2,7 @@
 
 namespace WooSearch\DataCollection;
 
-use WooSearch\CollectionBlueprints\Collection_Blueprint_Interface;
+use WooSearch\Integrations\Collection_Blueprint_Integration_Interface;
 
 interface Data_Collection_Interface {
 
@@ -13,11 +13,15 @@ interface Data_Collection_Interface {
 	 */
 	public function get_name(): string;
 
+	public function get_slug(): string;
+
+	public function get_id(): int;
+
 	/**
 	 * Get the collection blueprint associated with this data collection.
 	 *
-	 * @return Collection_Blueprint_Interface
+	 * @return Collection_Blueprint_Integration_Interface
 	 */
-	public function get_collection_blueprint(): Collection_Blueprint_Interface;
+	public function get_collection_blueprint_integration(): Collection_Blueprint_Integration_Interface;
 
 }

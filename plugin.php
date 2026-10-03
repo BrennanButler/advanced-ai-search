@@ -19,7 +19,6 @@ define('PLUGIN_ABSPATH_DIR', __DIR__);
 define('PLUGIN_ABSPATH', __FILE__);
 
 use WooSearch\Admin\Admin_Pages;
-use WooSearch\Admin\Admin_React_App;
 use WooSearch\Rest\Api;
 use WooSearch\Integrations\Integration_Manager;
 
@@ -29,8 +28,8 @@ require_once __DIR__ . '/vendor/autoload.php';
 
 require_once __DIR__ . '/src/record-model/data-source/data-sources.php';
 
-require_once __DIR__ . '/src/collection-blueprints/class-posttype-data-collection.php';
-require_once __DIR__ . '/src/collection-blueprints/class-woo-product-data-collection.php';
+require_once __DIR__ . '/src/collection-blueprint/class-posttype-data-collection.php';
+require_once __DIR__ . '/src/collection-blueprint/class-woo-product-data-collection.php';
 
 require_once __DIR__ . '/includes/helpers.php';
 
@@ -99,7 +98,6 @@ add_action('plugins_loaded', function () {
 	$woo_search->init();
 
 	Admin_Pages::setup_pages();
-	Admin_React_App::setup_react_app();
 
 	Api::setup();
 }, 1);
@@ -134,7 +132,7 @@ register_activation_hook(__FILE__, function () {
 function advanced_ai_search_register_blocks()
 {
 
-	$block_dir = __DIR__ . '/build/Blocks';
+	$block_dir = __DIR__ . '/build/blocks';
 	$block_dirs = array_diff(
 		scandir($block_dir),
 		array('..', '.')

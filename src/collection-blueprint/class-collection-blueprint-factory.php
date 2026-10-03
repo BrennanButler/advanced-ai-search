@@ -1,10 +1,10 @@
 <?php
 
-namespace WooSearch\CollectionBlueprints;
+namespace WooSearch\CollectionBlueprint;
 
 use WooSearch\WooSearch;
 
-use WooSearch\CollectionBlueprints\Collection_Blueprint_Interface;
+use WooSearch\CollectionBlueprint\Collection_Blueprint_Interface;
 
 use Exception;
 

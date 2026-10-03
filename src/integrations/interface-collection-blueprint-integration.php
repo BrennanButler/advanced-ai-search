@@ -7,6 +7,8 @@
 
 namespace WooSearch\Integrations;
 
+use WooSearch\CollectionBlueprint\Collection_Blueprint_Interface;
+
 interface Collection_Blueprint_Integration_Interface {
 
     public function get_name(): string;
@@ -15,13 +17,11 @@ interface Collection_Blueprint_Integration_Interface {
 
     public function get_description(): string;
 
-    public function get_options(): array;
-
-    public function index_supports(): array;
-
-    public function get_blueprint_class(): string;
-
-    public function register_rest_routes() : void;
+    public function get_blueprint(): Collection_Blueprint_Interface;
     
+    public function get_blueprint_settings_schema(): array;
+
     public function get_blueprint_settings(): array;
+
+    public function set_blueprint_settings( array $settings ): void;
 }

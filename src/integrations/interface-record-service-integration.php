@@ -17,7 +17,7 @@ interface Record_Service_Integration_Interface {
 
     public function get_options(): array;
 
-    public function index_supports(): array;
+    public function blueprint_supports(): array;
 
     public function register_rest_routes() : void;
 }

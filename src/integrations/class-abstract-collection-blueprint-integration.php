@@ -6,8 +6,9 @@
 
 namespace WooSearch\Integrations;
 
-
+use Override;
 use WP_REST_Request;
+use WooSearch\CollectionBlueprint\Collection_Blueprint_Interface;
 
 
 /**
@@ -23,9 +24,21 @@ abstract class Abstract_Collection_Blueprint_Integration implements Collection_B
 
 	protected array $options = array();
 
-	protected array $index_supports = array();
+	protected array $blueprint_supports = array();
 
-	protected string $index_class;
+	protected string $blueprint_class;
+
+	protected array $blueprint_settings = array();
+
+	
+	public function __construct(  string $slug, string $name, string $description, string $blueprint_class, $blueprint_settings = array() )
+	{
+		$this->slug = $slug;
+		$this->name = $name;
+		$this->description = $description;
+		$this->blueprint_class = $blueprint_class;
+		$this->blueprint_settings = $blueprint_settings;
+	}
 
 	public function get_slug(): string
 	{
@@ -41,18 +54,18 @@ abstract class Abstract_Collection_Blueprint_Integration implements Collection_B
 		return $this->description;
 	}
 
-	public function get_options() : array {
-		return $this->options;
+	public function get_blueprint_settings(): array {
+		return $this->blueprint_settings;
 	}
 
-	public function index_supports(): array
-	{
-		return $this->index_supports;
+	public function set_blueprint_settings(array $settings): void {
+		$this->blueprint_settings = $settings;
 	}
 
-	public function get_blueprint_class(): string
-	{
-		return $this->index_class;
+
+	public function get_blueprint(): Collection_Blueprint_Interface{
+		$instance = $this->blueprint_class;
+		return new $instance( $this->get_blueprint_settings() );
 	}
 
 	public function register_rest_routes(): void
@@ -78,8 +91,13 @@ abstract class Abstract_Collection_Blueprint_Integration implements Collection_B
 		$page = $request->get_param('page');
 		$per_page = $request->get_param('per_page');
 
-		$index = new $this->index_class();
+		$blueprint = new $this->blueprint_class();
 
-		return $index->fetch_records( intval($page), intval($per_page) );
+		return $blueprint->fetch_records( intval($page), intval($per_page) );
+	}
+
+	public function __toString()
+	{
+		return $this->slug;
 	}
 }

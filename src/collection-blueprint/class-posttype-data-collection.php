@@ -164,14 +164,16 @@ class PostType_Collection_Blueprint_Integration extends Abstract_Collection_Blue
 				'description' => 'The post type to use for this collection blueprint.',
 				'default' => 'post',
 				'required' => true,
-				'options' => array_map(
-					function ( $post_type ) {
-						return array(
-							'value' => $post_type->name,
-							'label' => $post_type->label,
-						);
-					},
-					$registered_post_types
+				'options' => array_values(
+					array_map(
+						function ( $post_type ) {
+							return array(
+								'value' => $post_type->name,
+								'label' => $post_type->label,
+							);
+						},
+						$registered_post_types
+					)
 				)
 			)
 		);

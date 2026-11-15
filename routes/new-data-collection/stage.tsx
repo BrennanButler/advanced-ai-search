@@ -219,19 +219,24 @@ export const stage = () => {
 		}
 
 		return selectedBlueprint.settings_schema.map( ( setting ) => {
+			const isSelect =
+				setting.type === 'select' && Array.isArray( setting.options );
+
 			const field = {
 				id: setting.key,
 				type: 'text',
 				label: setting.label,
 				description: setting.description ?? '',
 				required: Boolean( setting.required ),
-				elements:
-					setting.type === 'select' && Array.isArray( setting.options )
-						? setting.options.map( ( option ) => ( {
+				...( isSelect
+					? {
+							Edit: 'select' as const,
+							elements: setting.options.map( ( option ) => ( {
 								value: String( option.value ),
 								label: option.label,
-						  } ) )
-						: undefined,
+							} ) ),
+					  }
+					: {} ),
 				getValue: ( {
 					item,
 				}: {

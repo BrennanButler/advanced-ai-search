@@ -1,6 +1,8 @@
 /vendor/
 /node_modules/
 /build/
+/packages/*/build/
+/packages/*/build-module/
 /coverage/
 .vscode/
 package-lock.json

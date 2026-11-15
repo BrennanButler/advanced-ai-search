@@ -1,4 +1,5 @@
 {
+    "version": "0.0.1",
     "main": "src/index.js",
     "scripts": {
         "wp-env:start": "wp-env start --xdebug=coverage",
@@ -6,19 +7,34 @@
         "test:unit:debug": "wp-env run tests-cli --env-cwd=wp-content/plugins/advanced-ai-search ./vendor/bin/phpunit --configuration phpunit.xml --debug",
         "test:codestandards": "./vendor/bin/phpcs --ignore=*/vendor/*,*/tests/* --standard=WooCommerce-Core .",
         "test:phpstan": "./vendor/bin/phpstan analyse -c phpstan.neon",
-        "build": "wp-scripts build",
-        "build:all": "./build.sh",
-        "start": "wp-scripts start"
+        "build": "wp-build",
+        "build:blocks": "wp-scripts build",
+        "build:all": "npm run build:blocks && npm run build",
+        "start": "wp-build --watch",
+        "start:blocks": "wp-scripts start"
+    },
+    "wpPlugin": {
+        "name": "advanced_ai_search",
+        "scriptGlobal": "advancedAiSearch",
+        "packageNamespace": "advanced-ai-search",
+        "handlePrefix": "advanced-ai-search",
+        "pages": [
+            "advanced-ai-search"
+        ]
     },
     "devDependencies": {
         "@types/wordpress__block-editor": "^15.0.6",
+        "@wordpress/api-fetch": "^8.1.0",
+        "@wordpress/build": "^0.27.0",
+        "@wordpress/env": "^10.39.0",
         "@wordpress/eslint-plugin": "^22.22.0",
         "@wordpress/prettier-config": "^4.48.0",
+        "@wordpress/route": "^0.25.0",
         "@wordpress/scripts": "^30.27.0",
         "eslint-config-prettier": "^10.1.8"
     },
     "dependencies": {
-        "@wordpress/dataviews": "^4.22.0",
+        "@wordpress/dataviews": "^22.0.0",
         "algoliasearch": "^5.46.1",
         "instantsearch.js": "^4.85.2"
     }

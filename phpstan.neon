@@ -5,4 +5,4 @@ parameters:
 		- ./plugin.php
 
 	excludePaths:
-		- src/Admin/AdminApp/node_modules
+		- src/Admin/AdminApp/node_modules (?)

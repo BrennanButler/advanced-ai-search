@@ -34,7 +34,7 @@ class Data_Collection_Controller {
 		$optional_data_sources = is_array( $optional_data_sources ) ? $optional_data_sources : array();
 
 		try {
-			$collection_id = \New_Data_Collection_Page_Controller::create_collection_from_request(
+			$collection_id = \AdvancedAISearch\DataCollection\Data_Collection_Service::create_collection(
 				$collection_name,
 				$blueprint_slug,
 				$settings,

@@ -1,0 +1,8 @@
+{
+    "name": "@advanced-ai-search/admin",
+    "private": true,
+    "description": "Editor stores and admin support scripts for Advanced AI Search.",
+    "main": "build/index.cjs",
+    "module": "build-module/index.mjs",
+    "wpScript": true
+}

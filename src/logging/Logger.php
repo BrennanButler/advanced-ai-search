@@ -10,7 +10,7 @@ class Logger {
     }
     
     public static function debugLog( $message, $context = "" ) {
-        if ( defined("WP_DEBUG") && defined("WP_DEBUG_LOG") ) {
+        if ( defined("WP_DEBUG") && WP_DEBUG && defined("WP_DEBUG_LOG") && WP_DEBUG_LOG ) {
             error_log( $message . " - " . $context );
         }
     }

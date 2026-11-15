@@ -1,6 +1,6 @@
 <?php
 
-use AdvancedAISearch\DataCollection\Storage\WP_Collection_Storage;
+use AdvancedAISearch\Collections\Storage\WP_Collection_Repository;
 
 function render_inner_blocks( $block ) {
 	$inner_blocks = $block->parsed_block['innerBlocks'] ?? array();
@@ -32,11 +32,11 @@ function render_collection_blueprint_setting( $setting ) {
 	return ob_get_clean();
 }
 
-function get_all_data_collections() {
+function get_all_collections() {
 	global $wpdb;
 
-	$data_collection_storage = new WP_Collection_Storage( $wpdb );
-	$data_collections = $data_collection_storage->get_all_collections();
+	$collection_storage = new WP_Collection_Repository( $wpdb );
+	$collections = $collection_storage->get_all_collections();
 	
-	return $data_collections;
+	return $collections;
 }

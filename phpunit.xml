@@ -5,7 +5,7 @@
 	backupGlobals="false"
 	colors="true"
 	cacheResult="false"
-	xsi:noNamespaceSchemaLocation="https://schema.phpunit.de/10.5/phpunit.xsd">
+	xsi:noNamespaceSchemaLocation="https://schema.phpunit.de/9.5/phpunit.xsd">
 	<php>
 		<env name="WORDPRESS_TABLE_PREFIX" value="wp_" />
 	</php>

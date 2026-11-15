@@ -96,7 +96,9 @@ abstract class Abstract_Collection_Blueprint_Integration implements Collection_B
 			array(
 				'methods' => 'GET',
 				'callback' => array($this, '_fetch_records_route'),
-				'permission_callback' => '__return_true'
+				'permission_callback' => static function () {
+					return current_user_can( 'manage_options' );
+				},
 			)
 		);
 	}

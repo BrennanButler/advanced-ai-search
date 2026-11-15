@@ -5,7 +5,7 @@ namespace AdvancedAISearch\Rest\Controllers;
 use WP_REST_Request;
 use WP_REST_Response;
 
-class Data_Collection_Controller {
+class Collection_Controller {
 
 	public static function get_all() {
 		$collections = array_map(
@@ -19,7 +19,7 @@ class Data_Collection_Controller {
 					'blueprint_settings' => $blueprint->get_blueprint_settings(),
 				);
 			},
-			get_all_data_collections()
+			get_all_collections()
 		);
 
 		return new WP_REST_Response( array( 'data' => $collections ), 200 );
@@ -34,7 +34,7 @@ class Data_Collection_Controller {
 		$optional_data_sources = is_array( $optional_data_sources ) ? $optional_data_sources : array();
 
 		try {
-			$collection_id = \AdvancedAISearch\DataCollection\Data_Collection_Service::create_collection(
+			$collection_id = \AdvancedAISearch\Collections\Collection_Service::create(
 				$collection_name,
 				$blueprint_slug,
 				$settings,

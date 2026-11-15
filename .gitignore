@@ -5,6 +5,4 @@
 /packages/*/build-module/
 /coverage/
 .vscode/
-package-lock.json
-composer.lock
 .env

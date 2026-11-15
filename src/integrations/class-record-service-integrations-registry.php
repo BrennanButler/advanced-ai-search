@@ -55,9 +55,12 @@ class Record_Service_Integrations_Registry implements Iterator {
 		$filtered_integrations = array_filter(
 			$this->integrations,
 			function ( $integration ) use ( $slug ) {
-				return $slug === $integration->get_slug();
+				return is_object( $integration )
+					&& method_exists( $integration, 'get_slug' )
+					&& $slug === $integration->get_slug();
 			}
 		);
+		$filtered_integrations = array_values( $filtered_integrations );
 
 		if ( count( $filtered_integrations ) < 1 ) {
 			throw new Exception( "Attempted to retrieve an index type that doesn't exist" );

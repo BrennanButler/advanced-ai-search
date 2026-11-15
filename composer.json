@@ -5,7 +5,8 @@
         "wp-coding-standards/wpcs": "^3.1",
         "php-stubs/woocommerce-stubs": "^9.5",
         "php-stubs/wordpress-tests-stubs": "^6.7",
-        "phpstan/phpstan": "^2.1"
+        "phpstan/phpstan": "^2.1",
+        "woocommerce/woocommerce-sniffs": "^1.0"
     },
     "autoload": {
 
@@ -16,8 +17,7 @@
 
     },
     "require": {
-        "algolia/algoliasearch-client-php": "^4.0",
-        "woocommerce/woocommerce-sniffs": "^1.0"
+        "algolia/algoliasearch-client-php": "^4.0"
     },
     "config": {
         "allow-plugins": {

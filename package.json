@@ -1,6 +1,5 @@
 {
     "version": "0.0.1",
-    "main": "src/index.js",
     "scripts": {
         "wp-env:start": "wp-env start --xdebug=coverage",
         "test:unit": "wp-env run tests-cli --env-cwd=wp-content/plugins/advanced-ai-search ./vendor/bin/phpunit --configuration phpunit.xml --coverage-html coverage --coverage-filter src",

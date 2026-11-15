@@ -104,7 +104,7 @@ class PostType_Record_Model extends Abstract_Record_Model implements Record_Mode
 
 		$post_data_service = new Post_Data_Source( $post );
 
-		self::$data_source_registry->register_data_sources(
+		$this->data_source_registry->register_data_sources(
 			array(
 				'post_data_service'    => $post_data_service,
 				'categories_service'   => new Category_Data_Source( $post_id ),
@@ -139,11 +139,11 @@ class PostType_Record_Model extends Abstract_Record_Model implements Record_Mode
 
 		$post_id = gettype( $this->post ) === 'object' ? $this->post->ID : $this->post;
 
-		$post_data_service    = self::$data_source_registry->get( 'post_data_service' );
-		$categories_service   = self::$data_source_registry->get( 'categories_service' );
-		$tag_service          = self::$data_source_registry->get( 'tags_service' );
-		$thumbnail_service    = self::$data_source_registry->get( 'thumbnail_service' );
-		$reading_time_service = self::$data_source_registry->get( 'reading_time_service' );
+		$post_data_service    = $this->data_source_registry->get( 'post_data_service' );
+		$categories_service   = $this->data_source_registry->get( 'categories_service' );
+		$tag_service          = $this->data_source_registry->get( 'tags_service' );
+		$thumbnail_service    = $this->data_source_registry->get( 'thumbnail_service' );
+		$reading_time_service = $this->data_source_registry->get( 'reading_time_service' );
 
 		$post_parent_data = array();
 		$post_parent      = $post_data_service->get_post_parent();

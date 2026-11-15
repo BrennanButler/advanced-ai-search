@@ -6,18 +6,18 @@
  * controller. It is shared by the REST API and the admin UI, so it now lives
  * in its own service class.
  *
- * @package AdvancedAISearch\DataCollection
+ * @package AdvancedAISearch\Collections
  */
 
-namespace AdvancedAISearch\DataCollection;
+namespace AdvancedAISearch\Collections;
 
 use AdvancedAISearch\AdvancedAISearch;
-use AdvancedAISearch\DataCollection\Storage\WP_Collection_Storage;
+use AdvancedAISearch\Collections\Storage\WP_Collection_Repository;
 
 /**
- * Data_Collection_Service
+ * Collection_Service
  */
-class Data_Collection_Service {
+class Collection_Service {
 
 	/**
 	 * Create a data collection from a validated request payload.
@@ -31,7 +31,7 @@ class Data_Collection_Service {
 	 *
 	 * @throws \InvalidArgumentException When the input is invalid.
 	 */
-	public static function create_collection( string $collection_name, string $collection_blueprint_slug, array $blueprint_settings = array(), array $optional_data_sources = array() ): int {
+	public static function create( string $collection_name, string $collection_blueprint_slug, array $blueprint_settings = array(), array $optional_data_sources = array() ): int {
 		if ( empty( $collection_name ) || empty( $collection_blueprint_slug ) ) {
 			throw new \InvalidArgumentException( 'Fill out all fields' );
 		}
@@ -95,14 +95,14 @@ class Data_Collection_Service {
 
 		$collection_blueprint_integration->set_blueprint_settings( $validated_settings );
 
-		$data_collection = new Data_Collection(
+		$data_collection = new Collection(
 			$collection_name,
 			$collection_blueprint_integration
 		);
 
 		global $wpdb;
-		$data_collection_storage = new WP_Collection_Storage( $wpdb );
+		$data_collection_storage = new WP_Collection_Repository( $wpdb );
 
-		return $data_collection_storage->save_collection( $data_collection );
+		return $data_collection_storage->create( $data_collection );
 	}
 }

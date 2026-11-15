@@ -7,6 +7,8 @@
  * Description:     Advanced AI Search
  * Text Domain:     advanced-ai-search
  * Version:         0.0.1
+ * Requires at least: 6.6
+ * Requires PHP:      8.0
  *
  * @package AdvancedAISearch
  */
@@ -21,7 +23,7 @@ define('PLUGIN_ABSPATH', __FILE__);
 use AdvancedAISearch\Rest\Api;
 use AdvancedAISearch\Integrations\Integration_Manager;
 
-use AdvancedAISearch\DataCollection\Storage\WP_Collection_Storage;
+use AdvancedAISearch\Collections\Storage\WP_Collection_Repository;
 
 require_once __DIR__ . '/vendor/autoload.php';
 
@@ -29,7 +31,6 @@ require_once __DIR__ . '/build/build.php';
 
 require_once __DIR__ . '/src/integrations/interface-record-service-integration.php';
 require_once __DIR__ . '/src/record-model/data-source/data-sources.php';
-require_once __DIR__ . '/test-integration.php';
 
 require_once __DIR__ . '/src/collection-blueprint/interface-data-collection-blueprint.php';
 require_once __DIR__ . '/src/collection-blueprint/class-abstract-collection-blueprint.php';
@@ -113,21 +114,11 @@ function advanced_ai_search()
 $GLOBALS['advanced_ai_search'] = advanced_ai_search();
 
 
-add_action("init", function () {
-	register_post_type(
-		'woo_search_indicies',
-		array(
-			'label'  => 'Advanced AI Search Indices',
-			'public' => true,
-		)
-	);
-});
-
 register_activation_hook(__FILE__, function () {
 
 	global $wpdb;
 	
-	$collection_storage = new WP_Collection_Storage($wpdb);
+	$collection_storage = new WP_Collection_Repository($wpdb);
 	$collection_storage->setup_storage();
 });
 
@@ -141,18 +132,10 @@ function woo_search_register_blocks()
 		array('..', '.')
 	);
 
-	error_log("here are the block directories");
-	error_log(print_r($block_dirs, true));
-
 	foreach ($block_dirs as $block ) {
 
 		$block_entry = $block_dir . '/' . $block;
-		error_log("registering block " . $block_entry);
-		
-		$result = register_block_type($block_entry);
-
-		error_log("result was");
-		error_log(print_r($result, true));
+		register_block_type($block_entry);
 	}
 }
 
@@ -240,5 +223,3 @@ function enqueue_block_editor_assets() {
 	wp_enqueue_script( 'advanced-ai-search-admin' );
 }
 add_action('enqueue_block_editor_assets', __NAMESPACE__ . '\\enqueue_block_editor_assets');
-
-require_once __DIR__ . '/wp-cli.php';

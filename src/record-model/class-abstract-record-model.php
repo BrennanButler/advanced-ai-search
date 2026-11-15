@@ -34,11 +34,16 @@ abstract class Abstract_Record_Model implements Record_Model_Interface {
 	 */
 	protected array $data;
 
-	protected static Data_Source_Registry $data_source_registry;
+	/**
+	 * The data source registry for this record. Instance-local so that building
+	 * one record never overwrites the providers of another (F01).
+	 *
+	 * @var Data_Source_Registry
+	 */
+	protected Data_Source_Registry $data_source_registry;
 
 	public function __construct() {
-		self::$data_source_registry = new Data_Source_Registry();
-	
+		$this->data_source_registry = new Data_Source_Registry();
 	}
 	/**
 	 * Return the unique object identifier of a record.
@@ -50,7 +55,7 @@ abstract class Abstract_Record_Model implements Record_Model_Interface {
 	}
 
 	public static function get_attributes(): array {
-		return self::$data_source_registry->get_all_sources_slugs();
+		return static::get_data_source_slugs();
 	}
 
 	public static function get_data_sources(): array {
@@ -86,7 +91,10 @@ abstract class Abstract_Record_Model implements Record_Model_Interface {
 
 		$data_keys = array_keys( $data );
 
-		if ( sort( $data_keys ) !== sort( $attributes ) ) {
+		sort( $data_keys );
+		sort( $attributes );
+
+		if ( $data_keys !== $attributes ) {
 			throw new Exception( 'Your record contains attributes not specified in the Record class' );
 		}
 	}

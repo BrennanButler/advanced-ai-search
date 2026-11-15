@@ -49,13 +49,13 @@ class Woo_Product_Record_Model extends PostType_Record_Model implements Record_M
 
 		$product = \wc_get_product( $post_id );
 
-		self::$data_source_registry->register_data_sources(
+		$this->data_source_registry->register_data_sources(
 			array(
 				'woo_pricing_service' => new Woo_Pricing_Data_Source( $product ),
 			)
 		);
 
-		self::$data_source_registry->register_data_sources(
+		$this->data_source_registry->register_data_sources(
 			array(
 				'woo_popular_product_service' => new Woo_Popular_Product_Data_Source( $post_id ),
 			)
@@ -99,8 +99,8 @@ class Woo_Product_Record_Model extends PostType_Record_Model implements Record_M
 	 */
 	public function get_data(): array {
 
-		$pricing_service         = self::$data_source_registry->get( 'woo_pricing_service' );
-		$popular_product_service = self::$data_source_registry->get( 'woo_popular_product_service' );
+		$pricing_service         = $this->data_source_registry->get( 'woo_pricing_service' );
+		$popular_product_service = $this->data_source_registry->get( 'woo_popular_product_service' );
 
 		$data = parent::get_data();
 

@@ -2,65 +2,37 @@
 
 namespace AdvancedAISearch\Integrations;
 
-use AdvancedAISearch\Indicies\Index_Type_Registry;
-use AdvancedAISearch\Integrations\Index_Type_Integration;
 use AdvancedAISearch\Integrations\Collection_Blueprint_Integrations_Registry;
-use AdvancedAISearch\Integrations\Integration_Registry;
 use AdvancedAISearch\Integrations\Record_Service_Integration_Interface;
 use AdvancedAISearch\Integrations\Record_Service_Integrations_Registry;
 
 /**
- * Undocumented class
+ * Owns the collection-type and field-provider registries and wires extension
+ * registration hooks to them.
  */
 class Integration_Manager {
 
 	/**
-	 * Undocumented variable
-	 *
-	 * @var [type]
+	 * @var Integration_Manager
 	 */
 	private static $instance;
 
 	/**
-	 * Undocumented variable
-	 *
-	 * @var Integration_Registry
-	 */
-	private Integration_Registry $integration_registry;
-
-	/**
-	 * Undocumented variable
-	 *
 	 * @var Record_Service_Integrations_Registry
 	 */
 	private Record_Service_Integrations_Registry $record_service_registry;
 
 	/**
-	 * Undocumented variable
-	 *
 	 * @var Collection_Blueprint_Integrations_Registry
 	 */
 	private Collection_Blueprint_Integrations_Registry $collection_blueprint_registry;
 
-	/**
-	 * Undocumented function
-	 */
 	private function __construct() {
-
-		$this->integration_registry = new Integration_Registry();
-
-		$this->record_service_registry = new Record_Service_Integrations_Registry();
-
+		$this->record_service_registry      = new Record_Service_Integrations_Registry();
 		$this->collection_blueprint_registry = new Collection_Blueprint_Integrations_Registry();
 	}
 
-	/**
-	 * Undocumented function
-	 *
-	 * @return void
-	 */
 	public static function get_instance() {
-
 		if ( null === self::$instance ) {
 			self::$instance = new self();
 		}
@@ -68,62 +40,30 @@ class Integration_Manager {
 		return self::$instance;
 	}
 
-	/**
-	 * Undocumented function
-	 *
-	 * @return void
-	 */
 	public function init() {
-
-		/**
-		 * @since 1.0
-		 */
-		do_action( 'woo_search_register_integrations', $this->integration_registry );
-
 		$this->setup_collection_blueprints();
 		$this->setup_record_services();
 	}
 
-	/**
-	 * Undocumented function
-	 *
-	 * @return void
-	 */
 	public function setup_collection_blueprints() {
-
 		/**
+		 * Register collection blueprint integrations.
+		 *
 		 * @since 1.0
 		 */
 		do_action( 'woo_search_register_collection_blueprints', $this->collection_blueprint_registry );
-
-		foreach ( $this->integration_registry as $integration ) {
-
-			if ( $integration instanceof Collection_Blueprint_Integration_Interface ) {
-				$this->collection_blueprint_registry->register( $integration );
-			}
-		}
 	}
 
-	/**
-	 * Undocumented function
-	 *
-	 * @return void
-	 */
 	public function setup_record_services() {
-
+		/**
+		 * Register record service (field provider) integrations.
+		 *
+		 * @since 1.0
+		 */
 		do_action( 'woo_search_register_record_service_integrations', $this->record_service_registry );
-
-		foreach ( $this->integration_registry as $integration ) {
-
-			if ( $integration instanceof Record_Service_Integration_Interface ) {
-				$this->record_service_registry->register( $integration );
-			}
-		}
 	}
 
 	/**
-	 * Undocumented function
-	 *
 	 * @return Collection_Blueprint_Integrations_Registry
 	 */
 	public function get_collection_blueprint_registry() {
@@ -131,8 +71,6 @@ class Integration_Manager {
 	}
 
 	/**
-	 * Undocumented function
-	 *
 	 * @return Record_Service_Integrations_Registry
 	 */
 	public function get_record_service_registry() {
@@ -163,11 +101,11 @@ class Integration_Manager {
 
 		$plugin_candidates = array();
 		foreach ( get_plugins() as $plugin_file => $plugin_data ) {
-			$plugin_entry = wp_normalize_path( WP_PLUGIN_DIR . '/' . $plugin_file );
+			$plugin_entry     = wp_normalize_path( WP_PLUGIN_DIR . '/' . $plugin_file );
 			$plugin_directory = wp_normalize_path( dirname( $plugin_entry ) );
 			if ( $source_file === $plugin_entry || ( '.' !== basename( $plugin_directory ) && str_starts_with( $source_file, trailingslashit( $plugin_directory ) ) ) ) {
 				$plugin_candidates[] = array(
-					'name' => $plugin_data['Name'] ?? '',
+					'name'        => $plugin_data['Name'] ?? '',
 					'path_length' => strlen( $plugin_directory ),
 				);
 			}
@@ -178,7 +116,7 @@ class Integration_Manager {
 				$plugin_entry = wp_normalize_path( WPMU_PLUGIN_DIR . '/' . $plugin_file );
 				if ( $source_file === $plugin_entry ) {
 					$plugin_candidates[] = array(
-						'name' => $plugin_data['Name'] ?? '',
+						'name'        => $plugin_data['Name'] ?? '',
 						'path_length' => strlen( $plugin_entry ),
 					);
 				}
@@ -197,9 +135,5 @@ class Integration_Manager {
 		);
 
 		return $plugin_candidates[0]['name'] ?: 'Unknown';
-	}
-
-	public function get_third_party_integration_registry() {
-		return $this->integration_registry;
 	}
 }

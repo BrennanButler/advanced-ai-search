@@ -21,6 +21,7 @@ class Collection_Type_Controller {
 					'label'           => $type->get_label(),
 					'description'     => $type->get_description(),
 					'settings_schema' => $type->get_settings_schema(),
+					'record_schema'   => $type->get_record_schema()->to_array(),
 					'optional_providers' => array_map(
 						static function ( $provider ) use ( $integration_manager ) {
 							return array(

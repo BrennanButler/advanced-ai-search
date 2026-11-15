@@ -46,7 +46,17 @@ class Collection_Indexer {
 		$settings      = $collection->get_settings();
 		$record_class  = $type->get_record_class();
 
-		$indexed   = 0;
+		// Compile search settings from the record schema.
+		$this->backend->set_index_settings(
+			$index_name,
+			array(
+				'searchableAttributes'  => $type->get_searchable_attributes(),
+				'attributesForFaceting' => $type->get_attributes_for_faceting(),
+				'ranking'               => $type->get_ranking(),
+			)
+		);
+
+		$indexed    = 0;
 		$object_ids = array();
 		$page       = 1;
 

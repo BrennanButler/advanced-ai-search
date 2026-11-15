@@ -7,7 +7,9 @@
 
 namespace AdvancedAISearch\CollectionTypes;
 
+use AdvancedAISearch\Records\Field_Definition;
 use AdvancedAISearch\Records\Product_Record_Builder;
+use AdvancedAISearch\Records\Record_Schema;
 
 /**
  * Collection type for WooCommerce products.
@@ -21,6 +23,27 @@ class Product_Collection_Type extends Abstract_Collection_Type {
 			'WooCommerce product collection.',
 			Product_Record_Builder::class,
 			'product_'
+		);
+	}
+
+	public function get_record_schema(): Record_Schema {
+		return new Record_Schema(
+			array(
+				new Field_Definition( 'post_data_service.post_title', 'Title', 'string', true, false, true ),
+				new Field_Definition( 'post_data_service.post_url', 'URL', 'string', false, false, false ),
+				new Field_Definition( 'post_data_service.post_author_name', 'Author', 'string', true, true, false ),
+				new Field_Definition( 'post_data_service.excerpt', 'Excerpt', 'string', true, false, false ),
+				new Field_Definition( 'post_data_service.post_date', 'Published date', 'string', false, false, true ),
+				new Field_Definition( 'post_data_service.post_status', 'Status', 'string', false, true, false ),
+				new Field_Definition( 'post_data_service.comment_status', 'Comment status', 'string', false, true, false ),
+				new Field_Definition( 'categories_service.hierarchy', 'Categories', 'array', false, true, false ),
+				new Field_Definition( 'tags_service.name', 'Tags', 'array', false, true, false ),
+				new Field_Definition( 'reading_time_service.value', 'Reading time', 'number', false, false, true ),
+				new Field_Definition( 'woo_pricing_service.price', 'Price', 'number', false, true, true ),
+				new Field_Definition( 'woo_pricing_service.regular_price', 'Regular price', 'number', false, false, false ),
+				new Field_Definition( 'woo_pricing_service.sale_price', 'Sale price', 'number', false, false, false ),
+				new Field_Definition( 'woo_popular_product_service.count', 'Popularity', 'number', false, false, true ),
+			)
 		);
 	}
 

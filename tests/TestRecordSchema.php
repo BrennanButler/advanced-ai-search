@@ -1,0 +1,36 @@
+<?php
+/**
+ * Record schema tests (acceptance #4).
+ */
+
+namespace AdvancedAISearch\Tests;
+
+use AdvancedAISearch\CollectionTypes\Post_Type_Collection_Type;
+use AdvancedAISearch\CollectionTypes\Product_Collection_Type;
+
+class TestRecordSchema extends \WP_UnitTestCase {
+
+	public function test_post_type_schema_derives_searchable_and_facets() {
+		$type = new Post_Type_Collection_Type();
+
+		$paths = array_column( $type->get_record_schema()->to_array(), 'path' );
+		$this->assertContains( 'post_data_service.post_title', $paths );
+		$this->assertContains( 'categories_service.hierarchy', $paths );
+
+		$this->assertContains( 'post_data_service.post_title', $type->get_searchable_attributes() );
+		$this->assertContains( 'post_data_service.excerpt', $type->get_searchable_attributes() );
+
+		$facets = $type->get_attributes_for_faceting();
+		$this->assertContains( 'categories_service.hierarchy', $facets );
+		$this->assertContains( 'tags_service.name', $facets );
+		$this->assertNotContains( 'post_data_service.post_title', $facets );
+	}
+
+	public function test_product_schema_includes_pricing() {
+		$type  = new Product_Collection_Type();
+		$paths = array_column( $type->get_record_schema()->to_array(), 'path' );
+
+		$this->assertContains( 'woo_pricing_service.price', $paths );
+		$this->assertContains( 'woo_popular_product_service.count', $paths );
+	}
+}

@@ -33,7 +33,7 @@ require_once __DIR__ . '/src/php/integrations/interface-field-provider-integrati
 require_once __DIR__ . '/src/php/records/data-source/data-sources.php';
 require_once __DIR__ . '/src/php/collection-types/register.php';
 
-require_once __DIR__ . '/includes/helpers.php';
+require_once __DIR__ . '/src/php/helpers.php';
 
 /**
  * Undocumented class

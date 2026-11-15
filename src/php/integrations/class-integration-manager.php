@@ -27,6 +27,13 @@ class Integration_Manager {
 	 */
 	private Collection_Type_Registry $collection_type_registry;
 
+	/**
+	 * Cache for get_plugins() / get_mu_plugins() results.
+	 *
+	 * @var array|null
+	 */
+	private static $plugins_cache;
+
 	private function __construct() {
 		$this->field_provider_registry  = new Field_Provider_Registry();
 		$this->collection_type_registry = new Collection_Type_Registry();
@@ -99,8 +106,15 @@ class Integration_Manager {
 			require_once ABSPATH . 'wp-admin/includes/plugin.php';
 		}
 
+		if ( null === self::$plugins_cache ) {
+			self::$plugins_cache = array(
+				'plugins'    => get_plugins(),
+				'mu_plugins' => function_exists( 'get_mu_plugins' ) ? get_mu_plugins() : array(),
+			);
+		}
+
 		$plugin_candidates = array();
-		foreach ( get_plugins() as $plugin_file => $plugin_data ) {
+		foreach ( self::$plugins_cache['plugins'] as $plugin_file => $plugin_data ) {
 			$plugin_entry     = wp_normalize_path( WP_PLUGIN_DIR . '/' . $plugin_file );
 			$plugin_directory = wp_normalize_path( dirname( $plugin_entry ) );
 			if ( $source_file === $plugin_entry || ( '.' !== basename( $plugin_directory ) && str_starts_with( $source_file, trailingslashit( $plugin_directory ) ) ) ) {
@@ -112,7 +126,7 @@ class Integration_Manager {
 		}
 
 		if ( function_exists( 'get_mu_plugins' ) ) {
-			foreach ( get_mu_plugins() as $plugin_file => $plugin_data ) {
+			foreach ( self::$plugins_cache['mu_plugins'] as $plugin_file => $plugin_data ) {
 				$plugin_entry = wp_normalize_path( WPMU_PLUGIN_DIR . '/' . $plugin_file );
 				if ( $source_file === $plugin_entry ) {
 					$plugin_candidates[] = array(

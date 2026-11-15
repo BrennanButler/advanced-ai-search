@@ -4,44 +4,36 @@ export type RegisterSearchWidgetParams = {
 	widgetFunc: CallableFunction;
 };
 
+type Search = {
+	addWidgets: ( widgets: unknown[] ) => void;
+};
+
+/**
+ * Register a widget descriptor. Each search root attaches its own widgets by
+ * scoping discovery to the root element, so two search blocks on one page
+ * remain independent.
+ */
 export const registerSearchWidget = (
 	widgetObject: RegisterSearchWidgetParams
 ) => {
-	if (!window.advancedSearchWidgets) {
+	if ( ! window.advancedSearchWidgets ) {
 		window.advancedSearchWidgets = [];
 	}
 
-	const widgetPromise = new Promise<void>((resolve) => {
-		const searchBlocks = document.querySelectorAll(
-			'.wp-block-advanced-ai-search-intelligent-search'
-		);
+	window.advancedSearchWidgets.push( widgetObject );
+};
 
-		searchBlocks.forEach((block) => {
-			block.addEventListener('advanced-search:ready', (event) => {
-				const { search, searchId } = event.detail;
+/**
+ * Attach every registered widget that lives inside the given search root.
+ */
+export const attachWidgets = ( root: Element, search: Search ) => {
+	const descriptors = window.advancedSearchWidgets ?? [];
 
-				console.log("Registering advanced search widget " + widgetObject.name + "...");
+	descriptors.forEach( ( widget ) => {
+		const nodes = root.querySelectorAll( widget.widgetClass );
 
-				const targetWidgets = document.querySelectorAll(
-					widgetObject.widgetClass
-				);
-
-				if (!targetWidgets) {
-					console.log("No " + widgetObject.name + " widgets found");
-				}
-
-				console.log(targetWidgets.length + " " + widgetObject.name + " widgets found");
-
-				targetWidgets.forEach((widget) => {
-					search.addWidgets([
-						widgetObject.widgetFunc(widget, search),
-					]);
-				});
-
-				resolve();
-			});
-		});
-	});
-
-	window.advancedSearchWidgets.push(widgetPromise);
+		nodes.forEach( ( node ) => {
+			search.addWidgets( [ widget.widgetFunc( node, search ) ] );
+		} );
+	} );
 };

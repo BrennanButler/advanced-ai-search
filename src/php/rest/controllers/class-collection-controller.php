@@ -3,12 +3,17 @@
 namespace AdvancedAISearch\Rest\Controllers;
 
 use AdvancedAISearch\Collections\Collection_Service;
+use AdvancedAISearch\Collections\Storage\WP_Collection_Repository;
 use WP_REST_Request;
 use WP_REST_Response;
 
 class Collection_Controller {
 
 	public static function get_all() {
+		global $wpdb;
+
+		$repository = new WP_Collection_Repository( $wpdb );
+
 		$collections = array_map(
 			static function ( $collection ) {
 				return array(
@@ -20,7 +25,7 @@ class Collection_Controller {
 					'enabled_provider_ids' => $collection->get_enabled_provider_ids(),
 				);
 			},
-			get_all_collections()
+			$repository->get_all_collections()
 		);
 
 		return new WP_REST_Response( array( 'data' => $collections ), 200 );

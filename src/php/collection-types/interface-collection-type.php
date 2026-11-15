@@ -12,6 +12,8 @@
 
 namespace AdvancedAISearch\CollectionTypes;
 
+use AdvancedAISearch\Records\Record_Schema;
+
 interface Collection_Type_Interface {
 
 	public function get_type_id(): string;
@@ -25,6 +27,11 @@ interface Collection_Type_Interface {
 	public function get_record_class(): string;
 
 	public function get_record_prefix(): string;
+
+	/**
+	 * The authoritative record field schema for this type.
+	 */
+	public function get_record_schema(): Record_Schema;
 
 	public function get_searchable_attributes(): array;
 

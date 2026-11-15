@@ -7,6 +7,8 @@
 
 namespace AdvancedAISearch\CollectionTypes;
 
+use AdvancedAISearch\Records\Record_Schema;
+
 /**
  * Abstract collection type carrying immutable type metadata and reusable
  * record fetching/building behavior.
@@ -52,33 +54,16 @@ abstract class Abstract_Collection_Type implements Collection_Type_Interface {
 	}
 
 	/**
-	 * Field keys that should never be searchable or exposed as record fields.
+	 * The authoritative record field schema. Concrete types describe their real
+	 * field paths, types and search capabilities here.
 	 */
-	protected function excluded_attribute_keys(): array {
-		return array(
-			'has_excerpt',
-			'is_published',
-			'post_parent',
-			'wp_id',
-			'post_status',
-			'comment_status',
-		);
-	}
+	abstract public function get_record_schema(): Record_Schema;
 
 	public function get_searchable_attributes(): array {
-		$record_class = $this->record_class;
-
-		return array_values(
-			array_diff(
-				$record_class::get_data_source_slugs(),
-				$this->excluded_attribute_keys()
-			)
-		);
+		return $this->get_record_schema()->get_searchable_paths();
 	}
 
 	public function get_attributes_for_faceting(): array {
-		$record_class = $this->record_class;
-
-		return $record_class::get_attributes_available_for_faceting();
+		return $this->get_record_schema()->get_facet_paths();
 	}
 }

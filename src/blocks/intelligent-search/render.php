@@ -24,6 +24,6 @@ $wrapper_attributes = get_block_wrapper_attributes(
 ?>
 <div <?php echo $wrapper_attributes; ?>>
 	<div class="search-interface">
-		<?php echo render_inner_blocks( $block ); ?>
+		<?php echo advanced_ai_search_render_inner_blocks( $block ); ?>
 	</div>
 </div>

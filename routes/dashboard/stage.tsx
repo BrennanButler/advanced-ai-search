@@ -4,18 +4,18 @@ import { useEffect, useState } from '@wordpress/element';
 import { Link } from '@wordpress/route';
 import type { DataViewRenderFieldProps, Field, View } from '@wordpress/dataviews';
 
-interface DataCollection {
+interface Collection {
 	id: number;
 	name: string;
 	type_id: string;
 	type_label: string;
 }
 
-function renderCollectionName( { item }: DataViewRenderFieldProps< DataCollection > ) {
+function renderCollectionName( { item }: DataViewRenderFieldProps< Collection > ) {
 	return <Link to={ `/overview?collection_id=${ item.id }` }>{ item.name }</Link>;
 }
 
-const fields: Field< DataCollection >[] = [
+const fields: Field< Collection >[] = [
 	{
 		id: 'name',
 		label: 'Name',
@@ -26,7 +26,7 @@ const fields: Field< DataCollection >[] = [
 	},
 	{
 		id: 'type_label',
-		label: 'Collection blueprint',
+		label: 'Collection type',
 		type: 'text',
 		enableSorting: true,
 		enableGlobalSearch: true,
@@ -42,13 +42,13 @@ const initialView: View = {
 };
 
 export const stage = () => {
-	const [ collections, setCollections ] = useState< DataCollection[] >( [] );
+	const [ collections, setCollections ] = useState< Collection[] >( [] );
 	const [ isLoading, setIsLoading ] = useState( true );
 	const [ errorMessage, setErrorMessage ] = useState( '' );
 	const [ view, setView ] = useState< View >( initialView );
 
 	useEffect( () => {
-		apiFetch< { data?: DataCollection[] } >( {
+		apiFetch< { data?: Collection[] } >( {
 			path: '/advanced-ai-search/v1/collections/',
 		} )
 			.then( ( response ) => setCollections( response.data ?? [] ) )

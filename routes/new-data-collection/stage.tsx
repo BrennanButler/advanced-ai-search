@@ -1,33 +1,41 @@
 import { DataForm } from '@wordpress/dataviews';
 import apiFetch from '@wordpress/api-fetch';
+import { Spinner } from '@wordpress/components';
 import { useEffect, useMemo, useState } from '@wordpress/element';
 import { useNavigate } from '@wordpress/route';
 import type { FormEvent } from 'react';
 
-interface BlueprintOption {
+interface CollectionTypeOption {
 	value: string;
 	label: string;
 }
 
-interface BlueprintSetting {
+interface CollectionTypeSetting {
 	key: string;
 	label: string;
 	type: string;
 	description?: string;
 	default?: string | number;
 	required?: boolean;
-	options?: BlueprintOption[];
+	options?: CollectionTypeOption[];
 }
 
-interface Blueprint {
-	slug: string;
-	name: string;
+interface CollectionType {
+	type_id: string;
+	label: string;
 	description: string;
-	settings_schema?: BlueprintSetting[];
-	data_sources?: Array<{ slug: string; name: string }>;
-	optional_data_sources?: Array<{
-		slug: string;
-		name: string;
+	settings_schema?: CollectionTypeSetting[];
+	record_schema?: Array<{
+		path: string;
+		label: string;
+		type: string;
+		searchable: boolean;
+		filterable: boolean;
+		sortable: boolean;
+	}>;
+	optional_providers?: Array<{
+		id: string;
+		label: string;
 		description?: string;
 		plugin_name?: string;
 	}>;
@@ -39,10 +47,10 @@ interface PreviewRecord {
 	[key: string]: unknown;
 }
 
-const buildDefaultSettings = ( blueprint?: Blueprint | null ) => {
+const buildDefaultSettings = ( collectionType?: CollectionType | null ) => {
 	const settings: Record< string, string > = {};
 
-	( blueprint?.settings_schema ?? [] ).forEach( ( setting ) => {
+	( collectionType?.settings_schema ?? [] ).forEach( ( setting ) => {
 		if ( typeof setting.default !== 'undefined' && setting.default !== null ) {
 			settings[ setting.key ] = String( setting.default );
 			return;
@@ -65,7 +73,7 @@ const buildDefaultSettings = ( blueprint?: Blueprint | null ) => {
 
 export const stage = () => {
 	const navigate = useNavigate();
-	const [ blueprints, setBlueprints ] = useState< Blueprint[] >( [] );
+	const [ collectionTypes, setCollectionTypes ] = useState< CollectionType[] >( [] );
 	const [ isLoading, setIsLoading ] = useState< boolean >( true );
 	const [ isSubmitting, setIsSubmitting ] = useState< boolean >( false );
 	const [ errorMessage, setErrorMessage ] = useState< string >( '' );
@@ -89,32 +97,32 @@ export const stage = () => {
 		let isMounted = true;
 
 		apiFetch( { path: '/advanced-ai-search/v1/collection-types' } )
-			.then( ( response: { data?: Blueprint[] } | Blueprint[] ) => {
-				const blueprintList = Array.isArray( response )
+			.then( ( response: { data?: CollectionType[] } | CollectionType[] ) => {
+				const typeList = Array.isArray( response )
 					? response
 					: response?.data ?? [];
 				if ( ! isMounted ) {
 					return;
 				}
 
-				setBlueprints( blueprintList );
+				setCollectionTypes( typeList );
 				setFormData( ( previous ) => {
-					const nextBlueprint = blueprintList[ 0 ]?.slug ?? '';
+					const nextType = typeList[ 0 ]?.type_id ?? '';
 					const nextSettings = buildDefaultSettings(
-						blueprintList[ 0 ] ?? null
+						typeList[ 0 ] ?? null
 					);
 
 					return {
 						...previous,
 						type_id:
-							previous.type_id || nextBlueprint,
+							previous.type_id || nextType,
 						settings: { ...previous.settings, ...nextSettings },
 					};
 				} );
 			} )
 			.catch( () => {
 				if ( isMounted ) {
-					setErrorMessage( 'Unable to load collection blueprints.' );
+					setErrorMessage( 'Unable to load collection types.' );
 				}
 			} )
 			.finally( () => {
@@ -128,14 +136,14 @@ export const stage = () => {
 		};
 	}, [] );
 
-	const selectedBlueprint = useMemo(
+	const selectedType = useMemo(
 		() =>
-			blueprints.find(
-				( blueprint ) => blueprint.type_id === formData.type_id
+			collectionTypes.find(
+				( collectionType ) => collectionType.type_id === formData.type_id
 			) ??
-			blueprints[ 0 ] ??
+			collectionTypes[ 0 ] ??
 			null,
-		[ blueprints, formData.type_id ]
+		[ collectionTypes, formData.type_id ]
 	);
 	const previewSettingsKey = JSON.stringify( {
 		settings: formData.settings,
@@ -143,7 +151,7 @@ export const stage = () => {
 	} );
 
 	useEffect( () => {
-		if ( ! selectedBlueprint ) {
+		if ( ! selectedType ) {
 			setPreviewRecords( [] );
 			setIsPreviewLoading( false );
 			return;
@@ -158,7 +166,7 @@ export const stage = () => {
 				path: '/advanced-ai-search/v1/collections/preview',
 				method: 'POST',
 				data: {
-					type_id: selectedBlueprint.type_id,
+					type_id: selectedType.type_id,
 					settings: JSON.parse( previewSettingsKey ).settings,
 					optional_data_sources: JSON.parse( previewSettingsKey )
 						.optionalDataSources,
@@ -190,35 +198,35 @@ export const stage = () => {
 			isCurrentRequest = false;
 			window.clearTimeout( timeoutId );
 		};
-	}, [ selectedBlueprint, previewSettingsKey ] );
+	}, [ selectedType, previewSettingsKey ] );
 
 	useEffect( () => {
-		if ( ! selectedBlueprint ) {
+		if ( ! selectedType ) {
 			return;
 		}
 		setSelectedOptionalDataSources( [] );
 
 		setFormData( ( previous ) => {
-			const defaults = buildDefaultSettings( selectedBlueprint );
+			const defaults = buildDefaultSettings( selectedType );
 			const mergedSettings = { ...defaults, ...( previous.settings ?? {} ) };
 
 			return {
 				...previous,
-				type_id: selectedBlueprint.type_id,
+				type_id: selectedType.type_id,
 				settings: mergedSettings,
 			};
 		} );
-	}, [ selectedBlueprint ] );
+	}, [ selectedType ] );
 
 	const dynamicFields = useMemo( () => {
 		if (
-			! selectedBlueprint ||
-			! Array.isArray( selectedBlueprint.settings_schema )
+			! selectedType ||
+			! Array.isArray( selectedType.settings_schema )
 		) {
 			return [];
 		}
 
-		return selectedBlueprint.settings_schema.map( ( setting ) => {
+		return selectedType.settings_schema.map( ( setting ) => {
 			const isSelect =
 				setting.type === 'select' && Array.isArray( setting.options );
 
@@ -259,7 +267,7 @@ export const stage = () => {
 
 			return field;
 		} );
-	}, [ selectedBlueprint ] );
+	}, [ selectedType ] );
 
 	const handleFieldChange = ( nextValue: Record< string, unknown > ) => {
 		setFormData( ( previous ) => {
@@ -285,17 +293,17 @@ export const stage = () => {
 		setErrorMessage( '' );
 
 		const collectionName = formData.name.trim();
-		const blueprintSlug = formData.type_id;
-		const requiredSettingKeys = ( selectedBlueprint?.settings_schema ?? [] )
+		const typeId = formData.type_id;
+		const requiredSettingKeys = ( selectedType?.settings_schema ?? [] )
 			.filter( ( setting ) => setting.required )
 			.map( ( setting ) => setting.key );
 		const missingRequiredValue = requiredSettingKeys.find(
 			( key ) => ! String( formData.settings?.[ key ] ?? '' ).trim()
 		);
 
-		if ( ! collectionName || ! blueprintSlug || missingRequiredValue ) {
+		if ( ! collectionName || ! typeId || missingRequiredValue ) {
 			setErrorMessage(
-				'Please complete the collection name and all required blueprint settings.'
+				'Please complete the collection name and all required settings.'
 			);
 			return;
 		}
@@ -308,7 +316,7 @@ export const stage = () => {
 				method: 'POST',
 				data: {
 					name: collectionName,
-					type_id: blueprintSlug,
+					type_id: typeId,
 					settings: formData.settings,
 					optional_data_sources: selectedOptionalDataSources,
 				},
@@ -337,11 +345,11 @@ export const stage = () => {
 		{
 			id: 'type_id',
 			type: 'select',
-			label: 'Blueprint',
+			label: 'Collection type',
 			required: true,
-			elements: blueprints.map( ( blueprint ) => ( {
-				value: blueprint.type_id,
-				label: blueprint.label,
+			elements: collectionTypes.map( ( collectionType ) => ( {
+				value: collectionType.type_id,
+				label: collectionType.label,
 			} ) ),
 		},
 		...dynamicFields,
@@ -353,7 +361,20 @@ export const stage = () => {
 	};
 
 	if ( isLoading ) {
-		return <p>Loading collection options…</p>;
+		return (
+			<div
+				className="advanced-ai-search-loading"
+				style={ {
+					display: 'flex',
+					alignItems: 'center',
+					gap: '8px',
+					padding: '24px',
+				} }
+			>
+				<Spinner />
+				<span>Loading collection types…</span>
+			</div>
+		);
 	}
 
 	return (
@@ -387,28 +408,28 @@ export const stage = () => {
 						onChange={ handleFieldChange }
 					/>
 					<section
-						aria-labelledby="data-sources-heading"
+						aria-labelledby="record-fields-heading"
 						style={ { marginTop: '24px' } }
 					>
-						<h3 id="data-sources-heading">Data sources</h3>
-						{ selectedBlueprint?.data_sources?.length ? (
+						<h3 id="record-fields-heading">Record fields</h3>
+						{ selectedType?.record_schema?.length ? (
 							<ul>
-								{ selectedBlueprint.data_sources.map(
-									( source ) => (
-										<li key={ source.id }>
-											{ source.label }
+								{ selectedType.record_schema.map(
+									( field ) => (
+										<li key={ field.path }>
+											{ field.label }
 										</li>
 									)
 								) }
 							</ul>
 						) : (
-							<p>No data sources registered.</p>
+							<p>No record fields defined.</p>
 						) }
 						<fieldset style={ { marginTop: '20px' } }>
-							<legend>Optional data sources</legend>
-							{ selectedBlueprint?.optional_data_sources
+							<legend>Optional providers</legend>
+							{ selectedType?.optional_providers
 								?.length ? (
-								selectedBlueprint.optional_providers.map(
+								selectedType.optional_providers.map(
 									( source ) => (
 										<label
 											key={ source.id }
@@ -456,8 +477,8 @@ export const stage = () => {
 								)
 							) : (
 								<p>
-									No optional integrations are registered for
-									this blueprint.
+									No optional providers are registered for
+									this collectionType.
 								</p>
 							) }
 						</fieldset>
@@ -495,7 +516,17 @@ export const stage = () => {
 					</h3>
 					<p>Sample records in their final indexed format.</p>
 					{ isPreviewLoading && (
-						<p role="status">Loading preview records…</p>
+						<div
+							role="status"
+							style={ {
+								display: 'flex',
+								alignItems: 'center',
+								gap: '8px',
+							} }
+						>
+							<Spinner />
+							<span>Loading preview records…</span>
+						</div>
 					) }
 					{ ! isPreviewLoading && previewError && (
 						<div className="notice notice-error">

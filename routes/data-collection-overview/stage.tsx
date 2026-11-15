@@ -1,8 +1,7 @@
 import apiFetch from '@wordpress/api-fetch';
 import { useEffect, useState } from '@wordpress/element';
-import { useSearch } from '@wordpress/route';
 
-interface DataCollection {
+interface Collection {
 	id: number;
 	name: string;
 	type_id: string;
@@ -11,9 +10,12 @@ interface DataCollection {
 }
 
 export const stage = () => {
-	const search = useSearch();
-	const collectionId = search.collection_id;
-	const [ collection, setCollection ] = useState< DataCollection | null >(
+	// The wp-build router stores the route in the `p` query param, e.g.
+	// `p=/overview?collection_id=5`. Parse the search out of it.
+	const path = new URLSearchParams( window.location.search ).get( 'p' ) ?? '';
+	const [ , pathSearch = '' ] = path.split( '?' );
+	const collectionId = new URLSearchParams( pathSearch ).get( 'collection_id' );
+	const [ collection, setCollection ] = useState< Collection | null >(
 		null
 	);
 	const [ isLoading, setIsLoading ] = useState( true );
@@ -21,7 +23,7 @@ export const stage = () => {
 	useEffect( () => {
 		let isMounted = true;
 
-		apiFetch< { data?: DataCollection[] } >( {
+		apiFetch< { data?: Collection[] } >( {
 			path: '/advanced-ai-search/v1/collections/',
 		} )
 			.then( ( response ) => {
@@ -55,8 +57,8 @@ export const stage = () => {
 	return (
 		<div className="wrap">
 			<h1>{ collection.name }</h1>
-			<span className="active-blueprint">
-				Active blueprint: { collection.type_label }
+			<span className="active-type">
+				Collection type: { collection.type_label }
 			</span>
 			<pre
 				style={ {

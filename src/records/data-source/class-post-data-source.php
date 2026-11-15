@@ -2,14 +2,14 @@
 /**
  * Post data source.
  *
- * @package AdvancedAISearch\RecordModel\DataSource
+ * @package AdvancedAISearch\Records\DataSource
  */
 
-namespace AdvancedAISearch\RecordModel\DataSource;
+namespace AdvancedAISearch\Records\DataSource;
 
-use AdvancedAISearch\RecordModel\DataSource\Data_Source_Interface;
+use AdvancedAISearch\Records\DataSource\Data_Source_Interface;
 
-use AdvancedAISearch\Integrations\Record_Service_Integrations_Registry;
+use AdvancedAISearch\Integrations\Field_Provider_Registry;
 
 use WP_Post;
 
@@ -70,7 +70,7 @@ class Post_Data_Source implements Data_Source_Interface {
 		 * @since 1.0.0
 		 */
 		return apply_filters(
-			'woo_search_post_data_post_title',
+			'advanced_ai_search_post_data_post_title',
 			get_the_title( $this->post ),
 			$this->post
 		);
@@ -89,7 +89,7 @@ class Post_Data_Source implements Data_Source_Interface {
 		 * @since 1.0.0
 		 */
 		return apply_filters(
-			'woo_search_post_data_post_url',
+			'advanced_ai_search_post_data_post_url',
 			get_post_permalink( $this->post ),
 			$this->post
 		);
@@ -110,7 +110,7 @@ class Post_Data_Source implements Data_Source_Interface {
 		 * @since 1.0.0
 		 */
 		return apply_filters(
-			'woo_search_post_data_post_author_name',
+			'advanced_ai_search_post_data_post_author_name',
 			$author_name,
 			$this->post
 		);
@@ -129,7 +129,7 @@ class Post_Data_Source implements Data_Source_Interface {
 		 * @since 1.0.0
 		 */
 		return apply_filters(
-			'woo_search_post_data_post_excerpt',
+			'advanced_ai_search_post_data_post_excerpt',
 			get_the_excerpt( $this->post->ID ),
 			$this->post
 		);
@@ -156,7 +156,7 @@ class Post_Data_Source implements Data_Source_Interface {
 			 * @since 1.0.0
 			 */
 			apply_filters(
-				'woo_search_post_data_post_word_count',
+				'advanced_ai_search_post_data_post_word_count',
 				$word_count,
 				$this->post
 			)
@@ -176,7 +176,7 @@ class Post_Data_Source implements Data_Source_Interface {
 		 * @since 1.0.0
 		 */
 		return apply_filters(
-			'woo_search_post_data_post_date',
+			'advanced_ai_search_post_data_post_date',
 			$this->post->post_date,
 			$this->post
 		);
@@ -195,7 +195,7 @@ class Post_Data_Source implements Data_Source_Interface {
 		 * @since 1.0.0
 		 */
 		return apply_filters(
-			'woo_search_post_data_post_status',
+			'advanced_ai_search_post_data_post_status',
 			$this->post->post_status,
 			$this->post
 		);
@@ -214,7 +214,7 @@ class Post_Data_Source implements Data_Source_Interface {
 		 * @since 1.0.0
 		 */
 		return apply_filters(
-			'woo_search_post_data_comment_status',
+			'advanced_ai_search_post_data_comment_status',
 			$this->post->comment_status,
 			$this->post
 		);
@@ -233,7 +233,7 @@ class Post_Data_Source implements Data_Source_Interface {
 		 * @since 1.0.0
 		 */
 		return apply_filters(
-			'woo_search_post_data_post_modified_date',
+			'advanced_ai_search_post_data_post_modified_date',
 			$this->post->post_modified,
 			$this->post
 		);
@@ -252,7 +252,7 @@ class Post_Data_Source implements Data_Source_Interface {
 		 * @since 1.0.0
 		 */
 		return apply_filters(
-			'woo_search_post_data_post_parent',
+			'advanced_ai_search_post_data_post_parent',
 			get_post_parent( $this->post ),
 			$this->post
 		);
@@ -260,10 +260,10 @@ class Post_Data_Source implements Data_Source_Interface {
 }
 
 add_action(
-	'woo_search_register_record_service_integrations',
-	function ( Record_Service_Integrations_Registry $record_service_integrations_registry ) {
+	'advanced_ai_search_register_field_providers',
+	function ( Field_Provider_Registry $field_provider_registry ) {
 
-		$record_service_integrations_registry->register(
+		$field_provider_registry->register(
 			array(
 				'slug'                => 'post-data-service',
 				'name'                => 'Post data Service',

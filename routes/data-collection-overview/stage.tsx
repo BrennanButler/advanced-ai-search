@@ -5,9 +5,9 @@ import { useSearch } from '@wordpress/route';
 interface DataCollection {
 	id: number;
 	name: string;
-	blueprint_slug: string;
-	blueprint_name: string;
-	blueprint_settings: Record< string, unknown >;
+	type_id: string;
+	type_label: string;
+	settings: Record< string, unknown >;
 }
 
 export const stage = () => {
@@ -22,7 +22,7 @@ export const stage = () => {
 		let isMounted = true;
 
 		apiFetch< { data?: DataCollection[] } >( {
-			path: '/wp-intelligent-data/v1/data-collections/',
+			path: '/advanced-ai-search/v1/collections/',
 		} )
 			.then( ( response ) => {
 				if ( ! isMounted ) {
@@ -56,7 +56,7 @@ export const stage = () => {
 		<div className="wrap">
 			<h1>{ collection.name }</h1>
 			<span className="active-blueprint">
-				Active blueprint: { collection.blueprint_name }
+				Active blueprint: { collection.type_label }
 			</span>
 			<pre
 				style={ {
@@ -65,7 +65,7 @@ export const stage = () => {
 					overflowWrap: 'anywhere',
 				} }
 			>
-				{ JSON.stringify( collection.blueprint_settings ?? {}, null, 2 ) }
+				{ JSON.stringify( collection.settings ?? {}, null, 2 ) }
 			</pre>
 		</div>
 	);

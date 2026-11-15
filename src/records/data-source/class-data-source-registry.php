@@ -2,12 +2,12 @@
 /**
  * Service container used for registering attribute retrieval services for records.
  *
- * @package AdvancedAISearch\RecordModel\DataSource
+ * @package AdvancedAISearch\Records\DataSource
  */
 
-namespace AdvancedAISearch\RecordModel\DataSource;
+namespace AdvancedAISearch\Records\DataSource;
 
-use AdvancedAISearch\Integrations\Record_Service_Integrations_Registry;
+use AdvancedAISearch\Integrations\Field_Provider_Registry;
 
 use Exception;
 

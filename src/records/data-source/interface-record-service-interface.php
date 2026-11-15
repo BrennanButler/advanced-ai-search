@@ -2,10 +2,10 @@
 /**
  * Data Source Interface.
  *
- * @package AdvancedAISearch\RecordModel\DataSource
+ * @package AdvancedAISearch\Records\DataSource
  */
 
-namespace AdvancedAISearch\RecordModel\DataSource;
+namespace AdvancedAISearch\Records\DataSource;
 
 interface Data_Source_Interface {
 

@@ -2,24 +2,24 @@
 /**
  * Woo Product Record
  *
- * @package AdvancedAISearch\RecordModel
+ * @package AdvancedAISearch\Records
  */
 
-namespace AdvancedAISearch\RecordModel;
+namespace AdvancedAISearch\Records;
 
-use AdvancedAISearch\RecordModel\DataSource\Woo_Popular_Product_Data_Source;
-use AdvancedAISearch\RecordModel\PostType_Record_Model;
+use AdvancedAISearch\Records\DataSource\Woo_Popular_Product_Data_Source;
+use AdvancedAISearch\Records\Post_Record_Builder;
 
-use AdvancedAISearch\RecordModel\Record_Model_Interface;
+use AdvancedAISearch\Records\Record_Builder_Interface;
 
-use AdvancedAISearch\RecordModel\DataSource\Data_Source_Registry;
-use AdvancedAISearch\RecordModel\DataSource\Woo_Pricing_Data_Source;
+use AdvancedAISearch\Records\DataSource\Data_Source_Registry;
+use AdvancedAISearch\Records\DataSource\Woo_Pricing_Data_Source;
 use WP_Post;
 
 /**
- * Woo_Product_Record_Model class.
+ * Product_Record_Builder class.
  */
-class Woo_Product_Record_Model extends PostType_Record_Model implements Record_Model_Interface {
+class Product_Record_Builder extends Post_Record_Builder implements Record_Builder_Interface {
 	public static function get_data_sources(): array {
 		return array(
 			...parent::get_data_sources(),
@@ -68,7 +68,7 @@ class Woo_Product_Record_Model extends PostType_Record_Model implements Record_M
 	 * @return array
 	 */
 	public static function getAttributes(): array {
-		$post_type_attributes = PostType_Record_Model::get_attributes();
+		$post_type_attributes = Post_Record_Builder::get_attributes();
 
 		return array(
 			...$post_type_attributes,
@@ -83,7 +83,7 @@ class Woo_Product_Record_Model extends PostType_Record_Model implements Record_M
 	 * @return array
 	 */
 	public static function get_attributes_available_for_faceting(): array {
-		$post_type_attribute_facets = PostType_Record_Model::get_attributes_available_for_faceting();
+		$post_type_attribute_facets = Post_Record_Builder::get_attributes_available_for_faceting();
 
 		return array(
 			...$post_type_attribute_facets,

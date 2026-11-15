@@ -1,0 +1,104 @@
+<?php
+/**
+ * Post type collection type for core and custom WordPress post types.
+ *
+ * @package AdvancedAISearch\CollectionTypes
+ */
+
+namespace AdvancedAISearch\CollectionTypes;
+
+use AdvancedAISearch\Records\Post_Record_Builder;
+
+/**
+ * Collection type for WordPress post types.
+ */
+class Post_Type_Collection_Type extends Abstract_Collection_Type {
+
+	public function __construct() {
+		parent::__construct(
+			'post_type',
+			'Post type',
+			'WordPress post type collection.',
+			Post_Record_Builder::class,
+			'wp_'
+		);
+	}
+
+	public function get_settings_schema(): array {
+		$registered_post_types = get_post_types( array(), 'objects' );
+
+		// WooCommerce products are handled by their own collection type.
+		unset( $registered_post_types['product'] );
+
+		return array(
+			array(
+				'key'         => 'post_type',
+				'label'       => 'Post Type',
+				'type'        => 'select',
+				'description' => 'The post type to use for this collection.',
+				'default'     => 'post',
+				'required'    => true,
+				'options'     => array_values(
+					array_map(
+						static function ( $post_type ) {
+							return array(
+								'value' => $post_type->name,
+								'label' => $post_type->label,
+							);
+						},
+						$registered_post_types
+					)
+				),
+			),
+		);
+	}
+
+	public function get_ranking(): array {
+		return array(
+			'desc(post_date)',
+			'typo',
+			'geo',
+			'words',
+			'filters',
+			'proximity',
+			'attribute',
+			'exact',
+			'custom',
+		);
+	}
+
+	public function fetch_records( array $settings, int $page, int $per_page = 100 ): array {
+		$post_type = isset( $settings['post_type'] ) ? (string) $settings['post_type'] : 'post';
+
+		$records = new \WP_Query(
+			array(
+				'posts_per_page' => $per_page,
+				'paged'          => $page,
+				'post_type'      => $post_type,
+			)
+		);
+
+		if ( ! $records->have_posts() ) {
+			return array();
+		}
+
+		$record_class          = $this->get_record_class();
+		$prefix                = $this->get_record_prefix();
+		$optional_data_sources = isset( $settings['optional_data_sources'] ) ? (array) $settings['optional_data_sources'] : array();
+
+		return array_map(
+			static function ( $post ) use ( $record_class, $post_type, $prefix, $optional_data_sources ) {
+				return new $record_class(
+					array(
+						'post'                  => $post,
+						'post_type'             => $post_type,
+						'prefix'                => $prefix,
+						'type_id'        => 'post_type',
+						'optional_data_sources' => $optional_data_sources,
+					)
+				);
+			},
+			$records->posts
+		);
+	}
+}

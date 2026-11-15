@@ -1,16 +1,15 @@
 <?php
 /**
- * Api
+ * REST API route registration.
  *
  * @package AdvancedAISearch\Rest
  */
 
 namespace AdvancedAISearch\Rest;
 
-use AdvancedAISearch\Rest\Controllers\Collection_Blueprint_Controller;
+use AdvancedAISearch\Rest\Controllers\Collection_Type_Controller;
 use AdvancedAISearch\Rest\Controllers\Collection_Controller;
 use WP_REST_Server;
-
 
 class Api {
 
@@ -24,38 +23,38 @@ class Api {
 		};
 
 		register_rest_route(
-			'wp-intelligent-data/v1',
-			'/data-collections/',
+			'advanced-ai-search/v1',
+			'/collections',
 			array(
 				array(
-					'methods' => WP_REST_Server::READABLE,
-					'callback' => array( Collection_Controller::class, 'get_all' ),
+					'methods'             => WP_REST_Server::READABLE,
+					'callback'            => array( Collection_Controller::class, 'get_all' ),
 					'permission_callback' => $manage_options,
 				),
 				array(
-					'methods' => WP_REST_Server::CREATABLE,
-					'callback' => array( Collection_Controller::class, 'create' ),
+					'methods'             => WP_REST_Server::CREATABLE,
+					'callback'            => array( Collection_Controller::class, 'create' ),
 					'permission_callback' => $manage_options,
 				),
 			)
 		);
 
 		register_rest_route(
-			'wp-intelligent-data/v1',
-			'/data-collections/blueprints',
+			'advanced-ai-search/v1',
+			'/collection-types',
 			array(
-				'methods' => WP_REST_Server::READABLE,
-				'callback' => array( Collection_Blueprint_Controller::class, 'get_all' ),
+				'methods'             => WP_REST_Server::READABLE,
+				'callback'            => array( Collection_Type_Controller::class, 'get_all' ),
 				'permission_callback' => $manage_options,
 			)
 		);
 
 		register_rest_route(
-			'wp-intelligent-data/v1',
-			'/data-collections/preview',
+			'advanced-ai-search/v1',
+			'/collections/preview',
 			array(
-				'methods' => WP_REST_Server::CREATABLE,
-				'callback' => array( Collection_Blueprint_Controller::class, 'preview' ),
+				'methods'             => WP_REST_Server::CREATABLE,
+				'callback'            => array( Collection_Type_Controller::class, 'preview' ),
 				'permission_callback' => $manage_options,
 			)
 		);

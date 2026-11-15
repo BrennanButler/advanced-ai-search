@@ -1,0 +1,41 @@
+<?php
+/**
+ * Collection type interface.
+ *
+ * A collection type is reusable behavior for a kind of content (for example
+ * WordPress posts or WooCommerce products). It supplies a settings schema and
+ * knows how to fetch and build records. It is not a saved collection and not a
+ * remote search index.
+ *
+ * @package AdvancedAISearch\CollectionTypes
+ */
+
+namespace AdvancedAISearch\CollectionTypes;
+
+interface Collection_Type_Interface {
+
+	public function get_type_id(): string;
+
+	public function get_label(): string;
+
+	public function get_description(): string;
+
+	public function get_settings_schema(): array;
+
+	public function get_record_class(): string;
+
+	public function get_record_prefix(): string;
+
+	public function get_searchable_attributes(): array;
+
+	public function get_attributes_for_faceting(): array;
+
+	public function get_ranking(): array;
+
+	/**
+	 * Fetch records for a given settings payload and page.
+	 *
+	 * @return array A list of record builder instances.
+	 */
+	public function fetch_records( array $settings, int $page, int $per_page = 100 ): array;
+}

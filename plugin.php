@@ -29,13 +29,9 @@ require_once __DIR__ . '/vendor/autoload.php';
 
 require_once __DIR__ . '/build/build.php';
 
-require_once __DIR__ . '/src/integrations/interface-record-service-integration.php';
-require_once __DIR__ . '/src/record-model/data-source/data-sources.php';
-
-require_once __DIR__ . '/src/collection-blueprint/interface-data-collection-blueprint.php';
-require_once __DIR__ . '/src/collection-blueprint/class-abstract-collection-blueprint.php';
-require_once __DIR__ . '/src/collection-blueprint/class-posttype-data-collection.php';
-require_once __DIR__ . '/src/collection-blueprint/class-woo-product-data-collection.php';
+require_once __DIR__ . '/src/integrations/interface-field-provider-integration.php';
+require_once __DIR__ . '/src/records/data-source/data-sources.php';
+require_once __DIR__ . '/src/collection-types/register.php';
 
 require_once __DIR__ . '/includes/helpers.php';
 
@@ -123,7 +119,7 @@ register_activation_hook(__FILE__, function () {
 });
 
 
-function woo_search_register_blocks()
+function advanced_ai_search_register_blocks()
 {
 
 	$block_dir = __DIR__ . '/build/blocks';
@@ -139,7 +135,7 @@ function woo_search_register_blocks()
 	}
 }
 
-add_action('init', __NAMESPACE__ . '\\woo_search_register_blocks');
+add_action('init', __NAMESPACE__ . '\\advanced_ai_search_register_blocks');
 
 /**
  * Register the admin menu page backed by the generated page render callback.

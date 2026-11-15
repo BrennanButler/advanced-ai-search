@@ -10,7 +10,7 @@ namespace AdvancedAISearch\Integrations;
 use Exception;
 use Iterator;
 
-class Record_Service_Integrations_Registry implements Iterator {
+class Field_Provider_Registry implements Iterator {
 
 	private $position = 0;
 
@@ -46,7 +46,7 @@ class Record_Service_Integrations_Registry implements Iterator {
 	}
 
 	
-	public function register( Record_Service_Integration_Interface|array $integration ) {
+	public function register( Field_Provider_Integration_Interface|array $integration ) {
 		$this->integrations[] = $integration;
 	}
 

@@ -2,89 +2,79 @@
 
 namespace AdvancedAISearch\Collections;
 
-use AdvancedAISearch\CollectionBlueprint\Collection_Blueprint_Interface;
-
+use AdvancedAISearch\CollectionTypes\Collection_Type_Interface;
 use AdvancedAISearch\Collections\Collection_Interface;
-use AdvancedAISearch\Integrations\Collection_Blueprint_Integration_Interface;
 
+/**
+ * A named, persisted search configuration that chooses a collection type and
+ * its settings. Multiple collections can use the same type.
+ */
 class Collection implements Collection_Interface {
 
 	/**
-	 * The name of the data collection. This is used to identify the collection and should be unique.
+	 * The collection name.
 	 *
 	 * @var string
 	 */
-	protected $name;
-
-	protected $slug;
+	protected string $name;
 
 	/**
-	 * The persisted ID of this collection, or null when it is a draft that has
-	 * not yet been saved.
+	 * The persisted ID, or null while the collection is a draft.
 	 *
 	 * @var int|null
 	 */
 	protected $id;
 
 	/**
-	 * The collection blueprint associated with this data collection.
+	 * The collection type.
 	 *
-	 * @var Collection_Blueprint_Integration_Interface
+	 * @var Collection_Type_Interface
 	 */
-	protected $collection_blueprint_integration;
-
-	protected array $collection_settings;
+	protected Collection_Type_Interface $type;
 
 	/**
-	 * Constructor for the abstract data collection.
+	 * The validated collection settings.
 	 *
-	 * @param string $name The name of the data collection.
-	 * @param Collection_Blueprint_Integration_Interface $collection_blueprint_integration The collection blueprint integration associated with this data collection.
-	 * @param array $collection_settings The settings for the data collection.
-	 * @param int|null $id The ID of the data collection.
+	 * @var array
 	 */
-	public function __construct( string $name, Collection_Blueprint_Integration_Interface $collection_blueprint_integration, $collection_settings = array(), $id = null ) {
-		$this->name = $name;
-		$this->id = $id;
-		$this->collection_blueprint_integration = $collection_blueprint_integration;
-		$this->collection_settings = $collection_settings;
+	protected array $settings;
 
+	/**
+	 * The enabled optional provider IDs.
+	 *
+	 * @var array
+	 */
+	protected array $enabled_provider_ids;
+
+	public function __construct( string $name, Collection_Type_Interface $type, array $settings = array(), array $enabled_provider_ids = array(), $id = null ) {
+		$this->name                 = $name;
+		$this->type                 = $type;
+		$this->settings             = $settings;
+		$this->enabled_provider_ids = $enabled_provider_ids;
+		$this->id                   = $id;
 	}
 
-	/**
-	 * Get the name of the data collection.
-	 *
-	 * @return string
-	 */
 	public function get_name(): string {
 		return $this->name;
-	}
-
-	public function get_slug(): string {
-		return $this->collection_blueprint_integration->get_slug();
 	}
 
 	public function get_id(): ?int {
 		return $this->id;
 	}
 
-	/**
-	 * Get the collection blueprint associated with this data collection.
-	 *
-	 * @return Collection_Blueprint_Integration_Interface
-	 */
-	public function get_collection_blueprint_integration(): Collection_Blueprint_Integration_Interface {
-		return $this->collection_blueprint_integration;
+	public function get_type_id(): string {
+		return $this->type->get_type_id();
 	}
 
-	public function __toString()
-	{
-		return json_encode(
-			array(
-				"id" => $this->get_id(),
-				'name' => $this->get_name(),
-				"blueprint_integration" => (string)$this->get_collection_blueprint_integration()
-			)
-		);
+	public function get_type(): Collection_Type_Interface {
+		return $this->type;
+	}
+
+	public function get_settings(): array {
+		return $this->settings;
+	}
+
+	public function get_enabled_provider_ids(): array {
+		return $this->enabled_provider_ids;
 	}
 }

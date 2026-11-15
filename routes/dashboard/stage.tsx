@@ -7,8 +7,8 @@ import type { DataViewRenderFieldProps, Field, View } from '@wordpress/dataviews
 interface DataCollection {
 	id: number;
 	name: string;
-	blueprint_slug: string;
-	blueprint_name: string;
+	type_id: string;
+	type_label: string;
 }
 
 function renderCollectionName( { item }: DataViewRenderFieldProps< DataCollection > ) {
@@ -25,7 +25,7 @@ const fields: Field< DataCollection >[] = [
 		render: renderCollectionName,
 	},
 	{
-		id: 'blueprint_name',
+		id: 'type_label',
 		label: 'Collection blueprint',
 		type: 'text',
 		enableSorting: true,
@@ -35,7 +35,7 @@ const fields: Field< DataCollection >[] = [
 
 const initialView: View = {
 	type: 'table',
-	fields: [ 'name', 'blueprint_name' ],
+	fields: [ 'name', 'type_label' ],
 	page: 1,
 	perPage: 10,
 	sort: { field: 'name', direction: 'asc' },
@@ -49,7 +49,7 @@ export const stage = () => {
 
 	useEffect( () => {
 		apiFetch< { data?: DataCollection[] } >( {
-			path: '/wp-intelligent-data/v1/data-collections/',
+			path: '/advanced-ai-search/v1/collections/',
 		} )
 			.then( ( response ) => setCollections( response.data ?? [] ) )
 			.catch( () => setErrorMessage( 'Unable to load data collections.' ) )

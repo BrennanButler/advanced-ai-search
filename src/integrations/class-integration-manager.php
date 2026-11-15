@@ -2,9 +2,9 @@
 
 namespace AdvancedAISearch\Integrations;
 
-use AdvancedAISearch\Integrations\Collection_Blueprint_Integrations_Registry;
-use AdvancedAISearch\Integrations\Record_Service_Integration_Interface;
-use AdvancedAISearch\Integrations\Record_Service_Integrations_Registry;
+use AdvancedAISearch\CollectionTypes\Collection_Type_Registry;
+use AdvancedAISearch\Integrations\Field_Provider_Registry;
+use AdvancedAISearch\Integrations\Optional_Field_Provider_Integration_Interface;
 
 /**
  * Owns the collection-type and field-provider registries and wires extension
@@ -18,18 +18,18 @@ class Integration_Manager {
 	private static $instance;
 
 	/**
-	 * @var Record_Service_Integrations_Registry
+	 * @var Field_Provider_Registry
 	 */
-	private Record_Service_Integrations_Registry $record_service_registry;
+	private Field_Provider_Registry $field_provider_registry;
 
 	/**
-	 * @var Collection_Blueprint_Integrations_Registry
+	 * @var Collection_Type_Registry
 	 */
-	private Collection_Blueprint_Integrations_Registry $collection_blueprint_registry;
+	private Collection_Type_Registry $collection_type_registry;
 
 	private function __construct() {
-		$this->record_service_registry      = new Record_Service_Integrations_Registry();
-		$this->collection_blueprint_registry = new Collection_Blueprint_Integrations_Registry();
+		$this->field_provider_registry  = new Field_Provider_Registry();
+		$this->collection_type_registry = new Collection_Type_Registry();
 	}
 
 	public static function get_instance() {
@@ -41,49 +41,49 @@ class Integration_Manager {
 	}
 
 	public function init() {
-		$this->setup_collection_blueprints();
-		$this->setup_record_services();
+		$this->setup_collection_types();
+		$this->setup_field_providers();
 	}
 
-	public function setup_collection_blueprints() {
+	public function setup_collection_types() {
 		/**
-		 * Register collection blueprint integrations.
+		 * Register collection types.
 		 *
 		 * @since 1.0
 		 */
-		do_action( 'woo_search_register_collection_blueprints', $this->collection_blueprint_registry );
+		do_action( 'advanced_ai_search_register_collection_types', $this->collection_type_registry );
 	}
 
-	public function setup_record_services() {
+	public function setup_field_providers() {
 		/**
-		 * Register record service (field provider) integrations.
+		 * Register field provider integrations.
 		 *
 		 * @since 1.0
 		 */
-		do_action( 'woo_search_register_record_service_integrations', $this->record_service_registry );
+		do_action( 'advanced_ai_search_register_field_providers', $this->field_provider_registry );
 	}
 
 	/**
-	 * @return Collection_Blueprint_Integrations_Registry
+	 * @return Collection_Type_Registry
 	 */
-	public function get_collection_blueprint_registry() {
-		return $this->collection_blueprint_registry;
+	public function get_collection_type_registry() {
+		return $this->collection_type_registry;
 	}
 
 	/**
-	 * @return Record_Service_Integrations_Registry
+	 * @return Field_Provider_Registry
 	 */
-	public function get_record_service_registry() {
-		return $this->record_service_registry;
+	public function get_field_provider_registry() {
+		return $this->field_provider_registry;
 	}
 
-	public function get_optional_record_data_sources( string $blueprint_slug ): array {
+	public function get_optional_field_providers( string $type_id ): array {
 		return array_values(
 			array_filter(
-				$this->record_service_registry->get_all(),
-				static function ( $integration ) use ( $blueprint_slug ) {
-					return $integration instanceof Optional_Record_Data_Source_Integration_Interface
-						&& in_array( $blueprint_slug, $integration->blueprint_supports(), true );
+				$this->field_provider_registry->get_all(),
+				static function ( $provider ) use ( $type_id ) {
+					return $provider instanceof Optional_Field_Provider_Integration_Interface
+						&& in_array( $type_id, $provider->type_supports(), true );
 				}
 			)
 		);

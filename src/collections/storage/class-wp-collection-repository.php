@@ -2,14 +2,16 @@
 
 namespace AdvancedAISearch\Collections\Storage;
 
-use AdvancedAISearch\Collections\Storage\Collection_Repository_Interface;
-use AdvancedAISearch\Collections\Collection_Interface;
 use AdvancedAISearch\Collections\Collection;
-
+use AdvancedAISearch\Collections\Collection_Interface;
+use AdvancedAISearch\Collections\Storage\Collection_Repository_Interface;
 use AdvancedAISearch\AdvancedAISearch;
 
 use Exception;
 
+/**
+ * WordPress-backed collection repository.
+ */
 class WP_Collection_Repository implements Collection_Repository_Interface {
 
 	protected $wpdb;
@@ -27,16 +29,16 @@ class WP_Collection_Repository implements Collection_Repository_Interface {
 		$sql = "CREATE TABLE {$table_name} (
 					id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
 					name VARCHAR(191) NOT NULL,
-					blueprint_slug VARCHAR(191) NOT NULL,
+					type_id VARCHAR(191) NOT NULL,
 					created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
 					updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
 					PRIMARY KEY  (id),
-					KEY blueprint_slug (blueprint_slug)
+					KEY type_id (type_id)
 				) {$charset_collate};";
 
 		dbDelta( $sql );
 
-		$table_name      = $this->wpdb->prefix . 'data_collection_settings';
+		$table_name = $this->wpdb->prefix . 'data_collection_settings';
 
 		$sql = "CREATE TABLE {$table_name} (
 					id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
@@ -46,55 +48,52 @@ class WP_Collection_Repository implements Collection_Repository_Interface {
 
 					PRIMARY KEY  (id),
 
-					UNIQUE KEY data_collection_setting_unique (data_collection_id),
+					UNIQUE KEY data_collection_setting_unique (data_collection_id, setting_key),
 
-					KEY data_collection_id (data_collection_id),
-					KEY setting_key (setting_key)
+					KEY data_collection_id (data_collection_id)
 				) {$charset_collate};";
 
-			dbDelta( $sql );
+		dbDelta( $sql );
 	}
 
 	/**
-	 * Save a data collection.
+	 * Persist a new collection and return its ID.
 	 *
-	 * @param Collection_Interface $collection The data collection to save.
-	 * @return int The ID of the saved data collection.
+	 * @throws Exception When the write fails.
 	 */
 	public function create( Collection_Interface $collection ): int {
-
 		$this->wpdb->query( 'START TRANSACTION' );
 
 		try {
 			$inserted = $this->wpdb->insert(
 				$this->wpdb->prefix . 'data_collections',
 				array(
-					'name'           => $collection->get_name(),
-					'blueprint_slug' => $collection->get_collection_blueprint_integration()->get_slug(),
+					'name'    => $collection->get_name(),
+					'type_id' => $collection->get_type_id(),
 				)
 			);
 
 			if ( false === $inserted ) {
-				throw new Exception( 'Failed to save the data collection.' );
+				throw new Exception( 'Failed to save the collection.' );
 			}
 
 			$collection_id = (int) $this->wpdb->insert_id;
 
 			if ( 0 === $collection_id ) {
-				throw new Exception( 'Failed to obtain an ID for the data collection.' );
+				throw new Exception( 'Failed to obtain an ID for the collection.' );
 			}
 
 			$inserted_settings = $this->wpdb->insert(
 				$this->wpdb->prefix . 'data_collection_settings',
 				array(
 					'data_collection_id' => $collection_id,
-					'setting_key'        => 'blueprint_settings',
-					'setting_value'      => json_encode( $collection->get_collection_blueprint_integration()->get_blueprint_settings() ),
+					'setting_key'        => 'settings',
+					'setting_value'      => wp_json_encode( $collection->get_settings() ),
 				)
 			);
 
 			if ( false === $inserted_settings ) {
-				throw new Exception( 'Failed to save the data collection settings.' );
+				throw new Exception( 'Failed to save the collection settings.' );
 			}
 
 			$this->wpdb->query( 'COMMIT' );
@@ -107,28 +106,15 @@ class WP_Collection_Repository implements Collection_Repository_Interface {
 		}
 	}
 
-	/**
-	 * Get a data collection by its ID.
-	 *
-	 * @param int $id The ID of the data collection to retrieve.
-	 * @return Collection_Interface|null The data collection if found, null otherwise.
-	 */
 	public function get_collection( int $id ): ?Collection_Interface {
-	
 		$result = $this->wpdb->get_row(
-		$this->wpdb->prepare(
-			"SELECT 
-				dc.*,
-				COALESCE(
-					JSON_OBJECTAGG(cbm.setting_key, cbm.setting_value),
-					JSON_OBJECT()
-				) AS data_collection_settings
-			FROM {$this->wpdb->prefix}data_collections dc
-			LEFT JOIN {$this->wpdb->prefix}data_collection_settings cbm
-				ON cbm.data_collection_id = dc.id
-			WHERE dc.id = %d
-			GROUP BY dc.id",
-			$id
+			$this->wpdb->prepare(
+				"SELECT dc.*, cbs.setting_value AS settings
+				FROM {$this->wpdb->prefix}data_collections dc
+				LEFT JOIN {$this->wpdb->prefix}data_collection_settings cbs
+					ON cbs.data_collection_id = dc.id AND cbs.setting_key = 'settings'
+				WHERE dc.id = %d",
+				$id
 			),
 			ARRAY_A
 		);
@@ -137,72 +123,49 @@ class WP_Collection_Repository implements Collection_Repository_Interface {
 			return null;
 		}
 
-		$integration_manager = AdvancedAISearch::get_instance()->get_integration_manager();
-		$blueprint_integration_registry = $integration_manager->get_collection_blueprint_registry();
+		return $this->hydrate( $result );
+	}
 
-		// Clone the shared registry entry so settings live on this collection
-		// rather than mutating the one type-wide integration (F02).
-		$blueprint_integration = clone $blueprint_integration_registry->get( $result['blueprint_slug'] );
-
-		$collection_settings = json_decode(
-			$result['data_collection_settings'],
-			true
+	public function get_all_collections(): array {
+		$results = $this->wpdb->get_results(
+			"SELECT dc.*, cbs.setting_value AS settings
+			FROM {$this->wpdb->prefix}data_collections dc
+			LEFT JOIN {$this->wpdb->prefix}data_collection_settings cbs
+				ON cbs.data_collection_id = dc.id AND cbs.setting_key = 'settings'
+			ORDER BY dc.id ASC",
+			ARRAY_A
 		);
 
-		$blueprint_integration->set_blueprint_settings(
-			isset( $collection_settings['blueprint_settings'] )
-				? json_decode( $collection_settings['blueprint_settings'], true )
-				: array()
-		);
+		if ( empty( $results ) ) {
+			return array();
+		}
 
-		return new Collection(
-			$result['name'],
-			$blueprint_integration,
-			$collection_settings,
-			(int) $result['id']
-		);
+		return array_map( array( $this, 'hydrate' ), $results );
 	}
 
 	/**
-	 * Get all data collections.
+	 * Build a Collection from a database row, resolving its type from the registry.
 	 *
-	 * @return array The list of all data collections.
+	 * @return Collection|null Null when the type is no longer registered.
 	 */
-	public function get_all_collections(): array {
-		$results = $this->wpdb->get_results( "SELECT 
-				dc.*,
-				JSON_OBJECTAGG(cbm.setting_key, cbm.setting_value) AS data_collection_settings
-			FROM " . $this->wpdb->prefix . 'data_collections' . " dc
-			LEFT JOIN " . $this->wpdb->prefix . 'data_collection_settings' . " cbm
-				ON cbm.data_collection_id = dc.id
-			GROUP BY dc.id", ARRAY_A );
+	private function hydrate( array $row ): ?Collection {
+		$settings = json_decode( (string) ( $row['settings'] ?? '{}' ), true );
+		$settings = is_array( $settings ) ? $settings : array();
 
-		$integration_manager = AdvancedAISearch::get_instance()->get_integration_manager();
-		$blueprint_integration_registry = $integration_manager->get_collection_blueprint_registry();
+		$type_registry = AdvancedAISearch::get_instance()->get_integration_manager()->get_collection_type_registry();
 
-		
+		try {
+			$type = $type_registry->get( (string) $row['type_id'] );
+		} catch ( \Throwable $error ) {
+			return null;
+		}
 
-		return array_map(
-			function ( $result ) use ( $blueprint_integration_registry ) {
-				$collection_settings = json_decode( $result['data_collection_settings'], true );
-
-				// Clone the shared registry entry so each collection keeps its
-				// own settings rather than sharing one mutable type object (F02).
-				$blueprint_integration = clone $blueprint_integration_registry->get( $result['blueprint_slug'] );
-				$blueprint_integration->set_blueprint_settings(
-					isset( $collection_settings['blueprint_settings'] )
-						? json_decode( $collection_settings['blueprint_settings'], true )
-						: array()
-				);
-
-				return new Collection(
-					$result['name'],
-					$blueprint_integration,
-					$collection_settings,
-					(int) $result['id']
-				);
-			},
-			$results
+		return new Collection(
+			(string) $row['name'],
+			$type,
+			$settings,
+			isset( $settings['optional_data_sources'] ) ? (array) $settings['optional_data_sources'] : array(),
+			(int) $row['id']
 		);
 	}
 }

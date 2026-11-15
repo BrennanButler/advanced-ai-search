@@ -76,19 +76,19 @@ export const stage = () => {
 	const [ selectedOptionalDataSources, setSelectedOptionalDataSources ] =
 		useState< string[] >( [] );
 	const [ formData, setFormData ] = useState< {
-		collection_name: string;
-		blueprint_slug: string;
+		name: string;
+		type_id: string;
 		settings: Record< string, string >;
 	} >( {
-		collection_name: '',
-		blueprint_slug: '',
+		name: '',
+		type_id: '',
 		settings: {},
 	} );
 
 	useEffect( () => {
 		let isMounted = true;
 
-		apiFetch( { path: '/wp-intelligent-data/v1/data-collections/blueprints' } )
+		apiFetch( { path: '/advanced-ai-search/v1/collection-types' } )
 			.then( ( response: { data?: Blueprint[] } | Blueprint[] ) => {
 				const blueprintList = Array.isArray( response )
 					? response
@@ -106,8 +106,8 @@ export const stage = () => {
 
 					return {
 						...previous,
-						blueprint_slug:
-							previous.blueprint_slug || nextBlueprint,
+						type_id:
+							previous.type_id || nextBlueprint,
 						settings: { ...previous.settings, ...nextSettings },
 					};
 				} );
@@ -131,11 +131,11 @@ export const stage = () => {
 	const selectedBlueprint = useMemo(
 		() =>
 			blueprints.find(
-				( blueprint ) => blueprint.slug === formData.blueprint_slug
+				( blueprint ) => blueprint.type_id === formData.type_id
 			) ??
 			blueprints[ 0 ] ??
 			null,
-		[ blueprints, formData.blueprint_slug ]
+		[ blueprints, formData.type_id ]
 	);
 	const previewSettingsKey = JSON.stringify( {
 		settings: formData.settings,
@@ -155,10 +155,10 @@ export const stage = () => {
 		setPreviewError( '' );
 		const timeoutId = window.setTimeout( () => {
 			apiFetch< { data?: PreviewRecord[] } >( {
-				path: '/wp-intelligent-data/v1/data-collections/preview',
+				path: '/advanced-ai-search/v1/collections/preview',
 				method: 'POST',
 				data: {
-					collection_blueprint: selectedBlueprint.slug,
+					type_id: selectedBlueprint.type_id,
 					settings: JSON.parse( previewSettingsKey ).settings,
 					optional_data_sources: JSON.parse( previewSettingsKey )
 						.optionalDataSources,
@@ -204,7 +204,7 @@ export const stage = () => {
 
 			return {
 				...previous,
-				blueprint_slug: selectedBlueprint.slug,
+				type_id: selectedBlueprint.type_id,
 				settings: mergedSettings,
 			};
 		} );
@@ -265,7 +265,7 @@ export const stage = () => {
 		setFormData( ( previous ) => {
 			const nextSettings = { ...( previous.settings ?? {} ) };
 			for ( const [ key, value ] of Object.entries( nextValue ) ) {
-				if ( key === 'collection_name' || key === 'blueprint_slug' ) {
+				if ( key === 'name' || key === 'type_id' ) {
 					continue;
 				}
 				nextSettings[ key ] =
@@ -284,8 +284,8 @@ export const stage = () => {
 		event.preventDefault();
 		setErrorMessage( '' );
 
-		const collectionName = formData.collection_name.trim();
-		const blueprintSlug = formData.blueprint_slug;
+		const collectionName = formData.name.trim();
+		const blueprintSlug = formData.type_id;
 		const requiredSettingKeys = ( selectedBlueprint?.settings_schema ?? [] )
 			.filter( ( setting ) => setting.required )
 			.map( ( setting ) => setting.key );
@@ -304,11 +304,11 @@ export const stage = () => {
 
 		try {
 			await apiFetch( {
-				path: '/wp-intelligent-data/v1/data-collections/',
+				path: '/advanced-ai-search/v1/collections/',
 				method: 'POST',
 				data: {
-					collection_name: collectionName,
-					collection_blueprint: blueprintSlug,
+					name: collectionName,
+					type_id: blueprintSlug,
 					settings: formData.settings,
 					optional_data_sources: selectedOptionalDataSources,
 				},
@@ -328,20 +328,20 @@ export const stage = () => {
 
 	const fieldDefinitions = [
 		{
-			id: 'collection_name',
+			id: 'name',
 			type: 'text',
 			label: 'Collection Name',
 			required: true,
 			placeholder: 'My collection',
 		},
 		{
-			id: 'blueprint_slug',
+			id: 'type_id',
 			type: 'select',
 			label: 'Blueprint',
 			required: true,
 			elements: blueprints.map( ( blueprint ) => ( {
-				value: blueprint.slug,
-				label: blueprint.name,
+				value: blueprint.type_id,
+				label: blueprint.label,
 			} ) ),
 		},
 		...dynamicFields,
@@ -395,8 +395,8 @@ export const stage = () => {
 							<ul>
 								{ selectedBlueprint.data_sources.map(
 									( source ) => (
-										<li key={ source.slug }>
-											{ source.name }
+										<li key={ source.id }>
+											{ source.label }
 										</li>
 									)
 								) }
@@ -408,10 +408,10 @@ export const stage = () => {
 							<legend>Optional data sources</legend>
 							{ selectedBlueprint?.optional_data_sources
 								?.length ? (
-								selectedBlueprint.optional_data_sources.map(
+								selectedBlueprint.optional_providers.map(
 									( source ) => (
 										<label
-											key={ source.slug }
+											key={ source.id }
 											style={ {
 												display: 'block',
 												marginTop: '8px',
@@ -420,7 +420,7 @@ export const stage = () => {
 											<input
 												type="checkbox"
 												checked={ selectedOptionalDataSources.includes(
-													source.slug
+													source.id
 												) }
 												onChange={ ( event ) => {
 													setSelectedOptionalDataSources(
@@ -428,17 +428,17 @@ export const stage = () => {
 															event.target.checked
 																? [
 																		...current,
-																		source.slug,
+																		source.id,
 																  ]
 																: current.filter(
 																		( slug ) =>
 																			slug !==
-																			source.slug
+																			source.id
 																  )
 													);
 												} }
 											/>{ ' ' }
-											<strong>{ source.name }</strong>
+											<strong>{ source.label }</strong>
 											<span>
 												{ ' ' }
 												from{ ' ' }

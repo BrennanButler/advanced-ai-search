@@ -9,7 +9,7 @@ namespace AdvancedAISearch\Integrations;
 
 use WP_Post;
 
-interface Record_Service_Integration_Interface {
+interface Field_Provider_Integration_Interface {
 
     public function get_name(): string;
 
@@ -19,12 +19,12 @@ interface Record_Service_Integration_Interface {
 
     public function get_options(): array;
 
-    public function blueprint_supports(): array;
+    public function type_supports(): array;
 
     public function register_rest_routes() : void;
 }
 
-interface Optional_Record_Data_Source_Integration_Interface extends Record_Service_Integration_Interface {
+interface Optional_Field_Provider_Integration_Interface extends Field_Provider_Integration_Interface {
 
     public function get_data_source_key(): string;
 

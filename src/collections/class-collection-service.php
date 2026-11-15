@@ -1,10 +1,6 @@
 <?php
 /**
- * Service for creating and managing data collections.
- *
- * The creation logic used to live in the admin "New Data Collection" page
- * controller. It is shared by the REST API and the admin UI, so it now lives
- * in its own service class.
+ * Service for creating and validating collections.
  *
  * @package AdvancedAISearch\Collections
  */
@@ -12,6 +8,7 @@
 namespace AdvancedAISearch\Collections;
 
 use AdvancedAISearch\AdvancedAISearch;
+use AdvancedAISearch\CollectionTypes\Collection_Type_Interface;
 use AdvancedAISearch\Collections\Storage\WP_Collection_Repository;
 
 /**
@@ -20,89 +17,105 @@ use AdvancedAISearch\Collections\Storage\WP_Collection_Repository;
 class Collection_Service {
 
 	/**
-	 * Create a data collection from a validated request payload.
+	 * Create a collection from a request payload.
 	 *
-	 * @param string $collection_name           The collection name.
-	 * @param string $collection_blueprint_slug The collection blueprint slug.
-	 * @param array  $blueprint_settings        Blueprint settings keyed by setting key.
-	 * @param array  $optional_data_sources     Optional data source slugs.
+	 * @param string $type_id      The collection type ID.
+	 * @param array  $settings     Raw settings keyed by setting key.
+	 * @param array  $optional_data_sources Optional provider IDs.
 	 *
 	 * @return int The ID of the created collection.
 	 *
 	 * @throws \InvalidArgumentException When the input is invalid.
 	 */
-	public static function create( string $collection_name, string $collection_blueprint_slug, array $blueprint_settings = array(), array $optional_data_sources = array() ): int {
-		if ( empty( $collection_name ) || empty( $collection_blueprint_slug ) ) {
+	public static function create( string $collection_name, string $type_id, array $settings = array(), array $optional_data_sources = array() ): int {
+		if ( empty( $collection_name ) || empty( $type_id ) ) {
 			throw new \InvalidArgumentException( 'Fill out all fields' );
 		}
 
-		$integration_manager              = AdvancedAISearch::get_instance()->get_integration_manager();
-		$collection_blueprint_registry    = $integration_manager->get_collection_blueprint_registry();
-		$collection_blueprint_integration = $collection_blueprint_registry->get( $collection_blueprint_slug );
+		$integration_manager = AdvancedAISearch::get_instance()->get_integration_manager();
+		$type_registry       = $integration_manager->get_collection_type_registry();
 
-		if ( ! $collection_blueprint_integration ) {
-			throw new \InvalidArgumentException( 'Selected collection blueprint is not available.' );
+		try {
+			$type = $type_registry->get( $type_id );
+		} catch ( \Throwable $error ) {
+			throw new \InvalidArgumentException( 'Selected collection type is not available.' );
 		}
 
-		$settings_schema    = $collection_blueprint_integration->get_blueprint_settings_schema();
+		list( $validated_settings, $enabled_provider_ids ) = self::normalize_settings( $type, $settings, $optional_data_sources );
+
+		$collection = new Collection(
+			$collection_name,
+			$type,
+			$validated_settings,
+			$enabled_provider_ids
+		);
+
+		global $wpdb;
+		$repository = new WP_Collection_Repository( $wpdb );
+
+		return $repository->create( $collection );
+	}
+
+	/**
+	 * Normalize and validate settings against the collection type's schema.
+	 *
+	 * Shared by collection creation and preview so both accept the same input.
+	 *
+	 * @return array{0: array, 1: array} Validated settings and enabled provider IDs.
+	 *
+	 * @throws \InvalidArgumentException When a required setting is missing.
+	 */
+	public static function normalize_settings( Collection_Type_Interface $type, array $settings, array $optional_data_sources = array() ): array {
 		$validated_settings = array();
 
-		foreach ( $settings_schema as $setting ) {
+		foreach ( $type->get_settings_schema() as $setting ) {
 			$key = isset( $setting['key'] ) ? sanitize_key( (string) $setting['key'] ) : '';
-			if ( empty( $key ) ) {
+			if ( '' === $key ) {
 				continue;
 			}
 
-			$raw_value = isset( $blueprint_settings[ $key ] ) ? $blueprint_settings[ $key ] : ( $setting['default'] ?? '' );
-			$value     = $raw_value;
+			$raw_value = array_key_exists( $key, $settings ) ? $settings[ $key ] : ( $setting['default'] ?? '' );
+			$value     = is_scalar( $raw_value ) ? (string) $raw_value : '';
 
-			if ( isset( $setting['type'] ) && 'select' === $setting['type'] ) {
+			if ( 'select' === ( $setting['type'] ?? '' ) ) {
 				$allowed_values = array_map(
-					function ( $option ) {
+					static function ( $option ) {
 						return (string) ( $option['value'] ?? '' );
 					},
 					$setting['options'] ?? array()
 				);
-
-				if ( ! in_array( (string) $value, $allowed_values, true ) ) {
+				if ( ! in_array( $value, $allowed_values, true ) ) {
 					$value = isset( $setting['default'] ) ? (string) $setting['default'] : '';
 				}
 			} else {
-				$value = sanitize_text_field( wp_unslash( (string) $value ) );
+				$value = sanitize_text_field( wp_unslash( $value ) );
 			}
 
-			if ( ! empty( $setting['required'] ) && '' === (string) $value ) {
-				// phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Exception message, escaped by the caller.
+			if ( ! empty( $setting['required'] ) && '' === $value ) {
 				throw new \InvalidArgumentException( 'Missing required setting: ' . ( $setting['label'] ?? $key ) );
 			}
 
 			$validated_settings[ $key ] = $value;
 		}
 
-		$available_sources                           = $integration_manager->get_optional_record_data_sources( $collection_blueprint_slug );
-		$available_source_slugs                      = array_map(
-			static function ( $source ) {
-				return $source->get_slug();
+		$integration_manager = AdvancedAISearch::get_instance()->get_integration_manager();
+		$available_providers = $integration_manager->get_optional_field_providers( $type->get_type_id() );
+		$available_slugs     = array_map(
+			static function ( $provider ) {
+				return is_object( $provider ) && method_exists( $provider, 'get_slug' ) ? $provider->get_slug() : '';
 			},
-			$available_sources
+			$available_providers
 		);
-		$validated_settings['optional_data_sources'] = array_values(
+
+		$enabled_provider_ids = array_values(
 			array_intersect(
 				array_map( 'sanitize_key', $optional_data_sources ),
-				$available_source_slugs
+				$available_slugs
 			)
 		);
 
-		$collection_blueprint_integration->set_blueprint_settings( $validated_settings );
+		$validated_settings['optional_data_sources'] = $enabled_provider_ids;
 
-		$data_collection = new Collection(
-			$collection_name,
-			$collection_blueprint_integration
-		);
-
-		global $wpdb;
-		$data_collection_storage = new WP_Collection_Repository( $wpdb );
-
-		return $data_collection_storage->create( $data_collection );
+		return array( $validated_settings, $enabled_provider_ids );
 	}
 }

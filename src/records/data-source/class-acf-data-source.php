@@ -2,14 +2,14 @@
 /**
  * ACF data source.
  *
- * @package AdvancedAISearch\RecordModel\DataSource
+ * @package AdvancedAISearch\Records\DataSource
  */
 
-namespace AdvancedAISearch\RecordModel\DataSource;
+namespace AdvancedAISearch\Records\DataSource;
 
-use AdvancedAISearch\RecordModel\DataSource\Data_Source_Interface;
+use AdvancedAISearch\Records\DataSource\Data_Source_Interface;
 
-use AdvancedAISearch\Integrations\Record_Service_Integrations_Registry;
+use AdvancedAISearch\Integrations\Field_Provider_Registry;
 use WP_Post;
 
 /**
@@ -46,9 +46,9 @@ class ACF_Data_Source implements Data_Source_Interface {
 	}
 }
 
-add_action( 'woo_search_register_record_service_integrations', function ( Record_Service_Integrations_Registry $record_service_integrations_registry ) {
+add_action( 'advanced_ai_search_register_field_providers', function ( Field_Provider_Registry $field_provider_registry ) {
 
-	$record_service_integrations_registry->register(
+	$field_provider_registry->register(
 		array(
 			'slug' => 'acf-record-service',
 			'name' => 'ACF Record Service',

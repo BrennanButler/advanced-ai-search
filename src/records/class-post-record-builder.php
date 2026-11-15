@@ -5,27 +5,27 @@
  * @package AdvancedAISearch\Records
  */
 
-namespace AdvancedAISearch\RecordModel;
+namespace AdvancedAISearch\Records;
 
-use AdvancedAISearch\RecordModel\Abstract_Record_Model;
+use AdvancedAISearch\Records\Abstract_Record_Builder;
 
-use AdvancedAISearch\RecordModel\DataSource\Data_Source_Registry;
+use AdvancedAISearch\Records\DataSource\Data_Source_Registry;
 
-use AdvancedAISearch\RecordModel\Record_Model_Interface;
+use AdvancedAISearch\Records\Record_Builder_Interface;
 
-use AdvancedAISearch\RecordModel\DataSource\Category_Data_Source;
-use AdvancedAISearch\RecordModel\DataSource\Post_Data_Source;
+use AdvancedAISearch\Records\DataSource\Category_Data_Source;
+use AdvancedAISearch\Records\DataSource\Post_Data_Source;
 
-use AdvancedAISearch\RecordModel\DataSource\Tags_Data_Source;
-use AdvancedAISearch\RecordModel\DataSource\Thumbnail_Data_Source;
-use AdvancedAISearch\RecordModel\DataSource\Reading_Time_Data_Source;
+use AdvancedAISearch\Records\DataSource\Tags_Data_Source;
+use AdvancedAISearch\Records\DataSource\Thumbnail_Data_Source;
+use AdvancedAISearch\Records\DataSource\Reading_Time_Data_Source;
 
 use WP_Post;
 
 /**
  * PostTypeRecord class defines a record type that can handle any core and custom post types
  */
-class PostType_Record_Model extends Abstract_Record_Model implements Record_Model_Interface {
+class Post_Record_Builder extends Abstract_Record_Builder implements Record_Builder_Interface {
 	public static function get_data_sources(): array {
 		return array(
 			'post_data_service' => 'Post data Service',
@@ -57,7 +57,7 @@ class PostType_Record_Model extends Abstract_Record_Model implements Record_Mode
 	 */
 	protected string $prefix;
 
-	protected string $blueprint_slug;
+	protected string $type_id;
 
 	protected array $optional_data_sources;
 
@@ -82,19 +82,19 @@ class PostType_Record_Model extends Abstract_Record_Model implements Record_Mode
 		$this->post      = $options['post'] ?? null;
 		$this->post_type = $options['post_type'] ?? 'post';
 		$this->prefix    = $options['prefix'] ?? 'wp_';
-		$this->blueprint_slug = $options['blueprint_slug'] ?? 'post_type_index';
+		$this->type_id = $options['type_id'] ?? 'post_type';
 		$this->optional_data_sources = $options['optional_data_sources'] ?? array();
 
 		$post_id = gettype( $this->post ) === 'object' ? $this->post->ID : $this->post;
 		$post    = gettype( $this->post ) === 'object' ? $this->post : get_post( $this->post );
 
 		/**
-		 * "woo_search_posttype_record_{$post_type}_objectid" allows developers to filter the object id for a specific post type.
+		 * "advanced_ai_search_posttype_record_{$post_type}_objectid" allows developers to filter the object id for a specific post type.
 		 *
 		 * @since 1.0.0
 		 */
 		$this->object_id = apply_filters(
-			"woo_search_posttype_record_{$this->post_type}_objectid",
+			"advanced_ai_search_posttype_record_{$this->post_type}_objectid",
 			$this->prefix ? "{$this->prefix}_{$post_id}" : "{$this->post_type}_{$post_id}",
 			array(
 				$this->post_type,
@@ -154,7 +154,7 @@ class PostType_Record_Model extends Abstract_Record_Model implements Record_Mode
 					'post' => $post_parent,
 					'post_type' => $this->post_type,
 					'prefix' => $this->prefix,
-					'blueprint_slug' => $this->blueprint_slug,
+					'type_id' => $this->type_id,
 					'optional_data_sources' => $this->optional_data_sources,
 				)
 			);
@@ -187,7 +187,7 @@ class PostType_Record_Model extends Abstract_Record_Model implements Record_Mode
 		);
 
 		$integration_manager = \AdvancedAISearch\AdvancedAISearch::get_instance()->get_integration_manager();
-		foreach ( $integration_manager->get_optional_record_data_sources( $this->blueprint_slug ) as $integration ) {
+		foreach ( $integration_manager->get_optional_field_providers( $this->type_id ) as $integration ) {
 			if ( in_array( $integration->get_slug(), $this->optional_data_sources, true ) ) {
 				$record_data[ $integration->get_data_source_key() ] = $integration->get_data_for_record( get_post( $post_id ) );
 			}

@@ -2,10 +2,10 @@
 /**
  * Record index interface.
  *
- * @package WooSearch\DataCollections
+ * @package AdvancedAISearch\DataCollections
  */
 
-namespace WooSearch\CollectionBlueprint;
+namespace AdvancedAISearch\CollectionBlueprint;
 
 interface Collection_Blueprint_Interface {
 

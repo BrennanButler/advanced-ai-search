@@ -2,10 +2,10 @@
 /**
  * Integration registry
  *
- * @package WooSearch\Integrations
+ * @package AdvancedAISearch\Integrations
  */
 
-namespace WooSearch\Integrations;
+namespace AdvancedAISearch\Integrations;
 
 use Exception;
 use Iterator;
@@ -58,6 +58,7 @@ class Collection_Blueprint_Integrations_Registry implements Iterator {
 				return $slug === $integration->get_slug();
 			}
 		);
+		$filtered_integrations = array_values( $filtered_integrations );
 
 		if ( count( $filtered_integrations ) < 1 ) {
 			throw new Exception( "Attempted to retrieve a collection blueprint that doesn't exist" );

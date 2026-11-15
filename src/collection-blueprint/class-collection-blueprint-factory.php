@@ -1,10 +1,10 @@
 <?php
 
-namespace WooSearch\CollectionBlueprint;
+namespace AdvancedAISearch\CollectionBlueprint;
 
-use WooSearch\WooSearch;
+use AdvancedAISearch\AdvancedAISearch;
 
-use WooSearch\CollectionBlueprint\Collection_Blueprint_Interface;
+use AdvancedAISearch\CollectionBlueprint\Collection_Blueprint_Interface;
 
 use Exception;
 
@@ -18,7 +18,7 @@ class Collection_Blueprint_Factory {
 	 * @return Collection_Blueprint_Interface|Exception The created collection blueprint instance or an exception if the slug is not registered.
 	 */
 	public static function create_collection_blueprint( string $slug ): Collection_Blueprint_Interface {
-		$integration_manager = WooSearch::get_instance()->get_integration_manager();
+		$integration_manager = AdvancedAISearch::get_instance()->get_integration_manager();
 
 		$collection_blueprint_class = $integration_manager->get_collection_blueprint_registry()->get( $slug );
 

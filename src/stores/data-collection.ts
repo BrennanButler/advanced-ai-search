@@ -18,7 +18,7 @@ const actions = {
 	},
 };
 
-const store = createReduxStore('woo-search-plugin-integrations', {
+const store = createReduxStore('advanced-ai-search-plugin-integrations', {
 	reducer(state = DEFAULT_STATE, action) {
 		switch (action.type) {
 			case 'SET_INDEX_INTEGRATIONS':

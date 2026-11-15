@@ -4,11 +4,11 @@
  */
 
 
-namespace WooSearch\Integrations;
+namespace AdvancedAISearch\Integrations;
 
 use Override;
 use WP_REST_Request;
-use WooSearch\CollectionBlueprint\Collection_Blueprint_Interface;
+use AdvancedAISearch\CollectionBlueprint\Collection_Blueprint_Interface;
 
 
 /**
@@ -30,14 +30,17 @@ abstract class Abstract_Collection_Blueprint_Integration implements Collection_B
 
 	protected array $blueprint_settings = array();
 
+	protected array $data_sources = array();
+
 	
-	public function __construct(  string $slug, string $name, string $description, string $blueprint_class, $blueprint_settings = array() )
+	public function __construct(  string $slug, string $name, string $description, string $blueprint_class, $blueprint_settings = array(), array $data_sources = array() )
 	{
 		$this->slug = $slug;
 		$this->name = $name;
 		$this->description = $description;
 		$this->blueprint_class = $blueprint_class;
 		$this->blueprint_settings = $blueprint_settings;
+		$this->data_sources = $data_sources;
 	}
 
 	public function get_slug(): string
@@ -68,6 +71,18 @@ abstract class Abstract_Collection_Blueprint_Integration implements Collection_B
 		return new $instance( $this->get_blueprint_settings() );
 	}
 
+	public function get_data_sources(): array {
+		$sources = array();
+		foreach ( $this->data_sources as $slug => $name ) {
+			$sources[] = array(
+				'slug' => (string) $slug,
+				'name' => (string) $name,
+			);
+		}
+
+		return $sources;
+	}
+
 	public function register_rest_routes(): void
 	{
 
@@ -76,7 +91,7 @@ abstract class Abstract_Collection_Blueprint_Integration implements Collection_B
 	
 	protected function register_fetch_records_route() {
 		register_rest_route(
-			'advanced-ai-search/v1',
+			'woo-search/v1',
 			'/integration/index/' . $this->slug . '/records/(?P<page>\d+)/(?P<per_page>\d+)',
 			array(
 				'methods' => 'GET',

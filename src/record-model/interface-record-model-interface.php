@@ -2,10 +2,10 @@
 /**
  * Record Interface.
  *
- * @package WooSearch\RecordModel
+ * @package AdvancedAISearch\RecordModel
  */
 
-namespace WooSearch\RecordModel;
+namespace AdvancedAISearch\RecordModel;
 
 interface Record_Model_Interface {
 

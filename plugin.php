@@ -3,31 +3,35 @@
 /**
  * The plugin entry file.
  *
- * Plugin Name:     commercial-algolia
- * Description:     Commercial Algolia
- * Text Domain:     commercial-algolia
+ * Plugin Name:     Advanced AI Search
+ * Description:     Advanced AI Search
+ * Text Domain:     advanced-ai-search
  * Version:         0.0.1
  *
- * @package WooSearch
+ * @package AdvancedAISearch
  */
 
-namespace WooSearch;
+namespace AdvancedAISearch;
 
 defined('ABSPATH') || exit;
 
 define('PLUGIN_ABSPATH_DIR', __DIR__);
 define('PLUGIN_ABSPATH', __FILE__);
 
-use WooSearch\Admin\Admin_Pages;
-use WooSearch\Rest\Api;
-use WooSearch\Integrations\Integration_Manager;
+use AdvancedAISearch\Admin\Admin_Pages;
+use AdvancedAISearch\Rest\Api;
+use AdvancedAISearch\Integrations\Integration_Manager;
 
-use WooSearch\DataCollection\Storage\WP_Collection_Storage;
+use AdvancedAISearch\DataCollection\Storage\WP_Collection_Storage;
 
 require_once __DIR__ . '/vendor/autoload.php';
 
+require_once __DIR__ . '/src/integrations/interface-record-service-integration.php';
 require_once __DIR__ . '/src/record-model/data-source/data-sources.php';
+require_once __DIR__ . '/test-integration.php';
 
+require_once __DIR__ . '/src/collection-blueprint/interface-data-collection-blueprint.php';
+require_once __DIR__ . '/src/collection-blueprint/class-abstract-collection-blueprint.php';
 require_once __DIR__ . '/src/collection-blueprint/class-posttype-data-collection.php';
 require_once __DIR__ . '/src/collection-blueprint/class-woo-product-data-collection.php';
 
@@ -36,7 +40,7 @@ require_once __DIR__ . '/includes/helpers.php';
 /**
  * Undocumented class
  */
-class WooSearch
+class AdvancedAISearch
 {
 
 	/**
@@ -64,7 +68,7 @@ class WooSearch
 	/**
 	 * Undocumented function
 	 *
-	 * @return WooSearch
+	 * @return AdvancedAISearch
 	 */
 	public static function get_instance()
 	{
@@ -94,27 +98,27 @@ class WooSearch
 
 add_action('plugins_loaded', function () {
 
-	$woo_search = WooSearch::get_instance();
-	$woo_search->init();
+	$advanced_ai_search = AdvancedAISearch::get_instance();
+	$advanced_ai_search->init();
 
 	Admin_Pages::setup_pages();
 
 	Api::setup();
 }, 1);
 
-function woo_search()
+function advanced_ai_search()
 {
-	return WooSearch::get_instance();
+	return AdvancedAISearch::get_instance();
 }
 
-$GLOBALS['woo_search'] = woo_search();
+$GLOBALS['advanced_ai_search'] = advanced_ai_search();
 
 
 add_action("init", function () {
 	register_post_type(
 		'woo_search_indicies',
 		array(
-			'label'  => 'Woo Search Indicies',
+			'label'  => 'Advanced AI Search Indices',
 			'public' => true,
 		)
 	);
@@ -129,7 +133,7 @@ register_activation_hook(__FILE__, function () {
 });
 
 
-function advanced_ai_search_register_blocks()
+function woo_search_register_blocks()
 {
 
 	$block_dir = __DIR__ . '/build/blocks';
@@ -153,7 +157,7 @@ function advanced_ai_search_register_blocks()
 	}
 }
 
-add_action('init', __NAMESPACE__ . '\\advanced_ai_search_register_blocks');
+add_action('init', __NAMESPACE__ . '\\woo_search_register_blocks');
 
 function enqueue_block_editor_assets() {
 

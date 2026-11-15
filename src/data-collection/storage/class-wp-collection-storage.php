@@ -1,13 +1,13 @@
 <?php
 
-namespace WooSearch\DataCollection\Storage;
+namespace AdvancedAISearch\DataCollection\Storage;
 
-use WooSearch\DataCollection\Storage\Collection_Storage_Interface;
-use WooSearch\DataCollection\Data_Collection_Interface;
-use WooSearch\CollectionBlueprint\Collection_Blueprint_Factory;
-use WooSearch\DataCollection\Data_Collection;
+use AdvancedAISearch\DataCollection\Storage\Collection_Storage_Interface;
+use AdvancedAISearch\DataCollection\Data_Collection_Interface;
+use AdvancedAISearch\CollectionBlueprint\Collection_Blueprint_Factory;
+use AdvancedAISearch\DataCollection\Data_Collection;
 
-use WooSearch\WooSearch;
+use AdvancedAISearch\AdvancedAISearch;
 
 use Exception;
 
@@ -118,7 +118,7 @@ class WP_Collection_Storage implements Collection_Storage_Interface {
 
 		print_r($result);
 
-		$integration_manager = WooSearch::get_instance()->get_integration_manager();
+		$integration_manager = AdvancedAISearch::get_instance()->get_integration_manager();
 		$blueprint_integration_registry = $integration_manager->get_collection_blueprint_registry();
 
 		$blueprint_integration = $blueprint_integration_registry->get( $result['blueprint_slug'] );
@@ -152,7 +152,7 @@ class WP_Collection_Storage implements Collection_Storage_Interface {
 				ON cbm.data_collection_id = dc.id
 			GROUP BY dc.id", ARRAY_A );
 
-		$integration_manager = WooSearch::get_instance()->get_integration_manager();
+		$integration_manager = AdvancedAISearch::get_instance()->get_integration_manager();
 		$blueprint_integration_registry = $integration_manager->get_collection_blueprint_registry();
 
 		

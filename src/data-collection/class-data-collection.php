@@ -1,11 +1,11 @@
 <?php
 
-namespace WooSearch\DataCollection;
+namespace AdvancedAISearch\DataCollection;
 
-use WooSearch\CollectionBlueprint\Collection_Blueprint_Interface;
+use AdvancedAISearch\CollectionBlueprint\Collection_Blueprint_Interface;
 
-use WooSearch\DataCollection\Data_Collection_Interface;
-use WooSearch\Integrations\Collection_Blueprint_Integration_Interface;
+use AdvancedAISearch\DataCollection\Data_Collection_Interface;
+use AdvancedAISearch\Integrations\Collection_Blueprint_Integration_Interface;
 
 class Data_Collection implements Data_Collection_Interface {
 

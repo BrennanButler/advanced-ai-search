@@ -2,8 +2,8 @@
     "main": "src/index.js",
     "scripts": {
         "wp-env:start": "wp-env start --xdebug=coverage",
-        "test:unit": "wp-env run tests-cli --env-cwd=wp-content/plugins/commercial-algolia ./vendor/bin/phpunit --configuration phpunit.xml --coverage-html coverage --coverage-filter src",
-        "test:unit:debug": "wp-env run tests-cli --env-cwd=wp-content/plugins/commercial-algolia ./vendor/bin/phpunit --configuration phpunit.xml --debug",
+        "test:unit": "wp-env run tests-cli --env-cwd=wp-content/plugins/advanced-ai-search ./vendor/bin/phpunit --configuration phpunit.xml --coverage-html coverage --coverage-filter src",
+        "test:unit:debug": "wp-env run tests-cli --env-cwd=wp-content/plugins/advanced-ai-search ./vendor/bin/phpunit --configuration phpunit.xml --debug",
         "test:codestandards": "./vendor/bin/phpcs --ignore=*/vendor/*,*/tests/* --standard=WooCommerce-Core .",
         "test:phpstan": "./vendor/bin/phpstan analyse -c phpstan.neon",
         "build": "wp-scripts build",
@@ -18,7 +18,7 @@
         "eslint-config-prettier": "^10.1.8"
     },
     "dependencies": {
-        "@wordpress/dataviews": "^4.11.1",
+        "@wordpress/dataviews": "^4.22.0",
         "algoliasearch": "^5.46.1",
         "instantsearch.js": "^4.85.2"
     }

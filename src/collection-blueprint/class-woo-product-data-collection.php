@@ -2,19 +2,19 @@
 /**
  * Woocommerce Product Collection Blueprint.
  *
- * @package WooSearch\CollectionBlueprint
+ * @package AdvancedAISearch\CollectionBlueprint
  */
 
-namespace WooSearch\CollectionBlueprint;
+namespace AdvancedAISearch\CollectionBlueprint;
 
 use Override;
-use WooSearch\CollectionBlueprint\Abstract_Collection_Blueprint;
-use WooSearch\CollectionBlueprint\Collection_Blueprint_Interface;
-use WooSearch\RecordModel\Woo_Product_Record_Model;
-use WooSearch\Integrations\Collection_Blueprint_Integrations_Registry;
+use AdvancedAISearch\CollectionBlueprint\Abstract_Collection_Blueprint;
+use AdvancedAISearch\CollectionBlueprint\Collection_Blueprint_Interface;
+use AdvancedAISearch\RecordModel\Woo_Product_Record_Model;
+use AdvancedAISearch\Integrations\Collection_Blueprint_Integrations_Registry;
 
-use WooSearch\Integrations\Abstract_Collection_Blueprint_Integration;
-use WooSearch\Integrations\Collection_Blueprint_Integration_Interface;
+use AdvancedAISearch\Integrations\Abstract_Collection_Blueprint_Integration;
+use AdvancedAISearch\Integrations\Collection_Blueprint_Integration_Interface;
 
 use WP_REST_Request;
 
@@ -31,8 +31,8 @@ class Woo_Product_Collection_Blueprint extends Abstract_Collection_Blueprint imp
 	 * @param boolean $forward_to_replicas Whether to forward the settings onto replica collection blueprints.
 	 */
 	public function __construct(array $blueprint_settings) {
-		self::$record        = Woo_Product_Record_Model::class;
-		self::$record_prefix = 'product_';
+		$this->record        = Woo_Product_Record_Model::class;
+		$this->record_prefix = 'product_';
 		return parent::__construct($blueprint_settings);
 	}
 
@@ -63,7 +63,7 @@ class Woo_Product_Collection_Blueprint extends Abstract_Collection_Blueprint imp
 	 */
 	public function get_searchable_attributes(): array {
 
-		$attributes = self::$record::get_attributes();
+		$attributes = $this->record::get_data_source_slugs();
 
 		$attributes_to_remove = array(
 			'has_excerpt',
@@ -110,12 +110,21 @@ class Woo_Product_Collection_Blueprint extends Abstract_Collection_Blueprint imp
 			return array();
 		}
 
+		$record_class = $this->get_record();
+		$prefix = $this->get_record_prefix();
+		$optional_data_sources = $this->blueprint_settings['optional_data_sources'] ?? array();
+
 		return array_map(
-			function ( $post ) {
-
-				$record = self::get_record();
-
-				return new $record( $post, self::get_record_prefix() );
+			static function ( $post ) use ( $record_class, $prefix, $optional_data_sources ) {
+				return new $record_class(
+					array(
+						'post' => $post,
+						'post_type' => 'product',
+						'prefix' => $prefix,
+						'blueprint_slug' => 'woo_product_collection_blueprint',
+						'optional_data_sources' => $optional_data_sources,
+					)
+				);
 			},
 			$records->posts
 		);
@@ -131,6 +140,7 @@ class Woo_Product_Collection_Blueprint_Integration extends Abstract_Collection_B
 		$this->description = "My description";
 
 		$this->blueprint_class = Woo_Product_Collection_Blueprint::class;
+		$this->data_sources = Woo_Product_Record_Model::get_data_sources();
 	}
 
 	public function get_blueprint_settings_schema(): array

@@ -2,12 +2,12 @@
 /**
  * An abstract collection blueprint
  *
- * @package WooSearch\CollectionBlueprint
+ * @package AdvancedAISearch\CollectionBlueprint
  */
 
-namespace WooSearch\CollectionBlueprint;
+namespace AdvancedAISearch\CollectionBlueprint;
 
-use WooSearch\CollectionBlueprint\Collection_Blueprint_Interface;
+use AdvancedAISearch\CollectionBlueprint\Collection_Blueprint_Interface;
 
 /**
  * Abstract collection blueprint

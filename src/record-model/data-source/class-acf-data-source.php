@@ -2,14 +2,14 @@
 /**
  * ACF data source.
  *
- * @package WooSearch\RecordModel\DataSource
+ * @package AdvancedAISearch\RecordModel\DataSource
  */
 
-namespace WooSearch\RecordModel\DataSource;
+namespace AdvancedAISearch\RecordModel\DataSource;
 
-use WooSearch\RecordModel\DataSource\Data_Source_Interface;
+use AdvancedAISearch\RecordModel\DataSource\Data_Source_Interface;
 
-use WooSearch\Integrations\Record_Service_Integrations_Registry;
+use AdvancedAISearch\Integrations\Record_Service_Integrations_Registry;
 use WP_Post;
 
 /**

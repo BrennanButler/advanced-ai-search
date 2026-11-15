@@ -2,10 +2,10 @@
 /**
  * Integration registry
  *
- * @package WooSearch\Integrations
+ * @package AdvancedAISearch\Integrations
  */
 
-namespace WooSearch\Integrations;
+namespace AdvancedAISearch\Integrations;
 
 use Exception;
 use Iterator;

@@ -1,6 +1,6 @@
 <?php
 
-namespace WooSearch\Admin\Pages;
+namespace AdvancedAISearch\Admin\Pages;
 
 class Abstract_Page_Controller {
 

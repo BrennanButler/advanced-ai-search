@@ -1,7 +1,7 @@
 <?php
 
 
-namespace WooSearch\Tests\Factories;
+namespace AdvancedAISearch\Tests\Factories;
 
 use WP_UnitTest_Factory_For_Thing;
 use WP_UnitTest_Generator_Sequence;

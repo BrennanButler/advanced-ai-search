@@ -31,10 +31,10 @@ const Edit = (props) => {
 		(select) => {
 			return {
 				index: select(
-					'woo-search-indicies'
+					'advanced-ai-search-indicies'
 				).getIndex(indexSlug),
 				hasIndexResolved: select(
-					'woo-search-indicies'
+					'advanced-ai-search-indicies'
 				).hasFinishedResolution('getIndex'),
 			}
 		}

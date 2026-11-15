@@ -48,7 +48,7 @@ update_option( 'algolia-write-key', $env['ALGOLIA_WRITE_KEY'] );
 update_option( 'algolia-application-id', $env['ALGOLIA_APPLICATION_ID'] );
 
 update_option( 'active_plugins', array(
-	"commercial-algolia/plugin.php",
+	"advanced-ai-search/plugin.php",
 	"woocommerce/woocommerce.php",
 	'advanced-custom-fields/acf.php',
 ) );

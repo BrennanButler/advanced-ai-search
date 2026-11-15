@@ -2,12 +2,12 @@
 /**
  * Collection Blueprint Integration
  *
- * @package WooSearch\Integrations
+ * @package AdvancedAISearch\Integrations
  */
 
-namespace WooSearch\Integrations;
+namespace AdvancedAISearch\Integrations;
 
-use WooSearch\CollectionBlueprint\Collection_Blueprint_Interface;
+use AdvancedAISearch\CollectionBlueprint\Collection_Blueprint_Interface;
 
 interface Collection_Blueprint_Integration_Interface {
 

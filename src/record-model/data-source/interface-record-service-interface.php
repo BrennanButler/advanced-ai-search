@@ -2,10 +2,10 @@
 /**
  * Data Source Interface.
  *
- * @package WooSearch\RecordModel\DataSource
+ * @package AdvancedAISearch\RecordModel\DataSource
  */
 
-namespace WooSearch\RecordModel\DataSource;
+namespace AdvancedAISearch\RecordModel\DataSource;
 
 interface Data_Source_Interface {
 

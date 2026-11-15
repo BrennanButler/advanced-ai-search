@@ -3,17 +3,17 @@
  * Tests the Algolia operator and its operations upon Algolia indexes
  *
  * @file
- * @package WooSearch\Tests
+ * @package AdvancedAISearch\Tests
  */
 
-namespace WooSearch\Tests;
+namespace AdvancedAISearch\Tests;
 
 use Exception;
 use WP_UnitTestCase;
-use WooSearch\Engine\Operators\Algolia\Algolia_Operator;
-use WooSearch\Indicies\Abstract_Record_Index;
-use WooSearch\Indicies\PostType_Index;
-use WooSearch\Indicies\Woo_Product_Index;
+use AdvancedAISearch\Engine\Operators\Algolia\Algolia_Operator;
+use AdvancedAISearch\Indicies\Abstract_Record_Index;
+use AdvancedAISearch\Indicies\PostType_Index;
+use AdvancedAISearch\Indicies\Woo_Product_Index;
 
 use function PHPUnit\Framework\assertInstanceOf;
 use function PHPUnit\Framework\assertTrue;
@@ -47,7 +47,7 @@ class TestAlgoliaOperator extends WP_UnitTestCase {
 	 * Test creating an instance of the Algolia_Operator class.
 	 *
 	 * @return void
-	 * @covers WooSearch\Engine\Operators\Algolia\Algolia_Operator::get_instance
+	 * @covers AdvancedAISearch\Engine\Operators\Algolia\Algolia_Operator::get_instance
 	 */
 	public function testGetInstance() {
 		$instance = Algolia_Operator::get_instance();

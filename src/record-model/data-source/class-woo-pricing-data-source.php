@@ -2,12 +2,12 @@
 /**
  * Woo Pricing Data Source
  *
- * @package WooSearch\RecordModel\DataSource
+ * @package AdvancedAISearch\RecordModel\DataSource
  */
 
-namespace WooSearch\RecordModel\DataSource;
+namespace AdvancedAISearch\RecordModel\DataSource;
 
-use WooSearch\Integrations\Record_Service_Integrations_Registry;
+use AdvancedAISearch\Integrations\Record_Service_Integrations_Registry;
 
 use WC_Product;
 

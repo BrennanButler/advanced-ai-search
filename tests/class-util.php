@@ -2,10 +2,10 @@
 /**
  * Util class for testing
  *
- * @package WooSearch\Tests
+ * @package AdvancedAISearch\Tests
  */
 
-namespace WooSearch\Tests;
+namespace AdvancedAISearch\Tests;
 
 /**
  * Util class

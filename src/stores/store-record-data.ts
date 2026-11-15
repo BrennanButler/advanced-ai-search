@@ -48,7 +48,7 @@ const actions = {
 };
 
 
-const store = createReduxStore("woo-search-indicies", {
+const store = createReduxStore("advanced-ai-search-indicies", {
 
 	reducer(state = DEFAULT_STATE, action) {
 

@@ -2,15 +2,15 @@
 /**
  * Tests the Product Category Service
  *
- * @package WooSearch\Tests
+ * @package AdvancedAISearch\Tests
  */
 
-namespace WooSearch\Tests;
+namespace AdvancedAISearch\Tests;
 
 require_once __DIR__ . '/Factories/class-unittest-factory-for-product.php';
 
-use WooSearch\Records\Services\Product_Category_Service;
-use WooSearch\Tests\Factories\UnitTest_Factory_For_Product;
+use AdvancedAISearch\Records\Services\Product_Category_Service;
+use AdvancedAISearch\Tests\Factories\UnitTest_Factory_For_Product;
 
 use function PHPUnit\Framework\assertTrue;
 

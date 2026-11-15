@@ -2,12 +2,12 @@
 /**
  * Service container used for registering attribute retrieval services for records.
  *
- * @package WooSearch\RecordModel\DataSource
+ * @package AdvancedAISearch\RecordModel\DataSource
  */
 
-namespace WooSearch\RecordModel\DataSource;
+namespace AdvancedAISearch\RecordModel\DataSource;
 
-use WooSearch\Integrations\Record_Service_Integrations_Registry;
+use AdvancedAISearch\Integrations\Record_Service_Integrations_Registry;
 
 use Exception;
 

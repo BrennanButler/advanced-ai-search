@@ -1,6 +1,6 @@
 <?php
 
-use WooSearch\DataCollection\Storage\WP_Collection_Storage;
+use AdvancedAISearch\DataCollection\Storage\WP_Collection_Storage;
 
 function render_inner_blocks( $block ) {
 	$inner_blocks = $block->parsed_block['innerBlocks'] ?? array();

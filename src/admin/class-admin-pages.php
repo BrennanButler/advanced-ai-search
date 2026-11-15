@@ -2,10 +2,10 @@
 /**
  * Admin pages setup for the plugin.
  *
- * @package WooSearch\Admin
+ * @package AdvancedAISearch\Admin
  */
 
-namespace WooSearch\Admin;
+namespace AdvancedAISearch\Admin;
 
 use function PHPSTORM_META\map;
 

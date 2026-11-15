@@ -2,24 +2,31 @@
 /**
  * Woo Product Record
  *
- * @package WooSearch\RecordModel
+ * @package AdvancedAISearch\RecordModel
  */
 
-namespace WooSearch\RecordModel;
+namespace AdvancedAISearch\RecordModel;
 
-use WooSearch\RecordModel\DataSource\Woo_Popular_Product_Data_Source;
-use WooSearch\RecordModel\PostType_Record_Model;
+use AdvancedAISearch\RecordModel\DataSource\Woo_Popular_Product_Data_Source;
+use AdvancedAISearch\RecordModel\PostType_Record_Model;
 
-use WooSearch\RecordModel\Record_Model_Interface;
+use AdvancedAISearch\RecordModel\Record_Model_Interface;
 
-use WooSearch\RecordModel\DataSource\Data_Source_Registry;
-use WooSearch\RecordModel\DataSource\Woo_Pricing_Data_Source;
+use AdvancedAISearch\RecordModel\DataSource\Data_Source_Registry;
+use AdvancedAISearch\RecordModel\DataSource\Woo_Pricing_Data_Source;
 use WP_Post;
 
 /**
  * Woo_Product_Record_Model class.
  */
 class Woo_Product_Record_Model extends PostType_Record_Model implements Record_Model_Interface {
+	public static function get_data_sources(): array {
+		return array(
+			...parent::get_data_sources(),
+			'woo_pricing_service' => 'Woo pricing Service',
+			'woo_popular_product_service' => 'Woo product Service',
+		);
+	}
 
 	/**
 	 * Constructor.
@@ -27,21 +34,28 @@ class Woo_Product_Record_Model extends PostType_Record_Model implements Record_M
 	 * @param WP_Post|int $post The WP_Post or post Id.
 	 * @param string      $prefix The record prefix.
 	 */
-	public function __construct( WP_Post|int $post, string $prefix = null, Data_Source_Registry $data_source_registry ) {
-		parent::__construct( $post, $prefix, 'product', $data_source_registry );
+	public function __construct( array $options = array() ) {
+		$options = array_merge(
+			array(
+				'post_type' => 'product',
+				'prefix' => 'product_',
+			),
+			$options
+		);
+		parent::__construct( $options );
 
 		$post_id = gettype( $this->post ) === 'object' ? $this->post->ID : $this->post;
 		$post    = gettype( $this->post ) === 'object' ? $this->post : get_post( $this->post );
 
 		$product = \wc_get_product( $post_id );
 
-		$this->data_source_registry->register_data_sources(
+		self::$data_source_registry->register_data_sources(
 			array(
 				'woo_pricing_service' => new Woo_Pricing_Data_Source( $product ),
 			)
 		);
 
-		$this->data_source_registry->register_data_sources(
+		self::$data_source_registry->register_data_sources(
 			array(
 				'woo_popular_product_service' => new Woo_Popular_Product_Data_Source( $post_id ),
 			)
@@ -85,8 +99,8 @@ class Woo_Product_Record_Model extends PostType_Record_Model implements Record_M
 	 */
 	public function get_data(): array {
 
-		$pricing_service         = $this->data_source_registry->get( 'woo_pricing_service' );
-		$popular_product_service = $this->data_source_registry->get( 'woo_popular_product_service' );
+		$pricing_service         = self::$data_source_registry->get( 'woo_pricing_service' );
+		$popular_product_service = self::$data_source_registry->get( 'woo_popular_product_service' );
 
 		$data = parent::get_data();
 

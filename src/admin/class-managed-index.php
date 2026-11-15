@@ -1,8 +1,8 @@
 <?php
 
-namespace WooSearch\Admin;
+namespace AdvancedAISearch\Admin;
 
-use WooSearch\Indicies\Record_Index_Interface;
+use AdvancedAISearch\Indicies\Record_Index_Interface;
 
 class Managed_Index {
 

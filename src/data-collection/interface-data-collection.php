@@ -1,8 +1,8 @@
 <?php
 
-namespace WooSearch\DataCollection;
+namespace AdvancedAISearch\DataCollection;
 
-use WooSearch\Integrations\Collection_Blueprint_Integration_Interface;
+use AdvancedAISearch\Integrations\Collection_Blueprint_Integration_Interface;
 
 interface Data_Collection_Interface {
 

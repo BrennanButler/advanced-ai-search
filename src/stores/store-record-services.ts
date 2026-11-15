@@ -17,7 +17,7 @@ const actions = {
 };
 
 
-const store = createReduxStore("woo-search-record-services", {
+const store = createReduxStore("advanced-ai-search-record-services", {
 
 	reducer(state = DEFAULT_STATE, action) {
 

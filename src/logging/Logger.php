@@ -1,6 +1,6 @@
 <?php
 
-namespace WooSearch\Logging;
+namespace AdvancedAISearch\Logging;
 
 class Logger {
 

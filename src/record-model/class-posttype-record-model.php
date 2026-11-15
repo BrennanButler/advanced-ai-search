@@ -2,23 +2,23 @@
 /**
  * Post Type Record
  *
- * @package WooSearch\Records
+ * @package AdvancedAISearch\Records
  */
 
-namespace WooSearch\RecordModel;
+namespace AdvancedAISearch\RecordModel;
 
-use WooSearch\RecordModel\Abstract_Record_Model;
+use AdvancedAISearch\RecordModel\Abstract_Record_Model;
 
-use WooSearch\RecordModel\DataSource\Data_Source_Registry;
+use AdvancedAISearch\RecordModel\DataSource\Data_Source_Registry;
 
-use WooSearch\RecordModel\Record_Model_Interface;
+use AdvancedAISearch\RecordModel\Record_Model_Interface;
 
-use WooSearch\RecordModel\DataSource\Category_Data_Source;
-use WooSearch\RecordModel\DataSource\Post_Data_Source;
+use AdvancedAISearch\RecordModel\DataSource\Category_Data_Source;
+use AdvancedAISearch\RecordModel\DataSource\Post_Data_Source;
 
-use WooSearch\RecordModel\DataSource\Tags_Data_Source;
-use WooSearch\RecordModel\DataSource\Thumbnail_Data_Source;
-use WooSearch\RecordModel\DataSource\Reading_Time_Data_Source;
+use AdvancedAISearch\RecordModel\DataSource\Tags_Data_Source;
+use AdvancedAISearch\RecordModel\DataSource\Thumbnail_Data_Source;
+use AdvancedAISearch\RecordModel\DataSource\Reading_Time_Data_Source;
 
 use WP_Post;
 
@@ -26,6 +26,15 @@ use WP_Post;
  * PostTypeRecord class defines a record type that can handle any core and custom post types
  */
 class PostType_Record_Model extends Abstract_Record_Model implements Record_Model_Interface {
+	public static function get_data_sources(): array {
+		return array(
+			'post_data_service' => 'Post data Service',
+			'categories_service' => 'Category Service',
+			'reading_time_service' => 'Reading time Service',
+			'tags_service' => 'Tags Service',
+			'thumbnail_service' => 'Thumbnail Service',
+		);
+	}
 
 	/**
 	 * The WP_Post object or the post ID
@@ -48,6 +57,10 @@ class PostType_Record_Model extends Abstract_Record_Model implements Record_Mode
 	 */
 	protected string $prefix;
 
+	protected string $blueprint_slug;
+
+	protected array $optional_data_sources;
+
 	/**
 	 * The service container for this index. This is where integration can register services and additions to a record.
 	 *
@@ -64,9 +77,13 @@ class PostType_Record_Model extends Abstract_Record_Model implements Record_Mode
 	 * @param Data_Source_Registry $data_source_registry The record data source registry.
 	 */
 	public function __construct( $options = array() ) {
+		parent::__construct();
+
 		$this->post      = $options['post'] ?? null;
 		$this->post_type = $options['post_type'] ?? 'post';
 		$this->prefix    = $options['prefix'] ?? 'wp_';
+		$this->blueprint_slug = $options['blueprint_slug'] ?? 'post_type_index';
+		$this->optional_data_sources = $options['optional_data_sources'] ?? array();
 
 		$post_id = gettype( $this->post ) === 'object' ? $this->post->ID : $this->post;
 		$post    = gettype( $this->post ) === 'object' ? $this->post : get_post( $this->post );
@@ -87,7 +104,7 @@ class PostType_Record_Model extends Abstract_Record_Model implements Record_Mode
 
 		$post_data_service = new Post_Data_Source( $post );
 
-		$this->data_source_registry->register_data_sources(
+		self::$data_source_registry->register_data_sources(
 			array(
 				'post_data_service'    => $post_data_service,
 				'categories_service'   => new Category_Data_Source( $post_id ),
@@ -122,17 +139,25 @@ class PostType_Record_Model extends Abstract_Record_Model implements Record_Mode
 
 		$post_id = gettype( $this->post ) === 'object' ? $this->post->ID : $this->post;
 
-		$post_data_service    = $this->data_source_registry->get( 'post_data_service' );
-		$categories_service   = $this->data_source_registry->get( 'categories_service' );
-		$tag_service          = $this->data_source_registry->get( 'tags_service' );
-		$thumbnail_service    = $this->data_source_registry->get( 'thumbnail_service' );
-		$reading_time_service = $this->data_source_registry->get( 'reading_time_service' );
+		$post_data_service    = self::$data_source_registry->get( 'post_data_service' );
+		$categories_service   = self::$data_source_registry->get( 'categories_service' );
+		$tag_service          = self::$data_source_registry->get( 'tags_service' );
+		$thumbnail_service    = self::$data_source_registry->get( 'thumbnail_service' );
+		$reading_time_service = self::$data_source_registry->get( 'reading_time_service' );
 
 		$post_parent_data = array();
 		$post_parent      = $post_data_service->get_post_parent();
 
 		if ( null !== $post_parent ) {
-			$post_parent_record = new self( $post_parent, $this->prefix, $this->post_type, $this->data_source_registry );
+			$post_parent_record = new self(
+				array(
+					'post' => $post_parent,
+					'post_type' => $this->post_type,
+					'prefix' => $this->prefix,
+					'blueprint_slug' => $this->blueprint_slug,
+					'optional_data_sources' => $this->optional_data_sources,
+				)
+			);
 
 			$post_parent_data = $post_parent_record->get_data();
 		}
@@ -161,7 +186,12 @@ class PostType_Record_Model extends Abstract_Record_Model implements Record_Mode
 			'post_parent' => $post_parent_data,
 		);
 
-		// TODO: Load the enabled services from integrations for Index.
+		$integration_manager = \AdvancedAISearch\AdvancedAISearch::get_instance()->get_integration_manager();
+		foreach ( $integration_manager->get_optional_record_data_sources( $this->blueprint_slug ) as $integration ) {
+			if ( in_array( $integration->get_slug(), $this->optional_data_sources, true ) ) {
+				$record_data[ $integration->get_data_source_key() ] = $integration->get_data_for_record( get_post( $post_id ) );
+			}
+		}
 
 		return $record_data;
 	}

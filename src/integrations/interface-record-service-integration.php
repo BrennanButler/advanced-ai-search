@@ -2,10 +2,12 @@
 /**
  * Record Service Integration
  *
- * @package WooSearch\Integrations
+ * @package AdvancedAISearch\Integrations
  */
 
-namespace WooSearch\Integrations;
+namespace AdvancedAISearch\Integrations;
+
+use WP_Post;
 
 interface Record_Service_Integration_Interface {
 
@@ -20,4 +22,11 @@ interface Record_Service_Integration_Interface {
     public function blueprint_supports(): array;
 
     public function register_rest_routes() : void;
+}
+
+interface Optional_Record_Data_Source_Integration_Interface extends Record_Service_Integration_Interface {
+
+    public function get_data_source_key(): string;
+
+    public function get_data_for_record( WP_Post $post ): array;
 }

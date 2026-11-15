@@ -2,12 +2,12 @@
 /**
  * Operator interface
  *
- * @package WooSearch\Engine\Operators
+ * @package AdvancedAISearch\Engine\Operators
  */
 
-namespace WooSearch\Engine\Operators;
+namespace AdvancedAISearch\Engine\Operators;
 
-use WooSearch\Indicies\Record_Index_Interface;
+use AdvancedAISearch\Indicies\Record_Index_Interface;
 
 interface Operator_Interface {
 

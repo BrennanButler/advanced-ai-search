@@ -1,9 +1,9 @@
 <?php
 
-use WooSearch\Admin\Pages\Admin_Page_Controller_Interface;
-use WooSearch\WooSearch;
-use WooSearch\Admin\Pages\Abstract_Page_Controller;
-use WooSearch\DataCollection\Storage\WP_Collection_Storage;
+use AdvancedAISearch\Admin\Pages\Admin_Page_Controller_Interface;
+use AdvancedAISearch\AdvancedAISearch;
+use AdvancedAISearch\Admin\Pages\Abstract_Page_Controller;
+use AdvancedAISearch\DataCollection\Storage\WP_Collection_Storage;
 
 class Dashboard_Page_Controller extends Abstract_Page_Controller implements Admin_Page_Controller_Interface {
 
@@ -13,8 +13,8 @@ class Dashboard_Page_Controller extends Abstract_Page_Controller implements Admi
 
 	public static function register_dashboard_page() {
 		add_menu_page(
-			'Woo Search',
-			'Woo Search',
+			'Advanced AI Search',
+			'Advanced AI Search',
 			'manage_options',
 			'woo-search-dashboard',
 			array(self::class, 'render_dashboard_page'),
@@ -41,7 +41,7 @@ Dashboard_Page_Controller::setup();
 
 /*
 function render_data_collections_dashboard() {
-	$integration_manager = WooSearch::get_instance()->get_integration_manager();
+	$integration_manager = AdvancedAISearch::get_instance()->get_integration_manager();
 	$collection_blueprint_registry = $integration_manager->get_collection_blueprint_registry();
 	$data_collections = $collection_blueprint_registry->get_all_data_collections();
 

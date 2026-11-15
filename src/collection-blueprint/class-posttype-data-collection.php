@@ -2,16 +2,16 @@
 /**
  * PostType collection blueprint for core and custom WordPress post types.
  *
- * @package WooSearch\CollectionBlueprint
+ * @package AdvancedAISearch\CollectionBlueprint
  */
 
-namespace WooSearch\CollectionBlueprint;
+namespace AdvancedAISearch\CollectionBlueprint;
 
 use Override;
-use WooSearch\Integrations\Abstract_Collection_Blueprint_Integration;
-use WooSearch\RecordModel\PostType_Record_Model;
-use WooSearch\Integrations\Collection_Blueprint_Integration_Interface;
-use WooSearch\Integrations\Collection_Blueprint_Integrations_Registry;
+use AdvancedAISearch\Integrations\Abstract_Collection_Blueprint_Integration;
+use AdvancedAISearch\RecordModel\PostType_Record_Model;
+use AdvancedAISearch\Integrations\Collection_Blueprint_Integration_Interface;
+use AdvancedAISearch\Integrations\Collection_Blueprint_Integrations_Registry;
 use WP_REST_Request;
 
 /**
@@ -65,7 +65,7 @@ class PostType_Collection_Blueprint extends Abstract_Collection_Blueprint implem
 	 */
 	public function get_searchable_attributes(): array {
 
-		$attributes = self::$record::get_attributes();
+		$attributes = $this->record::get_data_source_slugs();
 
 		$attributes_to_remove = array(
 			'has_excerpt',
@@ -103,7 +103,7 @@ class PostType_Collection_Blueprint extends Abstract_Collection_Blueprint implem
 			array(
 				'posts_per_page' => $per_page,
 				'paged'          => $page,
-				'post_type'      => self::$post_type,
+				'post_type'      => $this->post_type,
 
 			)
 		);
@@ -112,12 +112,22 @@ class PostType_Collection_Blueprint extends Abstract_Collection_Blueprint implem
 			return array();
 		}
 
+		$record_class = $this->get_record();
+		$post_type = $this->post_type;
+		$prefix = $this->get_record_prefix();
+		$optional_data_sources = $this->blueprint_settings['optional_data_sources'] ?? array();
+
 		return array_map(
-			function ( $post ) {
-
-				$record = self::get_record();
-
-				return new $record( $post, self::get_record_prefix() );
+			static function ( $post ) use ( $record_class, $post_type, $prefix, $optional_data_sources ) {
+				return new $record_class(
+					array(
+						'post' => $post,
+					'post_type' => $post_type,
+						'prefix' => $prefix,
+						'blueprint_slug' => 'post_type_index',
+						'optional_data_sources' => $optional_data_sources,
+					)
+				);
 			},
 			$records->posts
 		);
@@ -133,7 +143,9 @@ class PostType_Collection_Blueprint_Integration extends Abstract_Collection_Blue
 			"post_type_index", // slug
 			"Post type index", // name,
 			"My description", // description
-			PostType_Collection_Blueprint::class // blueprint_class
+			PostType_Collection_Blueprint::class, // blueprint_class
+			array(),
+			PostType_Record_Model::get_data_sources()
 		);
 	}
 

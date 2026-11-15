@@ -2,10 +2,10 @@
 /**
  * Woo Index for the management of indicies that are in sync for search.
  *
- * @package WooSearch\Admin
+ * @package AdvancedAISearch\Admin
  */
 
-namespace WooSearch\Admin;
+namespace AdvancedAISearch\Admin;
 
 use Exception;
 

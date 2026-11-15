@@ -1,8 +1,8 @@
 <?php
 
-namespace WooSearch\DataCollection\Storage;
+namespace AdvancedAISearch\DataCollection\Storage;
 
-use WooSearch\DataCollection\Data_Collection_Interface;
+use AdvancedAISearch\DataCollection\Data_Collection_Interface;
 
 use Exception;
 

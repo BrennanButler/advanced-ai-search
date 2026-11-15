@@ -28,10 +28,10 @@ const Edit = ({ setAttributes, attributes }: BlockEditProps<Attributes>) => {
 		(select) => {
 			return {
 				indexIntegrations: select(
-					'woo-search-plugin-integrations'
+					'advanced-ai-search-plugin-integrations'
 				).getPluginIndexIntegrations(),
 				hasIndexIntegrationResolved: select(
-					'woo-search-plugin-integrations'
+					'advanced-ai-search-plugin-integrations'
 				).hasFinishedResolution('getPluginIndexIntegrations'),
 			}
 		}

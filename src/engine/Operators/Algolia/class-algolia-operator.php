@@ -2,19 +2,19 @@
 /**
  * Algolia operator that manages Indicies and their records.
  *
- * @package WooSearch\Engine\Operators\Algolia
+ * @package AdvancedAISearch\Engine\Operators\Algolia
  */
 
-namespace WooSearch\Engine\Operators\Algolia;
+namespace AdvancedAISearch\Engine\Operators\Algolia;
 
-use WooSearch\Engine\Operators\Abstract_Operator;
-use WooSearch\Engine\Operators\Operator_Interface;
-use WooSearch\Indicies\Record_Index_Interface;
+use AdvancedAISearch\Engine\Operators\Abstract_Operator;
+use AdvancedAISearch\Engine\Operators\Operator_Interface;
+use AdvancedAISearch\Indicies\Record_Index_Interface;
 use Exception;
 
 use Algolia\AlgoliaSearch\Api\SearchClient;
 
-use WooSearch\Logging\Logger;
+use AdvancedAISearch\Logging\Logger;
 
 /**
  * Algolia operator manages Indicies and their records using Algolia's platform.

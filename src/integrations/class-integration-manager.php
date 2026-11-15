@@ -1,13 +1,13 @@
 <?php
 
-namespace WooSearch\Integrations;
+namespace AdvancedAISearch\Integrations;
 
-use WooSearch\Indicies\Index_Type_Registry;
-use WooSearch\Integrations\Index_Type_Integration;
-use WooSearch\Integrations\Collection_Blueprint_Integrations_Registry;
-use WooSearch\Integrations\Integration_Registry;
-use WooSearch\Integrations\Record_Service_Integration_Interface;
-use WooSearch\Integrations\Record_Service_Integrations_Registry;
+use AdvancedAISearch\Indicies\Index_Type_Registry;
+use AdvancedAISearch\Integrations\Index_Type_Integration;
+use AdvancedAISearch\Integrations\Collection_Blueprint_Integrations_Registry;
+use AdvancedAISearch\Integrations\Integration_Registry;
+use AdvancedAISearch\Integrations\Record_Service_Integration_Interface;
+use AdvancedAISearch\Integrations\Record_Service_Integrations_Registry;
 
 /**
  * Undocumented class
@@ -137,6 +137,66 @@ class Integration_Manager {
 	 */
 	public function get_record_service_registry() {
 		return $this->record_service_registry;
+	}
+
+	public function get_optional_record_data_sources( string $blueprint_slug ): array {
+		return array_values(
+			array_filter(
+				$this->record_service_registry->get_all(),
+				static function ( $integration ) use ( $blueprint_slug ) {
+					return $integration instanceof Optional_Record_Data_Source_Integration_Interface
+						&& in_array( $blueprint_slug, $integration->blueprint_supports(), true );
+				}
+			)
+		);
+	}
+
+	public function get_optional_data_source_plugin_name( object $integration ): string {
+		$source_file = wp_normalize_path( ( new \ReflectionClass( $integration ) )->getFileName() );
+		if ( ! $source_file ) {
+			return 'Unknown';
+		}
+
+		if ( ! function_exists( 'get_plugins' ) ) {
+			require_once ABSPATH . 'wp-admin/includes/plugin.php';
+		}
+
+		$plugin_candidates = array();
+		foreach ( get_plugins() as $plugin_file => $plugin_data ) {
+			$plugin_entry = wp_normalize_path( WP_PLUGIN_DIR . '/' . $plugin_file );
+			$plugin_directory = wp_normalize_path( dirname( $plugin_entry ) );
+			if ( $source_file === $plugin_entry || ( '.' !== basename( $plugin_directory ) && str_starts_with( $source_file, trailingslashit( $plugin_directory ) ) ) ) {
+				$plugin_candidates[] = array(
+					'name' => $plugin_data['Name'] ?? '',
+					'path_length' => strlen( $plugin_directory ),
+				);
+			}
+		}
+
+		if ( function_exists( 'get_mu_plugins' ) ) {
+			foreach ( get_mu_plugins() as $plugin_file => $plugin_data ) {
+				$plugin_entry = wp_normalize_path( WPMU_PLUGIN_DIR . '/' . $plugin_file );
+				if ( $source_file === $plugin_entry ) {
+					$plugin_candidates[] = array(
+						'name' => $plugin_data['Name'] ?? '',
+						'path_length' => strlen( $plugin_entry ),
+					);
+				}
+			}
+		}
+
+		if ( empty( $plugin_candidates ) ) {
+			return 'Unknown';
+		}
+
+		usort(
+			$plugin_candidates,
+			static function ( $first, $second ) {
+				return $second['path_length'] <=> $first['path_length'];
+			}
+		);
+
+		return $plugin_candidates[0]['name'] ?: 'Unknown';
 	}
 
 	public function get_third_party_integration_registry() {

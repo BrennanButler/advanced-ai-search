@@ -2,61 +2,105 @@
 /**
  * Api
  *
- * @package WooSearch\Rest
+ * @package AdvancedAISearch\Rest
  */
 
-namespace WooSearch\Rest;
+namespace AdvancedAISearch\Rest;
 
-use WooSearch\Admin\Woo_Index;
-use WooSearch\Integrations\Index_Type_Integration;
-use WooSearch\Integrations\Integration_Interface;
-use WooSearch\Integrations\Record_Service_Integration_Interface;
-use WooSearch\WooSearch;
-use WP_REST_Response;
+use AdvancedAISearch\Rest\Controllers\Collection_Blueprint_Controller;
+use AdvancedAISearch\Rest\Controllers\Data_Collection_Controller;
+use AdvancedAISearch\Rest\Controllers\Index_Controller;
+use WP_REST_Server;
 
-/**
- * Api
- */
+
 class Api {
 
 	public static function setup() {
-		add_action(
-			'rest_api_init',
-			function () {
-
-
-				register_rest_route(
-					'wp-intelligent-data/v1',
-					'/data-collections/',
-					array(
-						'methods'  => 'GET',
-						'callback' => array(self::class, 'get_all_data_collections'),
-						'permission_callback' => '__return_true'
-					)
-				);
-
-		
-
-			}
-		);
+		add_action( 'rest_api_init', array( self::class, 'register_routes' ) );
 	}
 
-	public static function get_all_data_collections() {
-		$data_collections = get_all_data_collections();
-		$data_collections = array_map(function( $collection ) {
-					return array(
-						'id' => $collection->get_id(),
-						'name' => $collection->get_name(),
-						'blueprint_slug' => (string)$collection->get_collection_blueprint_integration(),
-						'blueprint_settings' => $collection->get_collection_blueprint_integration()->get_blueprint_settings()
-					);
-				}, $data_collections);
+	public static function register_routes() {
+		$manage_options = static function () {
+			return current_user_can( 'manage_options' );
+		};
 
-		return new WP_REST_Response(
+		register_rest_route(
+			'wp-intelligent-data/v1',
+			'/data-collections/',
 			array(
-				'data' => $data_collections,
-			),
-			200
+				array(
+					'methods' => WP_REST_Server::READABLE,
+					'callback' => array( Data_Collection_Controller::class, 'get_all' ),
+					'permission_callback' => $manage_options,
+				),
+				array(
+					'methods' => WP_REST_Server::CREATABLE,
+					'callback' => array( Data_Collection_Controller::class, 'create' ),
+					'permission_callback' => $manage_options,
+				),
+			)
+		);
+
+		register_rest_route(
+			'wp-intelligent-data/v1',
+			'/data-collections/blueprints',
+			array(
+				'methods' => WP_REST_Server::READABLE,
+				'callback' => array( Collection_Blueprint_Controller::class, 'get_all' ),
+				'permission_callback' => $manage_options,
+			)
+		);
+
+		register_rest_route(
+			'wp-intelligent-data/v1',
+			'/data-collections/preview',
+			array(
+				'methods' => WP_REST_Server::CREATABLE,
+				'callback' => array( Collection_Blueprint_Controller::class, 'preview' ),
+				'permission_callback' => $manage_options,
+			)
+		);
+
+		register_rest_route(
+			'woo-search/v1',
+			'/index-integrations/',
+			array(
+				'methods' => WP_REST_Server::READABLE,
+				'callback' => array( Index_Controller::class, 'get_integrations' ),
+			)
+		);
+
+		register_rest_route(
+			'woo-search/v1',
+			'/index-types/',
+			array(
+				'methods' => WP_REST_Server::READABLE,
+				'callback' => array( Index_Controller::class, 'get_index_types' ),
+			)
+		);
+
+		register_rest_route(
+			'woo-search/v1',
+			'/record-services/',
+			array(
+				'methods' => WP_REST_Server::READABLE,
+				'callback' => array( Index_Controller::class, 'get_record_services' ),
+			)
+		);
+
+		register_rest_route(
+			'woo-search/v1',
+			'/indicies/',
+			array(
+				array(
+					'methods' => WP_REST_Server::READABLE,
+					'callback' => array( Index_Controller::class, 'get_indices' ),
+				),
+				array(
+					'methods' => WP_REST_Server::CREATABLE,
+					'callback' => array( Index_Controller::class, 'create_index' ),
+				),
+			)
 		);
 	}
 }

@@ -1,8 +1,8 @@
 <?php
 
-use WooSearch\Integrations\Collection_Blueprint_Integration_Interface;
-use WooSearch\Integrations\Integration_Registry;
-use WooSearch\Integrations\Record_Service_Integration_Interface;
+use AdvancedAISearch\Integrations\Collection_Blueprint_Integration_Interface;
+use AdvancedAISearch\Integrations\Integration_Registry;
+use AdvancedAISearch\Integrations\Record_Service_Integration_Interface;
 
 class Integration_Api_Controller
 {
@@ -24,7 +24,7 @@ class Integration_Api_Controller
 		/**
 		 * 
 		 */
-		register_rest_route('advanced-ai-search/v1', '/author/(?P<id>\d+)', array(
+		register_rest_route('woo-search/v1', '/author/(?P<id>\d+)', array(
 			'methods' => 'GET',
 			'callback' => 'my_awesome_func',
 		));

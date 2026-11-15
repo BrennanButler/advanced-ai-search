@@ -3,6 +3,8 @@
  * Record data sources.
  */
 
+require_once __DIR__ . '/interface-record-service-interface.php';
+
 require_once __DIR__ . '/class-acf-data-source.php';
 
 require_once __DIR__ . '/class-category-data-source.php';

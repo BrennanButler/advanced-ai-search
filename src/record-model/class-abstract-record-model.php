@@ -2,14 +2,14 @@
 /**
  * Abstract record class.
  *
- * @package WooSearch\RecordModel
+ * @package AdvancedAISearch\RecordModel
  */
 
-namespace WooSearch\RecordModel;
+namespace AdvancedAISearch\RecordModel;
 
-use WooSearch\Records\Attributes\AttributeInterface;
-use WooSearch\RecordModel\Record_Model_Interface;
-use WooSearch\RecordModel\DataSource\Data_Source_Registry;
+use AdvancedAISearch\Records\Attributes\AttributeInterface;
+use AdvancedAISearch\RecordModel\Record_Model_Interface;
+use AdvancedAISearch\RecordModel\DataSource\Data_Source_Registry;
 
 use Exception;
 
@@ -51,6 +51,14 @@ abstract class Abstract_Record_Model implements Record_Model_Interface {
 
 	public static function get_attributes(): array {
 		return self::$data_source_registry->get_all_sources_slugs();
+	}
+
+	public static function get_data_sources(): array {
+		return array();
+	}
+
+	public static function get_data_source_slugs(): array {
+		return array_keys( static::get_data_sources() );
 	}
 
 	/**

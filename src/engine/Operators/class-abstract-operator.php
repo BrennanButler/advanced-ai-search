@@ -2,13 +2,13 @@
 /**
  * A minimum implmentation of the OperatorInterace.
  *
- * @package WooSearch\Engine\Operators
+ * @package AdvancedAISearch\Engine\Operators
  */
 
-namespace WooSearch\Engine\Operators;
+namespace AdvancedAISearch\Engine\Operators;
 
-use WooSearch\Engine\Operators\Operator_Interface;
-use WooSearch\Indicies\Record_Index_Interface;
+use AdvancedAISearch\Engine\Operators\Operator_Interface;
+use AdvancedAISearch\Indicies\Record_Index_Interface;
 
 /**
  * AbstractOperator implements the minimum viable implementation of the OperatorInterface.

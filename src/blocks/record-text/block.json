@@ -11,14 +11,14 @@
     "description": "Display text content from the search record.",
     "keywords": [ "text", "record", "value" ],
     "version": "1.0",
-    "textdomain": "my-plugin",
+    "textdomain": "advanced-ai-search",
     "attributes": {
         "field": {
             "type": "string"
         }
     },
     "usesContext": [
-        "advanced-ai-search/search-index"
+        "advanced-ai-search/collection-id"
     ],
     "supports": {
         "align": true,

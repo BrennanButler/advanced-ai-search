@@ -11,7 +11,7 @@ import {
 } from "@wordpress/data";
 
 import "./index.scss";
-import BlockRecordTemplateProvider from "../../Components/BlockRecordTemplateProvider";
+import BlockRecordTemplateProvider from "../../editor/components/BlockRecordTemplateProvider";
 
 const RECORD_TEMPLATE = [
 	["advanced-ai-search/record-text"]

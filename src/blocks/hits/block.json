@@ -8,7 +8,7 @@
     "description": "Shows warning, error or success notices...",
     "keywords": [ "alert", "message" ],
     "version": "1.0.3",
-    "textdomain": "my-plugin",
+    "textdomain": "advanced-ai-search",
     "attributes": {
         "escapeHTML": {
             "type": "boolean",

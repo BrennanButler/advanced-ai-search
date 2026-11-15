@@ -1,4 +1,4 @@
 
 export type Attributes = {
-	searchIndex?: string;
+	collectionId?: string;
 };

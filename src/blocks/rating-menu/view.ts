@@ -1,6 +1,6 @@
 import { ratingMenu } from "instantsearch.js/es/widgets";
 
-import { registerSearchWidget } from "../../Search/search-widgets";
+import { registerSearchWidget } from "../../frontend/search-widgets";
 
 
 const ratingMenuWidget = (node, search) => {

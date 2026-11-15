@@ -23,7 +23,7 @@ const Edit = (props) => {
 
 	useEffect(() => {
 		if (!title) {
-			setAttributes({ title: context["advanced-ai-search/search-id"] })
+			setAttributes({ title: context["advanced-ai-search/collection-id"] })
 		}
 	}, [])
 

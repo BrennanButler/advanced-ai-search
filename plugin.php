@@ -29,9 +29,9 @@ require_once __DIR__ . '/vendor/autoload.php';
 
 require_once __DIR__ . '/build/build.php';
 
-require_once __DIR__ . '/src/integrations/interface-field-provider-integration.php';
-require_once __DIR__ . '/src/records/data-source/data-sources.php';
-require_once __DIR__ . '/src/collection-types/register.php';
+require_once __DIR__ . '/src/php/integrations/interface-field-provider-integration.php';
+require_once __DIR__ . '/src/php/records/data-source/data-sources.php';
+require_once __DIR__ . '/src/php/collection-types/register.php';
 
 require_once __DIR__ . '/includes/helpers.php';
 

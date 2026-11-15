@@ -102,14 +102,15 @@ class Post_Data_Source implements Data_Source_Interface {
 	 */
 	public function get_post_author_name(): string {
 
-		$author_name = get_user_by( 'ID', $this->post->post_author )->display_name;
+		$author      = get_user_by( 'ID', $this->post->post_author );
+		$author_name = $author ? $author->display_name : '';
 
 		/**
 		 * Allow develpers to filter the post data service's post author name.
 		 *
 		 * @since 1.0.0
 		 */
-		return apply_filters(
+		return (string) apply_filters(
 			'advanced_ai_search_post_data_post_author_name',
 			$author_name,
 			$this->post

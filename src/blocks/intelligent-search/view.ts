@@ -2,24 +2,21 @@ import { liteClient as algoliasearch } from 'algoliasearch/lite';
 import instantsearch from 'instantsearch.js';
 
 document.addEventListener('DOMContentLoaded', () => {
-	const advancedSearchBlocks = document.querySelectorAll(
+	const searchBlocks = document.querySelectorAll(
 		'.wp-block-advanced-ai-search-intelligent-search'
 	);
 
-	if (advancedSearchBlocks.length < 1) {
-		return;
-	}
+	searchBlocks.forEach((block) => {
+		const { applicationId, searchKey, indexName } = block.dataset;
 
-	const searchClient = algoliasearch(
-		'PAVX1J59EN',
-		'425e4220cf65787406a6b8303c4a701c'
-	);
+		if (!applicationId || !searchKey || !indexName) {
+			return;
+		}
 
-	advancedSearchBlocks.forEach((block, idx) => {
-		const searchId = idx;
+		const searchClient = algoliasearch(applicationId, searchKey);
 
 		const search = instantsearch({
-			indexName: 'algolia_movie_sample_dataset',
+			indexName,
 			searchClient,
 		});
 
@@ -27,12 +24,10 @@ document.addEventListener('DOMContentLoaded', () => {
 			bubbles: true,
 			detail: {
 				search,
-				searchId,
+				searchId: indexName,
 			},
 		});
 
-		console.log("registering search interface " + idx);
-		console.log("dispatching event...")
 		block.dispatchEvent(searchReadyEvent);
 
 		if (window.advancedSearchWidgets) {

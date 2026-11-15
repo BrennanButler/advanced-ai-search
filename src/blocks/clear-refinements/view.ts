@@ -1,6 +1,6 @@
 import { clearRefinements } from "instantsearch.js/es/widgets";
 
-import { registerSearchWidget } from "../../Search/search-widgets";
+import { registerSearchWidget } from "../../frontend/search-widgets";
 
 
 const clearRefinementsWidget = ( node, search ) => {

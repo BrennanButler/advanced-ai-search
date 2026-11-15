@@ -31,9 +31,8 @@ class WP_Collection_Repository implements Collection_Repository_Interface {
 					name VARCHAR(191) NOT NULL,
 					type_id VARCHAR(191) NOT NULL,
 					created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-					updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-					PRIMARY KEY  (id),
-					KEY type_id (type_id)
+					updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+					PRIMARY KEY  (id)
 				) {$charset_collate};";
 
 		dbDelta( $sql );
@@ -45,12 +44,7 @@ class WP_Collection_Repository implements Collection_Repository_Interface {
 					data_collection_id BIGINT UNSIGNED NOT NULL,
 					setting_key VARCHAR(191) NOT NULL,
 					setting_value LONGTEXT NULL,
-
-					PRIMARY KEY  (id),
-
-					UNIQUE KEY data_collection_setting_unique (data_collection_id, setting_key),
-
-					KEY data_collection_id (data_collection_id)
+					PRIMARY KEY  (id)
 				) {$charset_collate};";
 
 		dbDelta( $sql );

@@ -2,7 +2,7 @@
     "version": "0.0.1",
     "scripts": {
         "wp-env:start": "wp-env start --xdebug=coverage",
-        "test:unit": "wp-env run tests-cli --env-cwd=wp-content/plugins/advanced-ai-search ./vendor/bin/phpunit --configuration phpunit.xml --coverage-html coverage --coverage-filter src",
+        "test:unit": "wp-env run tests-cli --env-cwd=wp-content/plugins/advanced-ai-search ./vendor/bin/phpunit --configuration phpunit.xml --coverage-html coverage --coverage-filter src/php",
         "test:unit:debug": "wp-env run tests-cli --env-cwd=wp-content/plugins/advanced-ai-search ./vendor/bin/phpunit --configuration phpunit.xml --debug",
         "test:codestandards": "./vendor/bin/phpcs --ignore=*/vendor/*,*/tests/* --standard=WooCommerce-Core .",
         "test:phpstan": "./vendor/bin/phpstan analyse -c phpstan.neon",

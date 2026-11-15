@@ -8,14 +8,14 @@
     "description": "Main block",
     "keywords": [ "search", "intelligent" ],
     "version": "1.0.3",
-    "textdomain": "my-plugin",
+    "textdomain": "advanced-ai-search",
     "attributes": {
-        "searchIndex": {
+        "collectionId": {
             "type": "string"
         }
     },
     "providesContext": {
-        "advanced-ai-search/search-index": "searchIndex"
+        "advanced-ai-search/collection-id": "collectionId"
     },
     "supports": {
         "align": true

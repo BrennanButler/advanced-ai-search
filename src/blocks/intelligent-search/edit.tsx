@@ -22,7 +22,7 @@ type BlockTemplate = NonNullable<InnerBlocksOptions>['template'];
 const BLOCK_TEMPLATE = [['advanced-ai-search/hits']] satisfies BlockTemplate;
 
 const Edit = ({ setAttributes, attributes }: BlockEditProps<Attributes>) => {
-	const { searchIndex } = attributes;
+	const { collectionId } = attributes;
 
 	const { indexIntegrations = [], hasIndexIntegrationResolved } = useSelect(
 		(select) => {
@@ -38,7 +38,7 @@ const Edit = ({ setAttributes, attributes }: BlockEditProps<Attributes>) => {
 	);
 
 	// We will get options from a selector later
-	const searchIndexOptions = useMemo(
+	const collectionIdOptions = useMemo(
 		() =>
 			indexIntegrations.map((index) => {
 				return {
@@ -61,7 +61,7 @@ const Edit = ({ setAttributes, attributes }: BlockEditProps<Attributes>) => {
 	);
 
 	const defaultOptions = [{ label: 'Choose an index to search', value: '' }];
-	const indexSelectOptions = defaultOptions.concat(searchIndexOptions);
+	const indexSelectOptions = defaultOptions.concat(collectionIdOptions);
 
 	return (
 		<>
@@ -72,10 +72,10 @@ const Edit = ({ setAttributes, attributes }: BlockEditProps<Attributes>) => {
 							<SelectControl
 								label="Select an index to search"
 								help="Choose an index to search through"
-								value={searchIndex ?? ''}
+								value={collectionId ?? ''}
 								options={indexSelectOptions}
 								onChange={(change) =>
-									setAttributes({ searchIndex: change })
+									setAttributes({ collectionId: change })
 								}
 							/>
 						) : (
@@ -85,7 +85,7 @@ const Edit = ({ setAttributes, attributes }: BlockEditProps<Attributes>) => {
 				</PanelBody>
 			</InspectorControls>
 			<div {...blockProps}>
-				{searchIndex ? (
+				{collectionId ? (
 					<div {...innerBlocksProps} />
 				) : (
 					<p>Select a index to search</p>

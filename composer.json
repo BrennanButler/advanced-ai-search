@@ -12,7 +12,7 @@
 
         "classmap": [
 
-            "src/"
+            "src/php/"
         ]
 
     },

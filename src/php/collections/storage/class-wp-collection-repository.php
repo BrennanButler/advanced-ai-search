@@ -4,6 +4,7 @@ namespace AdvancedAISearch\Collections\Storage;
 
 use AdvancedAISearch\Collections\Collection;
 use AdvancedAISearch\Collections\Collection_Interface;
+use AdvancedAISearch\Collections\Duplicate_Collection_Name_Exception;
 use AdvancedAISearch\Collections\Storage\Collection_Repository_Interface;
 use AdvancedAISearch\AdvancedAISearch;
 
@@ -20,26 +21,36 @@ class WP_Collection_Repository implements Collection_Repository_Interface {
 		$this->wpdb = $wpdb;
 	}
 
+	/**
+	 * Create the collection tables.
+	 *
+	 * The tables are always dropped and recreated. The plugin is still in
+	 * development, so there is no migration path for existing rows.
+	 */
 	public function setup_storage(): void {
 		require_once ABSPATH . 'wp-admin/includes/upgrade.php';
 
-		$table_name      = $this->wpdb->prefix . 'data_collections';
 		$charset_collate = $this->wpdb->get_charset_collate();
+		$collections     = $this->wpdb->prefix . 'data_collections';
+		$settings        = $this->wpdb->prefix . 'data_collection_settings';
 
-		$sql = "CREATE TABLE {$table_name} (
+		$this->wpdb->query( "DROP TABLE IF EXISTS `{$settings}`" );
+		$this->wpdb->query( "DROP TABLE IF EXISTS `{$collections}`" );
+
+		$sql = "CREATE TABLE {$collections} (
 					id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
 					name VARCHAR(191) NOT NULL,
+					slug VARCHAR(191) NOT NULL,
 					type_id VARCHAR(191) NOT NULL,
 					created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
 					updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-					PRIMARY KEY  (id)
+					PRIMARY KEY  (id),
+					UNIQUE KEY slug (slug)
 				) {$charset_collate};";
 
 		dbDelta( $sql );
 
-		$table_name = $this->wpdb->prefix . 'data_collection_settings';
-
-		$sql = "CREATE TABLE {$table_name} (
+		$sql = "CREATE TABLE {$settings} (
 					id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
 					data_collection_id BIGINT UNSIGNED NOT NULL,
 					setting_key VARCHAR(191) NOT NULL,
@@ -53,21 +64,33 @@ class WP_Collection_Repository implements Collection_Repository_Interface {
 	/**
 	 * Persist a new collection and return its ID.
 	 *
+	 * @throws Duplicate_Collection_Name_Exception When the slug is already taken.
 	 * @throws Exception When the write fails.
 	 */
 	public function create( Collection_Interface $collection ): int {
+		$slug = \advanced_ai_search_collection_slug( $collection->get_name() );
+
 		$this->wpdb->query( 'START TRANSACTION' );
 
 		try {
+			$suppress_errors = $this->wpdb->suppress_errors( true );
+
 			$inserted = $this->wpdb->insert(
 				$this->wpdb->prefix . 'data_collections',
 				array(
 					'name'    => $collection->get_name(),
+					'slug'    => $slug,
 					'type_id' => $collection->get_type_id(),
 				)
 			);
 
+			$this->wpdb->suppress_errors( $suppress_errors );
+
 			if ( false === $inserted ) {
+				if ( $this->is_duplicate_slug_error() ) {
+					throw new Duplicate_Collection_Name_Exception();
+				}
+
 				throw new Exception( 'Failed to save the collection.' );
 			}
 
@@ -98,6 +121,101 @@ class WP_Collection_Repository implements Collection_Repository_Interface {
 
 			throw $exception;
 		}
+	}
+
+	/**
+	 * Update an existing collection and its settings.
+	 *
+	 * @throws Duplicate_Collection_Name_Exception When another collection uses the slug.
+	 * @throws Exception When the write fails.
+	 */
+	public function update( Collection_Interface $collection ): void {
+		$collection_id = (int) $collection->get_id();
+
+		if ( $collection_id <= 0 ) {
+			throw new Exception( 'A collection ID is required to update a collection.' );
+		}
+
+		$slug           = \advanced_ai_search_collection_slug( $collection->get_name() );
+		$collections    = $this->wpdb->prefix . 'data_collections';
+		$settings_table = $this->wpdb->prefix . 'data_collection_settings';
+
+		$this->wpdb->query( 'START TRANSACTION' );
+
+		try {
+			$suppress_errors = $this->wpdb->suppress_errors( true );
+
+			$updated = $this->wpdb->update(
+				$collections,
+				array(
+					'name'       => $collection->get_name(),
+					'slug'       => $slug,
+					'type_id'    => $collection->get_type_id(),
+					'updated_at' => current_time( 'mysql' ),
+				),
+				array( 'id' => $collection_id )
+			);
+
+			$this->wpdb->suppress_errors( $suppress_errors );
+
+			if ( false === $updated ) {
+				if ( $this->is_duplicate_slug_error() ) {
+					throw new Duplicate_Collection_Name_Exception();
+				}
+
+				throw new Exception( 'Failed to update the collection.' );
+			}
+
+			$settings_id = $this->wpdb->get_var(
+				$this->wpdb->prepare(
+					"SELECT id FROM `{$settings_table}` WHERE data_collection_id = %d AND setting_key = %s LIMIT 1",
+					$collection_id,
+					'settings'
+				)
+			);
+
+			$settings_value = wp_json_encode( $collection->get_settings() );
+
+			if ( null !== $settings_id ) {
+				$updated_settings = $this->wpdb->update(
+					$settings_table,
+					array( 'setting_value' => $settings_value ),
+					array( 'id' => (int) $settings_id )
+				);
+
+				if ( false === $updated_settings ) {
+					throw new Exception( 'Failed to update the collection settings.' );
+				}
+			} else {
+				$inserted_settings = $this->wpdb->insert(
+					$settings_table,
+					array(
+						'data_collection_id' => $collection_id,
+						'setting_key'        => 'settings',
+						'setting_value'      => $settings_value,
+					)
+				);
+
+				if ( false === $inserted_settings ) {
+					throw new Exception( 'Failed to save the collection settings.' );
+				}
+			}
+
+			$this->wpdb->query( 'COMMIT' );
+		} catch ( Exception $exception ) {
+			$this->wpdb->query( 'ROLLBACK' );
+
+			throw $exception;
+		}
+	}
+
+	/**
+	 * Whether the last failed write was rejected by the unique slug key.
+	 */
+	private function is_duplicate_slug_error(): bool {
+		$error = (string) $this->wpdb->last_error;
+
+		return str_contains( $error, 'Duplicate entry' ) && str_contains( $error, 'slug' );
 	}
 
 	public function get_collection( int $id ): ?Collection_Interface {

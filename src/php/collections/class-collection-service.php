@@ -40,7 +40,7 @@ class Collection_Service {
 		$repository = new WP_Collection_Repository( $wpdb );
 
 		if ( self::collection_name_exists( $repository, $collection_name ) ) {
-			throw new \InvalidArgumentException( 'A collection with this name already exists. Choose a different name.' );
+			throw new Duplicate_Collection_Name_Exception();
 		}
 
 		$integration_manager = AdvancedAISearch::get_instance()->get_integration_manager();
@@ -65,6 +65,50 @@ class Collection_Service {
 	}
 
 	/**
+	 * Update an existing collection.
+	 *
+	 * @param int    $collection_id The collection to update.
+	 * @param string $collection_name The new collection name, which must be unique.
+	 * @param array  $settings Raw settings keyed by setting key.
+	 * @param array  $optional_data_sources Optional provider IDs.
+	 *
+	 * @throws \InvalidArgumentException When the input is invalid or the collection is missing.
+	 */
+	public static function update( int $collection_id, string $collection_name, array $settings = array(), array $optional_data_sources = array() ): void {
+		$collection_name = trim( $collection_name );
+
+		if ( '' === $collection_name ) {
+			throw new \InvalidArgumentException( 'Fill out all fields' );
+		}
+
+		global $wpdb;
+		$repository = new WP_Collection_Repository( $wpdb );
+		$existing   = $repository->get_collection( $collection_id );
+
+		if ( ! $existing ) {
+			throw new \InvalidArgumentException( 'The collection could not be found.' );
+		}
+
+		if ( self::collection_name_exists( $repository, $collection_name, $collection_id ) ) {
+			throw new Duplicate_Collection_Name_Exception();
+		}
+
+		$type = $existing->get_type();
+
+		list( $validated_settings, $enabled_provider_ids ) = self::normalize_settings( $type, $settings, $optional_data_sources );
+
+		$collection = new Collection(
+			$collection_name,
+			$type,
+			$validated_settings,
+			$enabled_provider_ids,
+			$collection_id
+		);
+
+		$repository->update( $collection );
+	}
+
+	/**
 	 * Whether another collection already uses a name that resolves to the same
 	 * search index.
 	 *
@@ -74,17 +118,22 @@ class Collection_Service {
 	 *
 	 * @param Collection_Repository_Interface $repository      The collection repository.
 	 * @param string                          $collection_name The candidate name.
+	 * @param int                             $exclude_collection_id Collection being updated, ignored when checking.
 	 * @return bool True when the name is already taken.
 	 */
-	private static function collection_name_exists( Collection_Repository_Interface $repository, string $collection_name ): bool {
-		$slug = sanitize_title( $collection_name );
+	private static function collection_name_exists( Collection_Repository_Interface $repository, string $collection_name, int $exclude_collection_id = 0 ): bool {
+		$slug = \advanced_ai_search_collection_slug( $collection_name );
 
 		foreach ( $repository->get_all_collections() as $collection ) {
 			if ( ! $collection ) {
 				continue;
 			}
 
-			if ( sanitize_title( $collection->get_name() ) === $slug ) {
+			if ( $exclude_collection_id > 0 && (int) $collection->get_id() === $exclude_collection_id ) {
+				continue;
+			}
+
+			if ( \advanced_ai_search_collection_slug( $collection->get_name() ) === $slug ) {
 				return true;
 			}
 		}

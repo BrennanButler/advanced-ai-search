@@ -52,6 +52,22 @@ class Api {
 
 		register_rest_route(
 			'advanced-ai-search/v1',
+			'/collections/(?P<collection_id>\d+)',
+			array(
+				'methods'             => WP_REST_Server::EDITABLE,
+				'callback'            => array( Collection_Controller::class, 'update' ),
+				'permission_callback' => $manage_options,
+				'args'                => array(
+					'collection_id' => array(
+						'required' => true,
+						'type'     => 'integer',
+					),
+				),
+			)
+		);
+
+		register_rest_route(
+			'advanced-ai-search/v1',
 			'/collections/index-status',
 			array(
 				'methods'             => WP_REST_Server::READABLE,

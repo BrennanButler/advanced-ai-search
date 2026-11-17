@@ -8,6 +8,18 @@
  * @package AdvancedAISearch
  */
 
+if ( ! function_exists( 'advanced_ai_search_collection_slug' ) ) {
+	/**
+	 * Build the slug used to identify a collection uniquely.
+	 *
+	 * @param string $collection_name The collection name.
+	 * @return string The slug.
+	 */
+	function advanced_ai_search_collection_slug( $collection_name ) {
+		return sanitize_title( (string) $collection_name );
+	}
+}
+
 if ( ! function_exists( 'advanced_ai_search_collection_index_name' ) ) {
 	/**
 	 * Build the search index name for a collection name.
@@ -19,7 +31,7 @@ if ( ! function_exists( 'advanced_ai_search_collection_index_name' ) ) {
 	 * @return string The index name, or an empty string when the name is blank.
 	 */
 	function advanced_ai_search_collection_index_name( $collection_name ) {
-		$slug = sanitize_title( (string) $collection_name );
+		$slug = advanced_ai_search_collection_slug( $collection_name );
 
 		return '' === $slug ? '' : 'advanced-ai-search-' . $slug;
 	}

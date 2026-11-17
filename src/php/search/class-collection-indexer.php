@@ -39,9 +39,9 @@ class Collection_Indexer {
 	/**
 	 * Reindex a collection into the given remote index name.
 	 *
-	 * The target index is cleared first so a failed earlier run can't leave
-	 * stale records behind. Callers that need zero downtime point this at a
-	 * temporary index and swap it in afterwards.
+	 * Callers decide the target: a temporary index for a live swap, or the live
+	 * index itself when it doesn't exist yet. The target is expected to be empty
+	 * or missing.
 	 *
 	 * @param callable|null $on_progress Optional callback receiving the phase, the
 	 *                                   number of records indexed so far and the
@@ -59,12 +59,6 @@ class Collection_Indexer {
 
 		if ( null !== $on_progress ) {
 			$on_progress( 'preparing', 0, $total );
-		}
-
-		// Start from an empty index so removed records don't linger.
-		$this->backend->clear_index( $index_name );
-
-		if ( null !== $on_progress ) {
 			$on_progress( 'indexing', 0, $total );
 		}
 

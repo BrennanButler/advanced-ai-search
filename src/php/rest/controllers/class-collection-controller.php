@@ -73,6 +73,56 @@ class Collection_Controller {
 	}
 
 	/**
+	 * Update a collection's name and settings.
+	 */
+	public static function update( WP_REST_Request $request ) {
+		$collection_id         = (int) $request->get_param( 'collection_id' );
+		$collection_name       = sanitize_text_field( (string) $request->get_param( 'name' ) );
+		$settings              = $request->get_param( 'settings' );
+		$settings              = is_array( $settings ) ? $settings : array();
+		$optional_data_sources = $request->get_param( 'optional_data_sources' );
+		$optional_data_sources = is_array( $optional_data_sources ) ? $optional_data_sources : array();
+
+		global $wpdb;
+		$repository = new WP_Collection_Repository( $wpdb );
+
+		if ( ! $repository->get_collection( $collection_id ) ) {
+			return new WP_Error(
+				'collection_not_found',
+				'The collection could not be found.',
+				array( 'status' => 404 )
+			);
+		}
+
+		try {
+			Collection_Service::update(
+				$collection_id,
+				$collection_name,
+				$settings,
+				$optional_data_sources
+			);
+		} catch ( \InvalidArgumentException $exception ) {
+			return new WP_REST_Response(
+				array(
+					'code'    => 'invalid_collection_input',
+					'message' => $exception->getMessage(),
+				),
+				400
+			);
+		}
+
+		return new WP_REST_Response(
+			array(
+				'data' => array(
+					'id'   => $collection_id,
+					'name' => $collection_name,
+				),
+			),
+			200
+		);
+	}
+
+	/**
 	 * Report whether a collection's data has been synced to the search
 	 * backend(s).
 	 */
@@ -147,33 +197,48 @@ class Collection_Controller {
 			@set_time_limit( 0 );
 		}
 
-		$indexed = 0;
-		$backend = null;
+		$indexed           = 0;
+		$backend           = null;
+		$live_index_exists = false;
 
 		try {
 			$backend  = Algolia_Backend::from_options();
 			$indexer  = new Collection_Indexer( $backend );
 			$reporter = Sync_Progress::reporter( $collection_id, $index_name );
 
-			// A temporary index left behind by an interrupted run would mix old
-			// records into the new index, so remove it before syncing.
-			try {
-				$backend->delete_index( $temp_index_name );
-			} catch ( NotFoundException $missing_temp_index ) {
-				unset( $missing_temp_index );
-			}
+			// A live index can only be swapped. On a first sync there is nothing
+			// to swap, so index straight into the live name instead.
+			$live_index_exists = $backend->index_exists( $index_name );
 
-			$result  = $indexer->reindex( $collection, $temp_index_name, $reporter );
-			$indexed = isset( $result['indexed'] ) ? (int) $result['indexed'] : 0;
-
-			// Swap the finished index in. Algolia overwrites the live index in a
-			// single operation, so searches never see an empty index.
-			$reporter( 'swapping', $indexed, $indexed );
-			$backend->move_index( $temp_index_name, $index_name );
-		} catch ( \Throwable $error ) {
-			if ( $backend instanceof Algolia_Backend ) {
+			if ( $live_index_exists ) {
+				// A temporary index left behind by an interrupted run would mix
+				// old records into the new index, so remove it before syncing.
 				try {
 					$backend->delete_index( $temp_index_name );
+				} catch ( NotFoundException $missing_temp_index ) {
+					unset( $missing_temp_index );
+				}
+			}
+
+			$sync_target = $live_index_exists ? $temp_index_name : $index_name;
+
+			$result  = $indexer->reindex( $collection, $sync_target, $reporter );
+			$indexed = isset( $result['indexed'] ) ? (int) $result['indexed'] : 0;
+
+			if ( $live_index_exists ) {
+				// Swap the finished index in. Algolia overwrites the live index
+				// in a single operation, so searches never see an empty index.
+				$reporter( 'swapping', $indexed, $indexed );
+				$backend->move_index( $temp_index_name, $index_name );
+			}
+		} catch ( \Throwable $error ) {
+			if ( $backend instanceof Algolia_Backend ) {
+				// Remove the temporary index after a failed swap, or the
+				// half-built live index created by a failed first sync.
+				$cleanup_index = $live_index_exists ? $temp_index_name : $index_name;
+
+				try {
+					$backend->delete_index( $cleanup_index );
 				} catch ( \Throwable $cleanup_error ) {
 					unset( $cleanup_error );
 				}

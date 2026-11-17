@@ -12,6 +12,14 @@ interface Collection_Repository_Interface {
 	public function create( Collection_Interface $collection ): int;
 
 	/**
+	 * Update an existing collection.
+	 *
+	 * @throws \AdvancedAISearch\Collections\Duplicate_Collection_Name_Exception
+	 *         When another collection already uses the slug.
+	 */
+	public function update( Collection_Interface $collection ): void;
+
+	/**
 	 * Retrieve a collection by ID, or null when not found.
 	 */
 	public function get_collection( int $id ): ?Collection_Interface;

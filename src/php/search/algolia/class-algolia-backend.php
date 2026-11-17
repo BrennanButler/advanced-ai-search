@@ -158,6 +158,16 @@ class Algolia_Backend {
 	}
 
 	/**
+	 * Whether an index exists in the search provider.
+	 *
+	 * @param string $index_name The index to check.
+	 * @return bool
+	 */
+	public function index_exists( string $index_name ): bool {
+		return (bool) $this->client->indexExists( $index_name );
+	}
+
+	/**
 	 * Atomically replace one index with another.
 	 *
 	 * The source index is moved onto the destination, overwriting the

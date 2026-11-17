@@ -6,8 +6,12 @@
 namespace AdvancedAISearch\Tests;
 
 use AdvancedAISearch\AdvancedAISearch;
+use AdvancedAISearch\CollectionTypes\Post_Type_Collection_Type;
+use AdvancedAISearch\Collections\Collection;
 use AdvancedAISearch\Collections\Collection_Service;
+use AdvancedAISearch\Collections\Duplicate_Collection_Name_Exception;
 use AdvancedAISearch\Collections\Storage\WP_Collection_Repository;
+use AdvancedAISearch\Rest\Controllers\Collection_Controller;
 
 class TestCollectionService extends \WP_UnitTestCase {
 
@@ -96,5 +100,91 @@ class TestCollectionService extends \WP_UnitTestCase {
 	public function test_create_with_unknown_type_throws() {
 		$this->expectException( \InvalidArgumentException::class );
 		Collection_Service::create( 'Nope', 'does_not_exist', array() );
+	}
+
+	public function test_create_stores_the_collection_slug() {
+		$id = Collection_Service::create( 'Blog Posts', 'post_type', array( 'post_type' => 'post' ) );
+
+		global $wpdb;
+
+		$slug = $wpdb->get_var(
+			$wpdb->prepare(
+				"SELECT slug FROM {$wpdb->prefix}data_collections WHERE id = %d",
+				$id
+			)
+		);
+
+		$this->assertSame( 'blog-posts', $slug );
+	}
+
+	public function test_repository_maps_duplicate_slug_to_the_same_error() {
+		$repo = new WP_Collection_Repository( $GLOBALS['wpdb'] );
+		$type = new Post_Type_Collection_Type();
+
+		$repo->create( new Collection( 'Products', $type ) );
+
+		try {
+			$repo->create( new Collection( 'Products', $type ) );
+			$this->fail( 'Expected the unique slug key to reject the second collection.' );
+		} catch ( \InvalidArgumentException $exception ) {
+			$this->assertSame( Duplicate_Collection_Name_Exception::MESSAGE, $exception->getMessage() );
+		}
+	}
+
+	public function test_create_with_punctuated_slug_returns_400() {
+		Collection_Service::create( 'Products', 'post_type', array( 'post_type' => 'post' ) );
+
+		$request = new \WP_REST_Request( 'POST', '/advanced-ai-search/v1/collections' );
+		$request->set_param( 'name', 'products!' );
+		$request->set_param( 'type_id', 'post_type' );
+		$request->set_param( 'settings', array( 'post_type' => 'post' ) );
+
+		$response = Collection_Controller::create( $request );
+
+		$this->assertSame( 400, $response->get_status() );
+		$this->assertSame(
+			Duplicate_Collection_Name_Exception::MESSAGE,
+			$response->get_data()['message']
+		);
+	}
+
+	public function test_update_with_matching_slug_returns_400() {
+		Collection_Service::create( 'Products', 'post_type', array( 'post_type' => 'post' ) );
+		$id = Collection_Service::create( 'Blog', 'post_type', array( 'post_type' => 'post' ) );
+
+		$request = new \WP_REST_Request( 'PUT', '/advanced-ai-search/v1/collections/' . $id );
+		$request->set_param( 'collection_id', $id );
+		$request->set_param( 'name', 'products!' );
+		$request->set_param( 'settings', array( 'post_type' => 'post' ) );
+
+		$response = Collection_Controller::update( $request );
+
+		$this->assertSame( 400, $response->get_status() );
+		$this->assertSame(
+			Duplicate_Collection_Name_Exception::MESSAGE,
+			$response->get_data()['message']
+		);
+	}
+
+	public function test_update_persists_the_new_name_and_settings() {
+		$id = Collection_Service::create( 'Blog', 'post_type', array( 'post_type' => 'post' ) );
+
+		Collection_Service::update( $id, 'News', array( 'post_type' => 'page' ) );
+
+		$repo       = new WP_Collection_Repository( $GLOBALS['wpdb'] );
+		$collection = $repo->get_collection( $id );
+
+		$this->assertSame( 'News', $collection->get_name() );
+		$this->assertSame( 'page', $collection->get_settings()['post_type'] );
+	}
+
+	public function test_update_allows_the_same_collection_to_keep_its_slug() {
+		$id = Collection_Service::create( 'Blog', 'post_type', array( 'post_type' => 'post' ) );
+
+		Collection_Service::update( $id, 'blog', array( 'post_type' => 'post' ) );
+
+		$repo = new WP_Collection_Repository( $GLOBALS['wpdb'] );
+
+		$this->assertSame( 'blog', $repo->get_collection( $id )->get_name() );
 	}
 }

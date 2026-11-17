@@ -363,7 +363,7 @@ const WizardFooter = ( {
 				marginTop: '32px',
 			} }
 		>
-			<div>
+			<div style={ { display: 'flex', gap: '8px' } }>
 				{ ! isFirst && (
 					<Button variant="secondary" onClick={ onBack }>
 						Back
@@ -617,6 +617,18 @@ export const stage = () => {
 		setStep( ( current ) => Math.max( current - 1, 0 ) );
 	};
 
+	/**
+	 * Leave the fullscreen wizard with a real page load.
+	 *
+	 * WordPress renders the admin menu (CSS) and admin bar on the server for
+	 * the `/new` route, so a client-side route change would leave both hidden.
+	 */
+	const leaveWizard = () => {
+		const dashboardUrl = new URL( window.location.href );
+		dashboardUrl.searchParams.set( 'p', '/' );
+		window.location.assign( dashboardUrl.toString() );
+	};
+
 	const submitCollection = async () => {
 		const nameError = getNameError();
 		if ( nameError ) {
@@ -648,11 +660,8 @@ export const stage = () => {
 			} );
 
 			// Use a real page load to leave the fullscreen wizard, so WordPress
-			// renders the admin menu and admin bar again. A client-side route
-			// change would keep the server-rendered fullscreen styles.
-			const dashboardUrl = new URL( window.location.href );
-			dashboardUrl.searchParams.set( 'p', '/' );
-			window.location.assign( dashboardUrl.toString() );
+			// renders the admin menu and admin bar again.
+			leaveWizard();
 		} catch ( error ) {
 			const message =
 				error instanceof Error
@@ -712,6 +721,19 @@ export const stage = () => {
 	return (
 		<>
 			<StepProgress currentStep={ step } />
+
+			<div
+				style={ {
+					position: 'fixed',
+					top: '20px',
+					right: '24px',
+					zIndex: 100000,
+				} }
+			>
+				<Button variant="tertiary" onClick={ leaveWizard }>
+					Cancel
+				</Button>
+			</div>
 
 			<div
 				style={ {

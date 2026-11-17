@@ -249,33 +249,39 @@ function is_fullscreen_route(): bool {
 }
 
 /**
- * Hide the WordPress admin bar on the full-screen wizard route so the app
- * renders edge to edge. Returning false here also prevents the admin-bar
- * height offset the boot layout otherwise applies.
- */
-add_filter(
-	'show_admin_bar',
-	function ( $show ) {
-		if ( is_fullscreen_route() ) {
-			return false;
-		}
-
-		return $show;
-	}
-);
-
-/**
- * Hide the WordPress admin menu on the full-screen wizard route and let the
- * app use the full viewport width.
+ * Hide the WordPress admin bar and menu on the full-screen wizard route.
+ *
+ * In wp-admin, is_admin_bar_showing() always returns true, so the
+ * `show_admin_bar` filter can't hide the toolbar. Remove its renderer instead,
+ * and reset the offsets both the toolbar and menu leave behind.
  */
 function hide_admin_menu_for_fullscreen() {
 	if ( ! is_fullscreen_route() ) {
 		return;
 	}
+
+	remove_action( 'in_admin_header', 'wp_admin_bar_render', 0 );
 	?>
 	<style id="advanced-ai-search-fullscreen">
+		#wpadminbar { display: none !important; }
+		html.wp-toolbar { padding-top: 0 !important; }
+		body.admin-bar { margin-top: 0 !important; }
 		#adminmenuback, #adminmenuwrap, #adminmenu { display: none !important; }
 		#wpcontent { margin-left: 0 !important; padding-left: 0 !important; }
+		#wpbody { padding-top: 0 !important; }
+
+		/* The boot single-page layout still reserves the admin bar height. */
+		#advanced-ai-search-wp-admin-app [class*="__surfaces"] {
+			margin: 0 !important;
+			min-height: 100vh !important;
+		}
+		#advanced-ai-search-wp-admin-app [class*="__stage"],
+		#advanced-ai-search-wp-admin-app [class*="__canvas"],
+		#advanced-ai-search-wp-admin-app [class*="__inspector"] {
+			top: 0 !important;
+			height: 100vh !important;
+			border-radius: 0 !important;
+		}
 	</style>
 	<?php
 }

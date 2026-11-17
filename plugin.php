@@ -238,30 +238,47 @@ function enqueue_admin_route_scripts() {
 add_action( 'admin_enqueue_scripts', __NAMESPACE__ . '\\enqueue_admin_route_scripts', 20 );
 
 /**
- * Whether the current plugin route renders full-screen, without the standard
- * WordPress admin bar and menu.
+ * The plugin route from the `p` query param, or null on other admin pages.
  *
- * Only the new-data-collection wizard is a full-screen, step-by-step flow
- * (like WooCommerce's setup wizard). The dashboard and collection overview
- * pages keep the standard admin chrome so users can navigate away normally.
- *
- * The router stores the active route in the `p` query param (e.g. `/new`,
- * `/overview?collection_id=5`).
- *
- * @return bool True when the current route should render full-screen.
+ * An empty string is the All collections dashboard (the menu links have no `p`).
  */
-function is_fullscreen_route(): bool {
+function get_advanced_ai_search_route(): ?string {
 	if ( ! isset( $_GET['page'] ) || 'advanced-ai-search-wp-admin' !== sanitize_key( wp_unslash( $_GET['page'] ) ) ) {
-		return false;
+		return null;
 	}
 
-	$route = isset( $_GET['p'] ) ? sanitize_text_field( wp_unslash( $_GET['p'] ) ) : '';
+	return isset( $_GET['p'] ) ? sanitize_text_field( wp_unslash( $_GET['p'] ) ) : '';
+}
+
+/**
+ * Whether the current route is the full-screen, chrome-free wizard.
+ *
+ * @return bool
+ */
+function is_fullscreen_route(): bool {
+	$route = get_advanced_ai_search_route();
+
+	if ( null === $route ) {
+		return false;
+	}
 
 	return '/new' === $route || 0 === strpos( $route, '/new?' );
 }
 
 /**
- * Hide the WordPress admin bar and menu on the full-screen wizard route.
+ * Whether the current route is the All collections dashboard.
+ *
+ * This page hides the admin menu but keeps the admin bar and a back link, like
+ * the site editor.
+ */
+function is_app_route(): bool {
+	$route = get_advanced_ai_search_route();
+
+	return '' === $route || '/' === $route;
+}
+
+/**
+ * Full-screen routes hide the WordPress admin bar and menu.
  *
  * In wp-admin, is_admin_bar_showing() always returns true, so the
  * `show_admin_bar` filter can't hide the toolbar. Remove its renderer instead,
@@ -298,6 +315,35 @@ function hide_admin_menu_for_fullscreen() {
 	<?php
 }
 add_action( 'admin_head', __NAMESPACE__ . '\\hide_admin_menu_for_fullscreen' );
+
+/**
+ * The All collections dashboard hides the admin menu but keeps the admin bar.
+ */
+function style_app_route() {
+	if ( ! is_app_route() ) {
+		return;
+	}
+	?>
+	<style id="advanced-ai-search-app-route">
+		#adminmenuback, #adminmenuwrap, #adminmenu { display: none !important; }
+		#wpcontent { margin-left: 0 !important; padding-left: 0 !important; }
+
+		/* Let the boot surface become the dark page background below the bar. */
+		#advanced-ai-search-wp-admin-app [class*="__surfaces"] { margin: 0 !important; }
+		#advanced-ai-search-wp-admin-app [class*="__stage"] {
+			background: #1e1e1e !important;
+			border-radius: 0 !important;
+			min-height: calc(100vh - 32px) !important;
+		}
+		@media (max-width: 782px) {
+			#advanced-ai-search-wp-admin-app [class*="__stage"] {
+				min-height: calc(100vh - 46px) !important;
+			}
+		}
+	</style>
+	<?php
+}
+add_action( 'admin_head', __NAMESPACE__ . '\\style_app_route' );
 
 function enqueue_block_editor_assets() {
 	// Registers the data stores the search blocks read from. The script itself

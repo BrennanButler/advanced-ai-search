@@ -7,6 +7,7 @@ import {
 	chartBar,
 	check,
 	chevronDown,
+	chevronLeft,
 	chevronUp,
 	code,
 	comment,
@@ -58,6 +59,7 @@ export type PreviewIconName =
 	| 'trash'
 	| 'settings'
 	| 'chevronDown'
+	| 'chevronLeft'
 	| 'chevronUp';
 
 /**
@@ -93,6 +95,7 @@ const icons: Record< PreviewIconName, IconType > = {
 	trash,
 	settings,
 	chevronDown,
+	chevronLeft,
 	chevronUp,
 };
 

@@ -21,16 +21,19 @@ abstract class Abstract_Collection_Type implements Collection_Type_Interface {
 
 	protected string $description;
 
+	protected string $long_description;
+
 	protected string $record_class;
 
 	protected string $record_prefix;
 
-	public function __construct( string $type_id, string $label, string $description, string $record_class, string $record_prefix ) {
-		$this->type_id       = $type_id;
-		$this->label         = $label;
-		$this->description   = $description;
-		$this->record_class  = $record_class;
-		$this->record_prefix = $record_prefix;
+	public function __construct( string $type_id, string $label, string $description, string $long_description, string $record_class, string $record_prefix ) {
+		$this->type_id          = $type_id;
+		$this->label            = $label;
+		$this->description      = $description;
+		$this->long_description = $long_description;
+		$this->record_class     = $record_class;
+		$this->record_prefix    = $record_prefix;
 	}
 
 	public function get_type_id(): string {
@@ -43,6 +46,10 @@ abstract class Abstract_Collection_Type implements Collection_Type_Interface {
 
 	public function get_description(): string {
 		return $this->description;
+	}
+
+	public function get_long_description(): string {
+		return $this->long_description;
 	}
 
 	public function get_record_class(): string {

@@ -1,9 +1,25 @@
 import { DataForm } from '@wordpress/dataviews';
 import apiFetch from '@wordpress/api-fetch';
-import { Spinner } from '@wordpress/components';
-import { useEffect, useMemo, useState } from '@wordpress/element';
+import {
+	Button,
+	CheckboxControl,
+	Dropdown,
+	Icon,
+	SelectControl,
+	Spinner,
+	TextControl,
+	Tooltip,
+} from '@wordpress/components';
+import { useEffect, useId, useMemo, useState } from '@wordpress/element';
+import { check, chevronDown } from '@wordpress/icons';
 import { useNavigate } from '@wordpress/route';
-import type { FormEvent } from 'react';
+import type { KeyboardEvent as ReactKeyboardEvent } from 'react';
+
+import DataPreview from '../../components/DataPreview';
+import type {
+	PreviewRecord,
+	PreviewRecordField,
+} from '../../components/DataPreview';
 
 interface CollectionTypeOption {
 	value: string;
@@ -24,15 +40,9 @@ interface CollectionType {
 	type_id: string;
 	label: string;
 	description: string;
+	long_description?: string;
 	settings_schema?: CollectionTypeSetting[];
-	record_schema?: Array<{
-		path: string;
-		label: string;
-		type: string;
-		searchable: boolean;
-		filterable: boolean;
-		sortable: boolean;
-	}>;
+	record_schema?: PreviewRecordField[];
 	optional_providers?: Array<{
 		id: string;
 		label: string;
@@ -41,11 +51,30 @@ interface CollectionType {
 	}>;
 }
 
-interface PreviewRecord {
-	objectID?: string;
-	wp_id?: number;
-	[key: string]: unknown;
-}
+// WordPress admin/component design tokens. Values fall back to the default
+// admin scheme so the wizard still looks right when a token is unavailable.
+const ACCENT_COLOR = 'var( --wp-admin-theme-color, #2271b1 )';
+const ACCENT_DARK_COLOR = 'var( --wp-admin-theme-color-darker-20, #0a4b78 )';
+const ACCENT_SOFT_COLOR =
+	'rgba( var( --wp-admin-theme-color--rgb, 34, 113, 177 ), 0.08 )';
+const TEXT_COLOR = 'var( --wp-components-color-foreground, #1d2327 )';
+const MUTED_COLOR = 'var( --wp-components-color-gray-700, #646970 )';
+const SUBTLE_COLOR = 'var( --wp-components-color-gray-600, #8c8f94 )';
+const BORDER_COLOR = 'var( --wp-components-color-gray-200, #dcdcde )';
+const SURFACE_COLOR = 'var( --wp-components-color-background, #fff )';
+const HOVER_SURFACE = 'var( --wp-components-color-gray-100, #f6f7f7 )';
+
+const STEPS = [
+	{ id: 'details', title: 'Create a data collection' },
+	{ id: 'collection-type', title: 'Choose a collection type' },
+	{ id: 'fields', title: 'Choose record fields' },
+	{ id: 'preview', title: 'Preview the data' },
+] as const;
+
+const STEP_INDEX = STEPS.reduce< Record< string, number > >(
+	( indexes, step, index ) => ( { ...indexes, [ step.id ]: index } ),
+	{}
+);
 
 const buildDefaultSettings = ( collectionType?: CollectionType | null ) => {
 	const settings: Record< string, string > = {};
@@ -71,12 +100,304 @@ const buildDefaultSettings = ( collectionType?: CollectionType | null ) => {
 	return settings;
 };
 
+interface StepProgressProps {
+	currentStep: number;
+}
+
+const StepProgress = ( { currentStep }: StepProgressProps ) => {
+	const progressPercent = Math.round(
+		( currentStep / ( STEPS.length - 1 ) ) * 100
+	);
+
+	return (
+		<div
+			role="progressbar"
+			aria-valuemin={ 0 }
+			aria-valuemax={ 100 }
+			aria-valuenow={ progressPercent }
+			aria-label="Wizard progress"
+			style={ {
+				width: '100%',
+				height: '4px',
+				background: BORDER_COLOR,
+			} }
+		>
+			<div
+				style={ {
+					width: `${ progressPercent }%`,
+					height: '100%',
+					background: ACCENT_COLOR,
+					transition: 'width 0.3s ease',
+				} }
+			/>
+		</div>
+	);
+};
+
+interface CollectionTypeSelectProps {
+	types: CollectionType[];
+	value: string;
+	onChange: ( typeId: string ) => void;
+}
+
+const CollectionTypeSelect = ( {
+	types,
+	value,
+	onChange,
+}: CollectionTypeSelectProps ) => {
+	const selected = types.find( ( type ) => type.type_id === value ) ?? types[ 0 ];
+	const listboxId = useId();
+	const [ hoveredId, setHoveredId ] = useState< string | null >( null );
+
+	const handleListboxKeyDown = (
+		event: ReactKeyboardEvent< HTMLDivElement >
+	) => {
+		const options = Array.from(
+			event.currentTarget.querySelectorAll< HTMLButtonElement >(
+				'[role="option"]'
+			)
+		);
+		if ( options.length === 0 ) {
+			return;
+		}
+
+		const currentIndex = options.findIndex(
+			( option ) => option === document.activeElement
+		);
+
+		let nextIndex = -1;
+		switch ( event.key ) {
+			case 'ArrowDown':
+				nextIndex = ( currentIndex + 1 ) % options.length;
+				break;
+			case 'ArrowUp':
+				nextIndex =
+					( currentIndex - 1 + options.length ) % options.length;
+				break;
+			case 'Home':
+				nextIndex = 0;
+				break;
+			case 'End':
+				nextIndex = options.length - 1;
+				break;
+			default:
+				return;
+		}
+
+		event.preventDefault();
+		options[ nextIndex ]?.focus();
+	};
+
+	return (
+		<Dropdown
+			className="advanced-ai-search-collection-type-select"
+			style={ { display: 'flex', justifyContent: 'center' } }
+			popoverProps={ { placement: 'bottom' } }
+			renderToggle={ ( { isOpen, onToggle } ) => (
+				<button
+					type="button"
+					onClick={ onToggle }
+					aria-expanded={ isOpen }
+					aria-haspopup="listbox"
+					aria-controls={ listboxId }
+					style={ {
+						display: 'flex',
+						alignItems: 'center',
+						justifyContent: 'space-between',
+						gap: '12px',
+						width: '480px',
+						maxWidth: '100%',
+						padding: '12px 16px',
+						background: SURFACE_COLOR,
+						border: `1px solid ${ BORDER_COLOR }`,
+						borderRadius: '8px',
+						cursor: 'pointer',
+						textAlign: 'left',
+					} }
+				>
+					<span
+						style={ {
+							display: 'flex',
+							flexDirection: 'column',
+							gap: '3px',
+							minWidth: 0,
+						} }
+					>
+						<span
+							style={ {
+								fontSize: '14px',
+								fontWeight: 600,
+								color: TEXT_COLOR,
+							} }
+						>
+							{ selected?.label }
+						</span>
+						<span style={ { fontSize: '12.5px', color: MUTED_COLOR } }>
+							{ selected?.description }
+						</span>
+					</span>
+					<Icon
+						icon={ chevronDown }
+						size={ 20 }
+						style={ { color: SUBTLE_COLOR, flexShrink: 0 } }
+					/>
+				</button>
+			) }
+			renderContent={ ( { onClose } ) => (
+				<div
+					id={ listboxId }
+					role="listbox"
+					aria-label="Collection type"
+					onKeyDown={ handleListboxKeyDown }
+					style={ {
+						display: 'flex',
+						flexDirection: 'column',
+						gap: '4px',
+						padding: '6px',
+						minWidth: '480px',
+					} }
+				>
+					{ types.map( ( type ) => {
+						const isSelected = type.type_id === value;
+						const isHovered = hoveredId === type.type_id;
+
+						return (
+							<button
+								key={ type.type_id }
+								type="button"
+								role="option"
+								aria-selected={ isSelected }
+								onClick={ () => {
+									onChange( type.type_id );
+									onClose();
+								} }
+								onMouseEnter={ () => setHoveredId( type.type_id ) }
+								onMouseLeave={ () => setHoveredId( null ) }
+								style={ {
+									display: 'flex',
+									alignItems: 'center',
+									justifyContent: 'space-between',
+									gap: '12px',
+									width: '100%',
+									padding: '10px 12px',
+									background: isSelected
+										? ACCENT_SOFT_COLOR
+										: isHovered
+										? HOVER_SURFACE
+										: 'transparent',
+									border: 'none',
+									borderRadius: '6px',
+									cursor: 'pointer',
+									textAlign: 'left',
+								} }
+							>
+								<span
+									style={ {
+										display: 'flex',
+										flexDirection: 'column',
+										gap: '2px',
+										minWidth: 0,
+									} }
+								>
+									<span
+										style={ {
+											fontSize: '13px',
+											fontWeight: 600,
+											color: TEXT_COLOR,
+										} }
+									>
+										{ type.label }
+									</span>
+									<span
+										style={ {
+											fontSize: '12px',
+											color: MUTED_COLOR,
+										} }
+									>
+										{ type.description }
+									</span>
+								</span>
+								{ isSelected && (
+									<Icon
+										icon={ check }
+										size={ 18 }
+										style={ {
+											color: ACCENT_COLOR,
+											flexShrink: 0,
+										} }
+									/>
+								) }
+							</button>
+						);
+					} ) }
+				</div>
+			) }
+		/>
+	);
+};
+
+interface WizardFooterProps {
+	currentStep: number;
+	isSubmitting: boolean;
+	onBack: () => void;
+	onContinue: () => void;
+	onSubmit: () => void;
+}
+
+const WizardFooter = ( {
+	currentStep,
+	isSubmitting,
+	onBack,
+	onContinue,
+	onSubmit,
+}: WizardFooterProps ) => {
+	const isFirst = currentStep === 0;
+	const isLast = currentStep === STEPS.length - 1;
+
+	return (
+		<div
+			style={ {
+				display: 'flex',
+				justifyContent: 'space-between',
+				alignItems: 'center',
+				gap: '12px',
+				marginTop: '32px',
+			} }
+		>
+			<div>
+				{ ! isFirst && (
+					<Button variant="secondary" onClick={ onBack }>
+						Back
+					</Button>
+				) }
+			</div>
+			<div style={ { display: 'flex', gap: '8px' } }>
+				{ isLast ? (
+					<Button
+						variant="primary"
+						onClick={ onSubmit }
+						isBusy={ isSubmitting }
+						disabled={ isSubmitting }
+					>
+						{ isSubmitting ? 'Creating…' : 'Create collection' }
+					</Button>
+				) : (
+					<Button variant="primary" onClick={ onContinue }>
+						Continue
+					</Button>
+				) }
+			</div>
+		</div>
+	);
+};
+
 export const stage = () => {
 	const navigate = useNavigate();
 	const [ collectionTypes, setCollectionTypes ] = useState< CollectionType[] >( [] );
 	const [ isLoading, setIsLoading ] = useState< boolean >( true );
 	const [ isSubmitting, setIsSubmitting ] = useState< boolean >( false );
 	const [ errorMessage, setErrorMessage ] = useState< string >( '' );
+	const [ step, setStep ] = useState< number >( 0 );
 	const [ previewRecords, setPreviewRecords ] = useState< PreviewRecord[] >( [] );
 	const [ isPreviewLoading, setIsPreviewLoading ] =
 		useState< boolean >( false );
@@ -218,57 +539,6 @@ export const stage = () => {
 		} );
 	}, [ selectedType ] );
 
-	const dynamicFields = useMemo( () => {
-		if (
-			! selectedType ||
-			! Array.isArray( selectedType.settings_schema )
-		) {
-			return [];
-		}
-
-		return selectedType.settings_schema.map( ( setting ) => {
-			const isSelect =
-				setting.type === 'select' && Array.isArray( setting.options );
-
-			const field = {
-				id: setting.key,
-				type: 'text',
-				label: setting.label,
-				description: setting.description ?? '',
-				required: Boolean( setting.required ),
-				...( isSelect
-					? {
-							Edit: 'select' as const,
-							elements: setting.options.map( ( option ) => ( {
-								value: String( option.value ),
-								label: option.label,
-							} ) ),
-					  }
-					: {} ),
-				getValue: ( {
-					item,
-				}: {
-					item: { settings?: Record< string, string > };
-				} ) => {
-					const value = item?.settings?.[ setting.key ];
-					if (
-						typeof value !== 'undefined' &&
-						value !== null &&
-						value !== ''
-					) {
-						return value;
-					}
-					return typeof setting.default !== 'undefined' &&
-						setting.default !== null
-						? String( setting.default )
-						: '';
-				},
-			};
-
-			return field;
-		} );
-	}, [ selectedType ] );
-
 	const handleFieldChange = ( nextValue: Record< string, unknown > ) => {
 		setFormData( ( previous ) => {
 			const nextSettings = { ...( previous.settings ?? {} ) };
@@ -288,11 +558,26 @@ export const stage = () => {
 		} );
 	};
 
-	const handleSubmit = async ( event: FormEvent< HTMLFormElement > ) => {
-		event.preventDefault();
-		setErrorMessage( '' );
+	const handleTypeChange = ( typeId: string ) => {
+		setFormData( ( previous ) => ( { ...previous, type_id: typeId } ) );
+	};
 
-		const collectionName = formData.name.trim();
+	const handleSettingChange = ( key: string, value: string ) => {
+		setFormData( ( previous ) => ( {
+			...previous,
+			settings: { ...( previous.settings ?? {} ), [ key ]: value },
+		} ) );
+	};
+
+	const getNameError = (): string | null => {
+		if ( ! formData.name.trim() ) {
+			return 'Please enter a collection name.';
+		}
+
+		return null;
+	};
+
+	const getCollectionTypeError = (): string | null => {
 		const typeId = formData.type_id;
 		const requiredSettingKeys = ( selectedType?.settings_schema ?? [] )
 			.filter( ( setting ) => setting.required )
@@ -301,13 +586,55 @@ export const stage = () => {
 			( key ) => ! String( formData.settings?.[ key ] ?? '' ).trim()
 		);
 
-		if ( ! collectionName || ! typeId || missingRequiredValue ) {
-			setErrorMessage(
-				'Please complete the collection name and all required settings.'
-			);
+		if ( ! typeId || missingRequiredValue ) {
+			return 'Please select a collection type and complete all required settings.';
+		}
+
+		return null;
+	};
+
+	const handleContinue = () => {
+		if ( step === STEP_INDEX.details ) {
+			const error = getNameError();
+			if ( error ) {
+				setErrorMessage( error );
+				return;
+			}
+		}
+
+		if ( step === STEP_INDEX[ 'collection-type' ] ) {
+			const error = getCollectionTypeError();
+			if ( error ) {
+				setErrorMessage( error );
+				return;
+			}
+		}
+
+		setErrorMessage( '' );
+		setStep( ( current ) => Math.min( current + 1, STEPS.length - 1 ) );
+	};
+
+	const handleBack = () => {
+		setErrorMessage( '' );
+		setStep( ( current ) => Math.max( current - 1, 0 ) );
+	};
+
+	const submitCollection = async () => {
+		const nameError = getNameError();
+		if ( nameError ) {
+			setErrorMessage( nameError );
+			setStep( STEP_INDEX.details );
 			return;
 		}
 
+		const typeError = getCollectionTypeError();
+		if ( typeError ) {
+			setErrorMessage( typeError );
+			setStep( STEP_INDEX[ 'collection-type' ] );
+			return;
+		}
+
+		setErrorMessage( '' );
 		setIsSubmitting( true );
 
 		try {
@@ -315,8 +642,8 @@ export const stage = () => {
 				path: '/advanced-ai-search/v1/collections/',
 				method: 'POST',
 				data: {
-					name: collectionName,
-					type_id: typeId,
+					name: formData.name.trim(),
+					type_id: formData.type_id,
 					settings: formData.settings,
 					optional_data_sources: selectedOptionalDataSources,
 				},
@@ -334,31 +661,32 @@ export const stage = () => {
 		}
 	};
 
-	const fieldDefinitions = [
+	const detailsFieldDefinitions = [
 		{
 			id: 'name',
 			type: 'text',
 			label: 'Collection Name',
+			description: 'A name to identify this collection in the dashboard.',
 			required: true,
 			placeholder: 'My collection',
 		},
-		{
-			id: 'type_id',
-			type: 'select',
-			label: 'Collection type',
-			required: true,
-			elements: collectionTypes.map( ( collectionType ) => ( {
-				value: collectionType.type_id,
-				label: collectionType.label,
-			} ) ),
-		},
-		...dynamicFields,
 	];
 
-	const formConfig = {
+	const detailsFormConfig = {
 		type: 'regular' as const,
-		fields: fieldDefinitions.map( ( field ) => field.id ),
+		fields: detailsFieldDefinitions.map( ( field ) => field.id ),
 	};
+
+	const collectionSummary = useMemo( () => {
+		if ( ! selectedType ) {
+			return [];
+		}
+
+		return [
+			{ label: 'Name', value: formData.name.trim() || '—' },
+			{ label: 'Type', value: selectedType.label },
+		];
+	}, [ selectedType, formData.name ] );
 
 	if ( isLoading ) {
 		return (
@@ -367,8 +695,9 @@ export const stage = () => {
 				style={ {
 					display: 'flex',
 					alignItems: 'center',
+					justifyContent: 'center',
 					gap: '8px',
-					padding: '24px',
+					padding: '48px',
 				} }
 			>
 				<Spinner />
@@ -378,193 +707,402 @@ export const stage = () => {
 	}
 
 	return (
-		<div
-			style={ {
-				maxWidth: '1280px',
-				display: 'grid',
-				gridTemplateColumns:
-					'repeat(auto-fit, minmax(min(100%, 420px), 1fr))',
-				gap: '24px',
-				alignItems: 'start',
-			} }
-		>
-			<form onSubmit={ handleSubmit }>
-				<div className="card" style={ { padding: '20px' } }>
-					<h2 style={ { marginTop: 0 } }>
-						Create a data collection
-					</h2>
+		<>
+			<StepProgress currentStep={ step } />
+
+			<div
+				style={ {
+					maxWidth: '680px',
+					margin: '0 auto',
+					padding: '96px 24px 64px',
+				} }
+			>
+				<header style={ { textAlign: 'center', marginBottom: '48px' } }>
+					<h1
+						style={ {
+							margin: 0,
+							color: TEXT_COLOR,
+							fontSize: '26px',
+							fontWeight: 600,
+						} }
+					>
+						{ STEPS[ step ].title }
+					</h1>
+					{ step === STEP_INDEX.details && (
+						<p
+							style={ {
+								margin: '8px 0 0',
+								fontSize: '14px',
+								color: MUTED_COLOR,
+							} }
+						>
+							Start by giving it a memorable name.
+						</p>
+					) }
+				</header>
+
+				<div>
 					{ errorMessage && (
 						<div
 							className="notice notice-error"
-							style={ { marginBottom: '16px' } }
+							style={ { marginBottom: '24px' } }
 						>
 							<p>{ errorMessage }</p>
 						</div>
 					) }
-					<DataForm
-						data={ formData }
-						fields={ fieldDefinitions }
-						form={ formConfig }
-						onChange={ handleFieldChange }
-					/>
-					<section
-						aria-labelledby="record-fields-heading"
-						style={ { marginTop: '24px' } }
-					>
-						<h3 id="record-fields-heading">Record fields</h3>
-						{ selectedType?.record_schema?.length ? (
-							<ul>
-								{ selectedType.record_schema.map(
-									( field ) => (
-										<li key={ field.path }>
-											{ field.label }
-										</li>
-									)
-								) }
-							</ul>
-						) : (
-							<p>No record fields defined.</p>
-						) }
-						<fieldset style={ { marginTop: '20px' } }>
-							<legend>Optional providers</legend>
-							{ selectedType?.optional_providers
-								?.length ? (
-								selectedType.optional_providers.map(
-									( source ) => (
-										<label
-											key={ source.id }
-											style={ {
-												display: 'block',
-												marginTop: '8px',
-											} }
-										>
-											<input
-												type="checkbox"
-												checked={ selectedOptionalDataSources.includes(
-													source.id
-												) }
-												onChange={ ( event ) => {
-													setSelectedOptionalDataSources(
-														( current ) =>
-															event.target.checked
-																? [
-																		...current,
-																		source.id,
-																  ]
-																: current.filter(
-																		( slug ) =>
-																			slug !==
-																			source.id
-																  )
-													);
-												} }
-											/>{ ' ' }
-											<strong>{ source.label }</strong>
-											<span>
-												{ ' ' }
-												from{ ' ' }
-												{ source.plugin_name ||
-													'Unknown' }
-											</span>
-											{ source.description && (
-												<span>
-													{ ' ' }
-													{ source.description }
-												</span>
-											) }
-										</label>
-									)
-								)
-							) : (
-								<p>
-									No optional providers are registered for
-									this collectionType.
-								</p>
-							) }
-						</fieldset>
-					</section>
-					<div style={ { marginTop: '24px' } }>
-						<button
-							type="submit"
-							className="button button-primary"
-							disabled={ isSubmitting }
-						>
-							{ isSubmitting
-								? 'Creating…'
-								: 'Create Data Collection' }
-						</button>
-					</div>
-				</div>
-			</form>
-			<aside
-				className="card"
-				style={ {
-					position: 'sticky',
-					top: '48px',
-					alignSelf: 'start',
-					maxHeight: 'calc(100vh - 64px)',
-					overflow: 'auto',
-					padding: '20px',
-				} }
-			>
-				<section aria-labelledby="collection-preview-heading">
-					<h3
-						id="collection-preview-heading"
-						style={ { marginTop: 0 } }
-					>
-						Data preview
-					</h3>
-					<p>Sample records in their final indexed format.</p>
-					{ isPreviewLoading && (
-						<div
-							role="status"
-							style={ {
-								display: 'flex',
-								alignItems: 'center',
-								gap: '8px',
-							} }
-						>
-							<Spinner />
-							<span>Loading preview records…</span>
+	
+					{ step === STEP_INDEX.details && (
+						<div>
+							<DataForm
+								data={ formData }
+								fields={ detailsFieldDefinitions }
+								form={ detailsFormConfig }
+								onChange={ handleFieldChange }
+							/>
 						</div>
 					) }
-					{ ! isPreviewLoading && previewError && (
-						<div className="notice notice-error">
-							<p>{ previewError }</p>
-						</div>
-					) }
-					{ ! isPreviewLoading &&
-						! previewError &&
-						previewRecords.length === 0 && (
-							<p>No records found for this collection.</p>
-						) }
-					{ ! isPreviewLoading &&
-						previewRecords.map( ( record, index ) => (
-							<article
-								key={ record.objectID ?? record.wp_id ?? index }
-								style={ {
-									borderTop: '1px solid #dcdcde',
-									padding: '16px 0',
-								} }
-							>
-								<h4 style={ { marginTop: 0 } }>
-									Record { index + 1 }
-								</h4>
-								<pre
+	
+					{ step === STEP_INDEX[ 'collection-type' ] && (
+						<div>
+							<CollectionTypeSelect
+								types={ collectionTypes }
+								value={ formData.type_id }
+								onChange={ handleTypeChange }
+							/>
+	
+							{ selectedType?.long_description && (
+								<p
 									style={ {
-										margin: 0,
-										maxHeight: '320px',
-										overflow: 'auto',
-										whiteSpace: 'pre-wrap',
-										overflowWrap: 'anywhere',
+										margin: '16px 0 0',
+										fontSize: '13px',
+										lineHeight: '1.6',
+										color: MUTED_COLOR,
+										textAlign: 'center',
 									} }
 								>
-									{ JSON.stringify( record, null, 2 ) }
-								</pre>
-							</article>
-						) ) }
-				</section>
-			</aside>
-		</div>
+									{ selectedType.long_description }
+								</p>
+							) }
+	
+							{ ( selectedType?.settings_schema ?? [] ).length > 0 && (
+								<section
+									style={ {
+										marginTop: '32px',
+										padding: '20px',
+										border: `1px solid ${ BORDER_COLOR }`,
+										borderRadius: '8px',
+									} }
+								>
+									<h3
+										style={ {
+											margin: '0 0 4px',
+											fontSize: '14px',
+											fontWeight: 600,
+											color: TEXT_COLOR,
+										} }
+									>
+										Settings
+									</h3>
+									<p
+										style={ {
+											margin: '0 0 16px',
+											fontSize: '12.5px',
+											color: MUTED_COLOR,
+										} }
+									>
+										Configure this collection type.
+									</p>
+									<div
+										style={ {
+											display: 'grid',
+											gridTemplateColumns:
+												'repeat( 2, minmax( 0, 1fr ) )',
+											gap: '16px',
+										} }
+									>
+										{ ( selectedType?.settings_schema ?? [] ).map(
+											( setting ) => {
+												const value =
+													formData.settings?.[ setting.key ] ??
+													'';
+												const isSelect =
+													setting.type === 'select' &&
+													Array.isArray( setting.options );
+
+												return isSelect ? (
+													<SelectControl
+														key={ setting.key }
+														label={ setting.label }
+														help={ setting.description }
+														value={ value }
+														options={ (
+															setting.options ?? []
+														).map( ( option ) => ( {
+															value: String( option.value ),
+															label: option.label,
+														} ) ) }
+														onChange={ ( next ) =>
+															handleSettingChange(
+																setting.key,
+																next
+															)
+														}
+													/>
+												) : (
+													<TextControl
+														key={ setting.key }
+														label={ setting.label }
+														help={ setting.description }
+														value={ value }
+														onChange={ ( next ) =>
+															handleSettingChange(
+																setting.key,
+																next
+															)
+														}
+													/>
+												);
+											}
+										) }
+									</div>
+								</section>
+							) }
+						</div>
+					) }
+	
+					{ step === STEP_INDEX.fields && (
+						<div>
+							<section style={ { marginBottom: '32px' } }>
+								<h2
+									style={ {
+										margin: '0 0 4px',
+										fontSize: '16px',
+										color: TEXT_COLOR,
+									} }
+								>
+									Default fields
+								</h2>
+								<p
+									style={ {
+										margin: '0 0 8px',
+										fontSize: '13px',
+										color: MUTED_COLOR,
+									} }
+								>
+									These fields are always included for this
+									collection type.
+								</p>
+								{ selectedType?.record_schema?.length ? (
+									<table
+										style={ {
+											width: '100%',
+											borderCollapse: 'collapse',
+											marginTop: '16px',
+											marginBottom: '24px',
+										} }
+									>
+										<thead>
+											<tr>
+												<th
+													style={ {
+														textAlign: 'left',
+														fontSize: '12px',
+														fontWeight: 600,
+														color: MUTED_COLOR,
+														padding: '0 0 8px',
+														borderBottom: `1px solid ${ BORDER_COLOR }`,
+													} }
+												>
+													Field name
+												</th>
+												<th
+													style={ {
+														textAlign: 'right',
+														fontSize: '12px',
+														fontWeight: 600,
+														color: MUTED_COLOR,
+														padding: '0 0 8px',
+														borderBottom: `1px solid ${ BORDER_COLOR }`,
+													} }
+												>
+													Capabilities
+												</th>
+											</tr>
+										</thead>
+										<tbody>
+											{ selectedType.record_schema.map(
+												( field ) => (
+													<tr key={ field.path }>
+														<td
+															style={ {
+																padding: '10px 0',
+																fontSize: '13.5px',
+																color: TEXT_COLOR,
+																borderBottom: `1px solid ${ BORDER_COLOR }`,
+															} }
+														>
+															{ field.label }
+														</td>
+														<td
+															style={ {
+																padding: '10px 0',
+																borderBottom: `1px solid ${ BORDER_COLOR }`,
+															} }
+														>
+															<div
+																style={ {
+																	display: 'flex',
+																	gap: '6px',
+																	flexWrap: 'wrap',
+																	justifyContent: 'flex-end',
+																} }
+															>
+																{ field.searchable && (
+																	<Tooltip
+																		text={ CAPABILITY_DESCRIPTIONS.searchable }
+																	>
+																		<span style={ badgeStyle }>
+																			Searchable
+																		</span>
+																	</Tooltip>
+																) }
+																{ field.filterable && (
+																	<Tooltip
+																		text={ CAPABILITY_DESCRIPTIONS.filterable }
+																	>
+																		<span style={ badgeStyle }>
+																			Filterable
+																		</span>
+																	</Tooltip>
+																) }
+																{ field.sortable && (
+																	<Tooltip
+																		text={ CAPABILITY_DESCRIPTIONS.sortable }
+																	>
+																		<span style={ badgeStyle }>
+																			Sortable
+																		</span>
+																	</Tooltip>
+																) }
+															</div>
+														</td>
+													</tr>
+												)
+											) }
+										</tbody>
+									</table>
+								) : (
+									<p>No default record fields defined.</p>
+								) }
+							</section>
+	
+							{ selectedType?.optional_providers?.length ? (
+								<section>
+									<h2
+										style={ {
+											margin: '0 0 4px',
+											fontSize: '16px',
+											color: TEXT_COLOR,
+										} }
+									>
+										Fields from integrations
+									</h2>
+									<p
+										style={ {
+											margin: '0 0 8px',
+											fontSize: '13px',
+											color: MUTED_COLOR,
+										} }
+									>
+										Tick the fields provided by integrations
+										that you want to include in this
+										collection.
+									</p>
+									<div
+										style={ {
+											display: 'flex',
+											flexDirection: 'column',
+											gap: '4px',
+										} }
+									>
+										{ selectedType.optional_providers.map(
+											( source ) => (
+												<CheckboxControl
+													key={ source.id }
+													label={ source.label }
+													checked={ selectedOptionalDataSources.includes(
+														source.id
+													) }
+													onChange={ ( isChecked ) =>
+														setSelectedOptionalDataSources(
+															( current ) =>
+																isChecked
+																	? [
+																			...current,
+																			source.id,
+																	  ]
+																	: current.filter(
+																			( slug ) =>
+																				slug !==
+																				source.id
+																	  )
+														)
+													}
+													help={ [
+														source.plugin_name ||
+															'Unknown',
+														source.description,
+													]
+														.filter( Boolean )
+														.join( ' — ' ) }
+												/>
+											)
+										) }
+									</div>
+								</section>
+							) : null }
+						</div>
+					) }
+	
+					{ step === STEP_INDEX.preview && (
+						<DataPreview
+							records={ previewRecords }
+							isLoading={ isPreviewLoading }
+							errorMessage={ previewError }
+							recordSchema={ selectedType?.record_schema ?? [] }
+							summary={ collectionSummary }
+						/>
+					) }
+
+					<WizardFooter
+						currentStep={ step }
+						isSubmitting={ isSubmitting }
+						onBack={ handleBack }
+						onContinue={ handleContinue }
+						onSubmit={ submitCollection }
+					/>
+				</div>
+			</div>
+		</>
 	);
 };
+
+const CAPABILITY_DESCRIPTIONS: Record< string, string > = {
+	searchable:
+		'The field is indexed, so its content can be matched by search queries.',
+	filterable:
+		'The field can be used to refine search results, such as filtering by category or author.',
+	sortable: 'The field can be used to sort the search results.',
+};
+
+const badgeStyle = {
+	display: 'inline-flex',
+	alignItems: 'center',
+	padding: '1px 8px',
+	borderRadius: '999px',
+	fontSize: '11px',
+	lineHeight: '18px',
+	background:
+		'rgba( var( --wp-admin-theme-color--rgb, 34, 113, 177 ), 0.08 )',
+	color: ACCENT_DARK_COLOR,
+} as const;

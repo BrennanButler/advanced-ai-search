@@ -9,6 +9,7 @@ namespace AdvancedAISearch\Rest;
 
 use AdvancedAISearch\Rest\Controllers\Collection_Type_Controller;
 use AdvancedAISearch\Rest\Controllers\Collection_Controller;
+use AdvancedAISearch\Rest\Controllers\Settings_Controller;
 use WP_REST_Server;
 
 class Api {
@@ -46,6 +47,55 @@ class Api {
 				'methods'             => WP_REST_Server::READABLE,
 				'callback'            => array( Collection_Type_Controller::class, 'get_all' ),
 				'permission_callback' => $manage_options,
+			)
+		);
+
+		register_rest_route(
+			'advanced-ai-search/v1',
+			'/collections/index-status',
+			array(
+				'methods'             => WP_REST_Server::READABLE,
+				'callback'            => array( Collection_Controller::class, 'index_status' ),
+				'permission_callback' => $manage_options,
+				'args'                => array(
+					'collection_id' => array(
+						'required' => true,
+						'type'     => 'integer',
+					),
+				),
+			)
+		);
+
+		register_rest_route(
+			'advanced-ai-search/v1',
+			'/collections/sync',
+			array(
+				'methods'             => WP_REST_Server::CREATABLE,
+				'callback'            => array( Collection_Controller::class, 'sync' ),
+				'permission_callback' => $manage_options,
+				'args'                => array(
+					'collection_id' => array(
+						'required' => true,
+						'type'     => 'integer',
+					),
+				),
+			)
+		);
+
+		register_rest_route(
+			'advanced-ai-search/v1',
+			'/settings',
+			array(
+				array(
+					'methods'             => WP_REST_Server::READABLE,
+					'callback'            => array( Settings_Controller::class, 'get_settings' ),
+					'permission_callback' => $manage_options,
+				),
+				array(
+					'methods'             => WP_REST_Server::CREATABLE,
+					'callback'            => array( Settings_Controller::class, 'save_settings' ),
+					'permission_callback' => $manage_options,
+				),
 			)
 		);
 

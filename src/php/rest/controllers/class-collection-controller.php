@@ -4,6 +4,9 @@ namespace AdvancedAISearch\Rest\Controllers;
 
 use AdvancedAISearch\Collections\Collection_Service;
 use AdvancedAISearch\Collections\Storage\WP_Collection_Repository;
+use AdvancedAISearch\Search\Algolia\Algolia_Backend;
+use AdvancedAISearch\Search\Collection_Indexer;
+use WP_Error;
 use WP_REST_Request;
 use WP_REST_Response;
 
@@ -65,5 +68,214 @@ class Collection_Controller {
 			),
 			201
 		);
+	}
+
+	/**
+	 * Report whether a collection's data has been synced to the search
+	 * backend(s).
+	 */
+	public static function index_status( WP_REST_Request $request ) {
+		$collection_id = (int) $request->get_param( 'collection_id' );
+
+		global $wpdb;
+		$repository = new WP_Collection_Repository( $wpdb );
+		$collection = $repository->get_collection( $collection_id );
+
+		if ( ! $collection ) {
+			return new WP_Error(
+				'collection_not_found',
+				'The collection could not be found.',
+				array( 'status' => 404 )
+			);
+		}
+
+		return new WP_REST_Response(
+			array( 'data' => self::build_index_status( $collection ) ),
+			200
+		);
+	}
+
+	/**
+	 * Sync (index) a collection's records to the configured search provider.
+	 */
+	public static function sync( WP_REST_Request $request ) {
+		$collection_id = (int) $request->get_param( 'collection_id' );
+
+		global $wpdb;
+		$repository = new WP_Collection_Repository( $wpdb );
+		$collection = $repository->get_collection( $collection_id );
+
+		if ( ! $collection ) {
+			return new WP_Error(
+				'collection_not_found',
+				'The collection could not be found.',
+				array( 'status' => 404 )
+			);
+		}
+
+		$application_id = (string) get_option( 'algolia-application-id' );
+		$write_key      = (string) get_option( 'algolia-write-key' );
+
+		if ( '' === $application_id || '' === $write_key ) {
+			return new WP_Error(
+				'search_provider_not_configured',
+				'No search provider is configured. Add your Algolia credentials before syncing.',
+				array( 'status' => 400 )
+			);
+		}
+
+		$index_name = 'advanced-ai-search-' . $collection_id;
+
+		try {
+			$backend = Algolia_Backend::from_options();
+			$indexer = new Collection_Indexer( $backend );
+			$result  = $indexer->reindex( $collection, $index_name );
+		} catch ( \Throwable $error ) {
+			return new WP_Error(
+				'collection_sync_failed',
+				$error->getMessage(),
+				array( 'status' => 500 )
+			);
+		}
+
+		$indexed = isset( $result['indexed'] ) ? (int) $result['indexed'] : 0;
+
+		/**
+		 * Fires after a collection has been synced to the search provider.
+		 *
+		 * Custom operators can hook here to mirror the records into their own
+		 * backend.
+		 *
+		 * @param \AdvancedAISearch\Collections\Collection_Interface $collection The collection.
+		 * @param string $index_name The sync target index name.
+		 * @param int    $indexed    The number of records indexed.
+		 */
+		do_action( 'advanced_ai_search_collection_synced', $collection, $index_name, $indexed );
+
+		return new WP_REST_Response(
+			array(
+				'data' => array(
+					'index_name'   => $index_name,
+					'indexed'      => $indexed,
+					'status'       => self::build_index_status( $collection ),
+				),
+			),
+			200
+		);
+	}
+
+	/**
+	 * Build the sync (index) status for a collection.
+	 *
+	 * Returns one entry per search operator, with Algolia as the built-in one.
+	 * Plugins can append custom operators through the
+	 * `advanced_ai_search_collection_index_status` filter.
+	 *
+	 * @param \AdvancedAISearch\Collections\Collection_Interface $collection The collection.
+	 * @return array The status payload.
+	 */
+	private static function build_index_status( $collection ): array {
+		$collection_id = (int) $collection->get_id();
+		$index_name    = 'advanced-ai-search-' . $collection_id;
+
+		$operators = array(
+			self::algolia_index_status( $index_name ),
+		);
+
+		/**
+		 * Filter the search-operator sync status for a collection.
+		 *
+		 * Custom operators can append entries shaped like:
+		 * array(
+		 *   'id'           => 'my-operator',
+		 *   'label'        => 'My search provider',
+		 *   'index_name'   => 'my-index',
+		 *   'configured'   => true,
+		 *   'synced'       => true,
+		 *   'record_count' => 123,
+		 *   'error'        => '',
+		 * )
+		 *
+		 * @param array $operators  One status entry per search operator.
+		 * @param \AdvancedAISearch\Collections\Collection_Interface $collection The collection.
+		 * @param string $index_name The collection's Algolia index name.
+		 */
+		$operators = apply_filters(
+			'advanced_ai_search_collection_index_status',
+			$operators,
+			$collection,
+			$index_name
+		);
+
+		$operators = is_array( $operators ) ? array_values( $operators ) : array();
+
+		$configured_count = 0;
+		$synced_count     = 0;
+		$record_count     = 0;
+
+		foreach ( $operators as $operator ) {
+			if ( empty( $operator['configured'] ) ) {
+				continue;
+			}
+
+			++$configured_count;
+
+			if ( ! empty( $operator['synced'] ) ) {
+				++$synced_count;
+				$record_count += isset( $operator['record_count'] ) ? (int) $operator['record_count'] : 0;
+			}
+		}
+
+		// Syncing needs write access, which the Algolia write key provides.
+		$can_sync = '' !== (string) get_option( 'algolia-application-id' )
+			&& '' !== (string) get_option( 'algolia-write-key' );
+
+		return array(
+			'collection_id'            => $collection_id,
+			'index_name'               => $index_name,
+			'operators'                => $operators,
+			'has_configured_operator'  => $configured_count > 0,
+			'synced'                   => $synced_count > 0,
+			'synced_operator_count'    => $synced_count,
+			'record_count'             => $record_count,
+			'can_sync'                 => $can_sync,
+		);
+	}
+
+	/**
+	 * Build the Algolia operator status for an index.
+	 *
+	 * @param string $index_name The index to check.
+	 * @return array The operator status entry.
+	 */
+	private static function algolia_index_status( string $index_name ): array {
+		$application_id = (string) get_option( 'algolia-application-id' );
+		$search_key     = (string) get_option( 'algolia-search-key' );
+		$write_key      = (string) get_option( 'algolia-write-key' );
+
+		$status = array(
+			'id'           => 'algolia',
+			'label'        => 'Algolia',
+			'index_name'   => $index_name,
+			'configured'   => '' !== $application_id && ( '' !== $search_key || '' !== $write_key ),
+			'synced'       => false,
+			'record_count' => null,
+			'error'        => '',
+		);
+
+		if ( ! $status['configured'] ) {
+			return $status;
+		}
+
+		try {
+			$backend                = Algolia_Backend::from_search_options();
+			$count                  = $backend->get_record_count( $index_name );
+			$status['record_count'] = $count;
+			$status['synced']       = $count > 0;
+		} catch ( \Throwable $error ) {
+			$status['error'] = $error->getMessage();
+		}
+
+		return $status;
 	}
 }

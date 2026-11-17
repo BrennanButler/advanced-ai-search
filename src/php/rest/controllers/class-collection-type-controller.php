@@ -17,11 +17,12 @@ class Collection_Type_Controller {
 		$types = array_map(
 			static function ( $type ) use ( $integration_manager ) {
 				return array(
-					'type_id'         => $type->get_type_id(),
-					'label'           => $type->get_label(),
-					'description'     => $type->get_description(),
-					'settings_schema' => $type->get_settings_schema(),
-					'record_schema'   => $type->get_record_schema()->to_array(),
+					'type_id'            => $type->get_type_id(),
+					'label'              => $type->get_label(),
+					'description'        => $type->get_description(),
+					'long_description'   => $type->get_long_description(),
+					'settings_schema'    => $type->get_settings_schema(),
+					'record_schema'      => $type->get_record_schema()->to_array(),
 					'optional_providers' => array_map(
 						static function ( $provider ) use ( $integration_manager ) {
 							return array(

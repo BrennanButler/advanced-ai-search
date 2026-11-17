@@ -49,6 +49,22 @@ class Algolia_Backend {
 	}
 
 	/**
+	 * Build a read-only backend from the configured plugin options.
+	 *
+	 * Prefers the public search key, which can query an index, and falls back
+	 * to the write key so status checks work without admin credentials.
+	 */
+	public static function from_search_options(): self {
+		$search_key = (string) get_option( 'algolia-search-key' );
+		$write_key  = (string) get_option( 'algolia-write-key' );
+
+		return self::from_credentials(
+			(string) get_option( 'algolia-application-id' ),
+			'' !== $search_key ? $search_key : $write_key
+		);
+	}
+
+	/**
 	 * Apply settings to an index.
 	 *
 	 * @return array The Algolia settings response.
@@ -141,5 +157,33 @@ class Algolia_Backend {
 		$objects = $this->client->browse( $index_name );
 
 		return isset( $objects['hits'] ) ? $objects['hits'] : array();
+	}
+
+	/**
+	 * Count the records stored in an index.
+	 *
+	 * Uses a zero-hit search so it works with a search-only API key. A missing
+	 * or empty index reports zero records rather than failing.
+	 *
+	 * @param string $index_name The index to count.
+	 * @return int The number of records in the index.
+	 *
+	 * @throws \Throwable When the search request fails.
+	 */
+	public function get_record_count( string $index_name ): int {
+		$response = $this->client->searchSingleIndex(
+			$index_name,
+			array( 'hitsPerPage' => 0 )
+		);
+
+		if ( is_array( $response ) ) {
+			return isset( $response['nbHits'] ) ? (int) $response['nbHits'] : 0;
+		}
+
+		if ( is_object( $response ) && method_exists( $response, 'getNbHits' ) ) {
+			return (int) $response->getNbHits();
+		}
+
+		return 0;
 	}
 }

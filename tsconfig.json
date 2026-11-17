@@ -12,5 +12,5 @@
 		"resolveJsonModule": true,
 		"lib": [ "dom", "dom.iterable", "esnext" ]
 	},
-	"include": [ "src", "packages", "routes", "global.d.ts" ]
+	"include": [ "src", "packages", "routes", "components", "global.d.ts" ]
 }

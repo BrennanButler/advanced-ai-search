@@ -21,6 +21,7 @@ class Product_Collection_Type extends Abstract_Collection_Type {
 			'product',
 			'WooCommerce product',
 			'WooCommerce product collection.',
+			'Index your WooCommerce products into a searchable catalogue. Every product becomes a record with its title, description, price, images, categories and tags, so shoppers can search and refine your store in real time.',
 			Product_Record_Builder::class,
 			'product_'
 		);

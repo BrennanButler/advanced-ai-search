@@ -22,6 +22,8 @@ interface Collection_Type_Interface {
 
 	public function get_description(): string;
 
+	public function get_long_description(): string;
+
 	public function get_settings_schema(): array;
 
 	public function get_record_class(): string;

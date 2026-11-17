@@ -167,6 +167,18 @@ function register_admin_menu() {
 			exit;
 		}
 	);
+
+	add_submenu_page(
+		'advanced-ai-search-wp-admin',
+		'Advanced AI Search Settings',
+		'Settings',
+		'manage_options',
+		'advanced-ai-search-settings',
+		function () {
+			wp_safe_redirect( admin_url( 'admin.php?page=advanced-ai-search-wp-admin&p=' . rawurlencode( '/settings' ) ) );
+			exit;
+		}
+	);
 }
 add_action( 'admin_menu', __NAMESPACE__ . '\\register_admin_menu' );
 
@@ -212,6 +224,62 @@ function enqueue_admin_route_scripts() {
 	}
 }
 add_action( 'admin_enqueue_scripts', __NAMESPACE__ . '\\enqueue_admin_route_scripts', 20 );
+
+/**
+ * Whether the current plugin route renders full-screen, without the standard
+ * WordPress admin bar and menu.
+ *
+ * Only the new-data-collection wizard is a full-screen, step-by-step flow
+ * (like WooCommerce's setup wizard). The dashboard and collection overview
+ * pages keep the standard admin chrome so users can navigate away normally.
+ *
+ * The router stores the active route in the `p` query param (e.g. `/new`,
+ * `/overview?collection_id=5`).
+ *
+ * @return bool True when the current route should render full-screen.
+ */
+function is_fullscreen_route(): bool {
+	if ( ! isset( $_GET['page'] ) || 'advanced-ai-search-wp-admin' !== sanitize_key( wp_unslash( $_GET['page'] ) ) ) {
+		return false;
+	}
+
+	$route = isset( $_GET['p'] ) ? sanitize_text_field( wp_unslash( $_GET['p'] ) ) : '';
+
+	return '/new' === $route || 0 === strpos( $route, '/new?' );
+}
+
+/**
+ * Hide the WordPress admin bar on the full-screen wizard route so the app
+ * renders edge to edge. Returning false here also prevents the admin-bar
+ * height offset the boot layout otherwise applies.
+ */
+add_filter(
+	'show_admin_bar',
+	function ( $show ) {
+		if ( is_fullscreen_route() ) {
+			return false;
+		}
+
+		return $show;
+	}
+);
+
+/**
+ * Hide the WordPress admin menu on the full-screen wizard route and let the
+ * app use the full viewport width.
+ */
+function hide_admin_menu_for_fullscreen() {
+	if ( ! is_fullscreen_route() ) {
+		return;
+	}
+	?>
+	<style id="advanced-ai-search-fullscreen">
+		#adminmenuback, #adminmenuwrap, #adminmenu { display: none !important; }
+		#wpcontent { margin-left: 0 !important; padding-left: 0 !important; }
+	</style>
+	<?php
+}
+add_action( 'admin_head', __NAMESPACE__ . '\\hide_admin_menu_for_fullscreen' );
 
 function enqueue_block_editor_assets() {
 	// Registers the data stores the search blocks read from. The script itself

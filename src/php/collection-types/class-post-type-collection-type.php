@@ -21,6 +21,7 @@ class Post_Type_Collection_Type extends Abstract_Collection_Type {
 			'post_type',
 			'Post type',
 			'WordPress post type collection.',
+			'Index your posts, pages and any other public post type. Each published item becomes a searchable record with its title, content, author, categories and tags, so visitors can find the right content instantly.',
 			Post_Record_Builder::class,
 			'wp_'
 		);

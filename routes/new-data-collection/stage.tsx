@@ -12,7 +12,6 @@ import {
 } from '@wordpress/components';
 import { useEffect, useId, useMemo, useState } from '@wordpress/element';
 import { check, chevronDown } from '@wordpress/icons';
-import { useNavigate } from '@wordpress/route';
 import type { KeyboardEvent as ReactKeyboardEvent } from 'react';
 
 import DataPreview from '../../components/DataPreview';
@@ -392,7 +391,6 @@ const WizardFooter = ( {
 };
 
 export const stage = () => {
-	const navigate = useNavigate();
 	const [ collectionTypes, setCollectionTypes ] = useState< CollectionType[] >( [] );
 	const [ isLoading, setIsLoading ] = useState< boolean >( true );
 	const [ isSubmitting, setIsSubmitting ] = useState< boolean >( false );
@@ -649,7 +647,12 @@ export const stage = () => {
 				},
 			} );
 
-			navigate( { to: '/' } );
+			// Use a real page load to leave the fullscreen wizard, so WordPress
+			// renders the admin menu and admin bar again. A client-side route
+			// change would keep the server-rendered fullscreen styles.
+			const dashboardUrl = new URL( window.location.href );
+			dashboardUrl.searchParams.set( 'p', '/' );
+			window.location.assign( dashboardUrl.toString() );
 		} catch ( error ) {
 			const message =
 				error instanceof Error

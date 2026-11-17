@@ -156,6 +156,18 @@ function register_admin_menu() {
 		2
 	);
 
+	// The first submenu entry points at the same page as the top-level menu.
+	// Registering it explicitly renames that entry without renaming the top-level
+	// "Advanced AI Search" label. No callback is needed: the page callback was
+	// already registered by add_menu_page().
+	add_submenu_page(
+		'advanced-ai-search-wp-admin',
+		'All collections',
+		'All collections',
+		'manage_options',
+		'advanced-ai-search-wp-admin'
+	);
+
 	add_submenu_page(
 		'advanced-ai-search-wp-admin',
 		'New Data Collection',

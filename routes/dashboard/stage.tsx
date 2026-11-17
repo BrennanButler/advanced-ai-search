@@ -1,7 +1,7 @@
 import apiFetch from '@wordpress/api-fetch';
 import { Button } from '@wordpress/components';
 import { DataViews, filterSortAndPaginate } from '@wordpress/dataviews';
-import { useEffect, useMemo, useState } from '@wordpress/element';
+import { useEffect, useMemo, useRef, useState } from '@wordpress/element';
 import type { Field, View } from '@wordpress/dataviews';
 import type { CSSProperties } from 'react';
 
@@ -73,9 +73,40 @@ export const stage = () => {
 	const [ selectedCollectionId, setSelectedCollectionId ] = useState<
 		number | null
 	>( null );
+	const [ isDetailClosing, setIsDetailClosing ] = useState( false );
+	const closeTimeout = useRef< number | null >( null );
 	const [ isLoading, setIsLoading ] = useState( true );
 	const [ errorMessage, setErrorMessage ] = useState( '' );
 	const [ view, setView ] = useState< View >( initialView );
+
+	useEffect(
+		() => () => {
+			if ( closeTimeout.current !== null ) {
+				window.clearTimeout( closeTimeout.current );
+			}
+		},
+		[]
+	);
+
+	const openDetail = ( collectionId: number ) => {
+		if ( closeTimeout.current !== null ) {
+			window.clearTimeout( closeTimeout.current );
+			closeTimeout.current = null;
+		}
+
+		setIsDetailClosing( false );
+		setSelectedCollectionId( collectionId );
+	};
+
+	const closeDetail = () => {
+		setIsDetailClosing( true );
+
+		closeTimeout.current = window.setTimeout( () => {
+			setSelectedCollectionId( null );
+			setIsDetailClosing( false );
+			closeTimeout.current = null;
+		}, 220 );
+	};
 
 	const fields = useMemo< Field< Collection >[] >(
 		() => [
@@ -91,9 +122,7 @@ export const stage = () => {
 						aria-current={
 							item.id === selectedCollectionId ? 'true' : undefined
 						}
-						onClick={ () =>
-							setSelectedCollectionId( item.id )
-						}
+						onClick={ () => openDetail( item.id ) }
 						style={ {
 							background: 'none',
 							border: 0,
@@ -186,6 +215,8 @@ export const stage = () => {
 				( type ) => type.type_id === selectedCollection.type_id
 		  ) ?? null
 		: null;
+
+	const detailIsOpen = selectedCollection !== null && ! isDetailClosing;
 
 	return (
 		<div
@@ -371,29 +402,34 @@ export const stage = () => {
 					flex: 1,
 					minWidth: 0,
 					padding: '16px',
-					gap: '16px',
 				} }
 			>
 				<div
 					style={ {
 						display: 'flex',
 						flexDirection: 'column',
-						flex: selectedCollection ? '0 0 42%' : 1,
+						flexGrow: 0,
+						flexShrink: 0,
+						flexBasis: detailIsOpen ? 'calc(42% - 75px)' : '100%',
 						minWidth: 0,
 						background: '#fff',
 						borderRadius: '12px',
 						overflow: 'hidden',
+						transition: 'flex-basis 260ms ease',
 					} }
 				>
 					<div
 						style={ {
 							flex: 1,
 							overflowY: 'auto',
-							padding: '24px 32px',
+							padding: '24px 0px',
 						} }
 					>
 						{ errorMessage && (
-							<div className="notice notice-error">
+							<div
+								className="notice notice-error"
+								style={ { margin: '0 24px 16px' } }
+							>
 								<p>{ errorMessage }</p>
 							</div>
 						) }
@@ -406,6 +442,7 @@ export const stage = () => {
 									justifyContent: 'space-between',
 									gap: '12px',
 									marginBottom: '16px',
+									padding: '0 24px',
 								} }
 							>
 								<h2
@@ -448,18 +485,29 @@ export const stage = () => {
 					</div>
 				</div>
 
-				{ selectedCollection && (
-					<div
-						style={ {
-							display: 'flex',
-							flexDirection: 'column',
-							flex: 1,
-							minWidth: 0,
-							background: '#fff',
-							borderRadius: '12px',
-							overflow: 'hidden',
-						} }
-					>
+				<div
+					style={ {
+						display: 'flex',
+						flexDirection: 'column',
+						flexGrow: 1,
+						flexShrink: 0,
+						flexBasis: '0%',
+						minWidth: 0,
+						background: '#fff',
+						borderRadius: '12px',
+						overflow: 'hidden',
+						marginLeft: detailIsOpen ? '16px' : '0px',
+						opacity: detailIsOpen ? 1 : 0,
+						transform: detailIsOpen
+							? 'translateX(0)'
+							: 'translateX(12px)',
+						transition:
+							'margin-left 260ms ease, opacity 200ms ease, transform 220ms ease',
+						pointerEvents: detailIsOpen ? 'auto' : 'none',
+					} }
+				>
+					{ selectedCollection && (
+						<>
 						<div
 							style={ {
 								display: 'flex',
@@ -503,9 +551,7 @@ export const stage = () => {
 							</div>
 							<Button
 								variant="tertiary"
-								onClick={ () =>
-									setSelectedCollectionId( null )
-								}
+								onClick={ closeDetail }
 							>
 								Close
 							</Button>
@@ -535,8 +581,9 @@ export const stage = () => {
 								}
 							/>
 						</div>
-					</div>
-				) }
+						</>
+					) }
+				</div>
 			</div>
 		</div>
 	);

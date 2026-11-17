@@ -8,6 +8,46 @@
  * @package AdvancedAISearch
  */
 
+if ( ! function_exists( 'advanced_ai_search_collection_index_name' ) ) {
+	/**
+	 * Build the search index name for a collection name.
+	 *
+	 * Indexes are named after the collection, e.g. a collection called
+	 * "Products" is indexed as "advanced-ai-search-products".
+	 *
+	 * @param string $collection_name The collection name.
+	 * @return string The index name, or an empty string when the name is blank.
+	 */
+	function advanced_ai_search_collection_index_name( $collection_name ) {
+		$slug = sanitize_title( (string) $collection_name );
+
+		return '' === $slug ? '' : 'advanced-ai-search-' . $slug;
+	}
+}
+
+if ( ! function_exists( 'advanced_ai_search_get_collection_index_name' ) ) {
+	/**
+	 * Resolve a collection's search index name from its ID.
+	 *
+	 * @param int $collection_id The collection ID.
+	 * @return string The index name, or an empty string when the collection is missing.
+	 */
+	function advanced_ai_search_get_collection_index_name( $collection_id ) {
+		$collection_id = (int) $collection_id;
+
+		if ( $collection_id <= 0 ) {
+			return '';
+		}
+
+		global $wpdb;
+
+		$repository = new \AdvancedAISearch\Collections\Storage\WP_Collection_Repository( $wpdb );
+		$collection = $repository->get_collection( $collection_id );
+
+		return $collection ? advanced_ai_search_collection_index_name( $collection->get_name() ) : '';
+	}
+}
+
 if ( ! function_exists( 'advanced_ai_search_render_inner_blocks' ) ) {
 	/**
 	 * Render a block's inner blocks.

@@ -95,7 +95,7 @@ class Post_Record_Builder extends Abstract_Record_Builder implements Record_Buil
 		 */
 		$this->object_id = apply_filters(
 			"advanced_ai_search_posttype_record_{$this->post_type}_objectid",
-			$this->prefix ? "{$this->prefix}_{$post_id}" : "{$this->post_type}_{$post_id}",
+			$this->prefix ? "{$this->prefix}{$post_id}" : "{$this->post_type}_{$post_id}",
 			array(
 				$this->post_type,
 				$post_id,

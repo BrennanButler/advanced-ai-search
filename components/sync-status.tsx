@@ -15,6 +15,18 @@ interface OperatorStatus {
 	error?: string;
 }
 
+interface SyncProgress {
+	state: 'idle' | 'running' | 'done' | 'error';
+	phase: 'preparing' | 'indexing' | 'swapping' | '';
+	indexed: number;
+	total: number;
+	index_name: string;
+	error: string;
+	started_at: number;
+	updated_at: number;
+	completed_at: number;
+}
+
 interface SyncStatusData {
 	collection_id: number;
 	index_name: string;
@@ -24,6 +36,7 @@ interface SyncStatusData {
 	synced_operator_count: number;
 	record_count: number;
 	can_sync: boolean;
+	sync_progress?: SyncProgress;
 }
 
 interface SyncStatusProps {
@@ -189,7 +202,7 @@ export const SyncStatus = ( { collectionId }: SyncStatusProps ) => {
 			.then( ( response ) => {
 				const indexed = response.data?.indexed ?? 0;
 				setSyncMessage(
-					`Synced ${ formatCount( indexed ) } to ${
+					`Resynced ${ formatCount( indexed ) } to ${
 						response.data?.index_name ?? 'the index'
 					}.`
 				);
@@ -199,7 +212,7 @@ export const SyncStatus = ( { collectionId }: SyncStatusProps ) => {
 				setSyncError(
 					error instanceof Error
 						? error.message
-						: 'Unable to sync the collection.'
+						: 'Unable to resync the collection.'
 				);
 			} )
 			.finally( () => {
@@ -210,6 +223,56 @@ export const SyncStatus = ( { collectionId }: SyncStatusProps ) => {
 	const operators = data?.operators ?? [];
 	const overallSynced = Boolean( data?.synced );
 	const canSync = Boolean( data?.can_sync );
+	const progress = data?.sync_progress;
+	const isRunning = isSyncing || 'running' === progress?.state;
+	const phase = progress?.phase ?? '';
+	const isPreparing = 'preparing' === phase;
+	const isSwapping = 'swapping' === phase;
+	const isIndeterminate = isPreparing || isSwapping;
+	const indexedCount = progress?.indexed ?? 0;
+	const totalCount = progress?.total ?? 0;
+	const percent =
+		totalCount > 0
+			? Math.min( 100, Math.floor( ( indexedCount / totalCount ) * 100 ) )
+			: 0;
+	let progressLabel = 'Starting…';
+
+	if ( isPreparing ) {
+		progressLabel = 'Preparing new index…';
+	} else if ( isSwapping ) {
+		progressLabel = 'Swapping index…';
+	} else if ( 'indexing' === phase || totalCount > 0 ) {
+		progressLabel = `${ percent }%`;
+	}
+
+	let progressTitle = 'Starting…';
+
+	if ( isPreparing ) {
+		progressTitle = 'Building a fresh index alongside the live one.';
+	} else if ( isSwapping ) {
+		progressTitle = 'Replacing the live index with the new one.';
+	} else if ( totalCount > 0 ) {
+		progressTitle = `${ indexedCount } of ${ totalCount } records`;
+	}
+
+	const progressError = 'error' === progress?.state ? progress?.error ?? '' : '';
+	const displayedError = syncError || progressError;
+
+	// While a run is going, poll so the bar keeps moving — including after a
+	// page reload, when the original sync request is no longer ours to watch.
+	useEffect( () => {
+		if ( ! isRunning ) {
+			return;
+		}
+
+		const interval = window.setInterval( () => {
+			loadStatus( true );
+		}, 1200 );
+
+		loadStatus( true );
+
+		return () => window.clearInterval( interval );
+	}, [ isRunning, loadStatus ] );
 
 	return (
 		<section aria-labelledby="collection-sync-heading">
@@ -243,20 +306,104 @@ export const SyncStatus = ( { collectionId }: SyncStatusProps ) => {
 					<span>Search sync</span>
 				</h3>
 
-				<Button
-					variant="secondary"
-					size="small"
-					onClick={ handleSync }
-					isBusy={ isSyncing }
-					disabled={ isSyncing || ! canSync }
-					title={
-						canSync
-							? 'Sync this collection with the configured search provider.'
-							: 'Add your Algolia credentials (including a write key) to enable syncing.'
-					}
+				<div
+					style={ {
+						display: 'flex',
+						alignItems: 'center',
+						gap: '10px',
+					} }
 				>
-					{ isSyncing ? 'Syncing…' : 'Sync now' }
-				</Button>
+					{ isRunning && (
+						<div
+							style={ {
+								display: 'flex',
+								alignItems: 'center',
+								gap: '7px',
+							} }
+						>
+							{ isIndeterminate && (
+								<style>
+									{ `@keyframes advancedAiSearchIndeterminateSweep {
+										from { transform: translateX(-120%); }
+										to { transform: translateX(320%); }
+									}` }
+								</style>
+							) }
+							<div
+								role="progressbar"
+								aria-label={
+									isPreparing
+										? 'Preparing new index'
+										: isSwapping
+										? 'Swapping index'
+										: 'Resync progress'
+								}
+								aria-valuemin={ 0 }
+								aria-valuemax={ 100 }
+								aria-valuenow={
+									isIndeterminate ? undefined : percent
+								}
+								title={ progressTitle }
+								style={ {
+									width: '96px',
+									height: '6px',
+									borderRadius: '999px',
+									background: SUBTLE_SURFACE,
+									border: `1px solid ${ BORDER_COLOR }`,
+									overflow: 'hidden',
+								} }
+							>
+								{ isIndeterminate ? (
+									<div
+										style={ {
+											width: '35%',
+											height: '100%',
+											background: ACCENT_COLOR,
+											opacity: 0.55,
+											animation:
+												'advancedAiSearchIndeterminateSweep 1.1s ease-in-out infinite',
+										} }
+									/>
+								) : (
+									<div
+										style={ {
+											width: `${ percent }%`,
+											height: '100%',
+											background: ACCENT_COLOR,
+											transition: 'width 300ms ease',
+										} }
+									/>
+								) }
+							</div>
+							<span
+								style={ {
+									fontSize: '11px',
+									color: MUTED_COLOR,
+									minWidth: '28px',
+									textAlign: 'right',
+									whiteSpace: 'nowrap',
+								} }
+							>
+								{ progressLabel }
+							</span>
+						</div>
+					) }
+
+					<Button
+						variant="secondary"
+						size="small"
+						onClick={ handleSync }
+						isBusy={ isRunning }
+						disabled={ isRunning || ! canSync }
+						title={
+							canSync
+								? 'Build a new index and swap it in, without taking search offline.'
+								: 'Add your Algolia credentials (including a write key) to enable syncing.'
+						}
+					>
+						{ isRunning ? 'Resyncing…' : 'Resync' }
+					</Button>
+				</div>
 			</div>
 
 			<div
@@ -323,7 +470,7 @@ export const SyncStatus = ( { collectionId }: SyncStatusProps ) => {
 							</p>
 						) }
 
-						{ syncError !== '' && (
+						{ displayedError !== '' && (
 							<p
 								style={ {
 									display: 'flex',
@@ -338,7 +485,7 @@ export const SyncStatus = ( { collectionId }: SyncStatusProps ) => {
 								} }
 							>
 								<PreviewIcon name="info" size={ 15 } />
-								<span>{ syncError }</span>
+								<span>{ displayedError }</span>
 							</p>
 						) }
 

@@ -9,6 +9,7 @@ namespace AdvancedAISearch\Collections;
 
 use AdvancedAISearch\AdvancedAISearch;
 use AdvancedAISearch\CollectionTypes\Collection_Type_Interface;
+use AdvancedAISearch\Collections\Storage\Collection_Repository_Interface;
 use AdvancedAISearch\Collections\Storage\WP_Collection_Repository;
 
 /**
@@ -19,6 +20,7 @@ class Collection_Service {
 	/**
 	 * Create a collection from a request payload.
 	 *
+	 * @param string $collection_name The collection name, which must be unique.
 	 * @param string $type_id      The collection type ID.
 	 * @param array  $settings     Raw settings keyed by setting key.
 	 * @param array  $optional_data_sources Optional provider IDs.
@@ -28,8 +30,17 @@ class Collection_Service {
 	 * @throws \InvalidArgumentException When the input is invalid.
 	 */
 	public static function create( string $collection_name, string $type_id, array $settings = array(), array $optional_data_sources = array() ): int {
-		if ( empty( $collection_name ) || empty( $type_id ) ) {
+		$collection_name = trim( $collection_name );
+
+		if ( '' === $collection_name || '' === $type_id ) {
 			throw new \InvalidArgumentException( 'Fill out all fields' );
+		}
+
+		global $wpdb;
+		$repository = new WP_Collection_Repository( $wpdb );
+
+		if ( self::collection_name_exists( $repository, $collection_name ) ) {
+			throw new \InvalidArgumentException( 'A collection with this name already exists. Choose a different name.' );
 		}
 
 		$integration_manager = AdvancedAISearch::get_instance()->get_integration_manager();
@@ -50,10 +61,35 @@ class Collection_Service {
 			$enabled_provider_ids
 		);
 
-		global $wpdb;
-		$repository = new WP_Collection_Repository( $wpdb );
-
 		return $repository->create( $collection );
+	}
+
+	/**
+	 * Whether another collection already uses a name that resolves to the same
+	 * search index.
+	 *
+	 * Names are compared by their slug rather than literally, so "Blog Posts",
+	 * "blog posts" and "blog-posts" are all treated as the same name — they
+	 * would otherwise all sync to the same Algolia index.
+	 *
+	 * @param Collection_Repository_Interface $repository      The collection repository.
+	 * @param string                          $collection_name The candidate name.
+	 * @return bool True when the name is already taken.
+	 */
+	private static function collection_name_exists( Collection_Repository_Interface $repository, string $collection_name ): bool {
+		$slug = sanitize_title( $collection_name );
+
+		foreach ( $repository->get_all_collections() as $collection ) {
+			if ( ! $collection ) {
+				continue;
+			}
+
+			if ( sanitize_title( $collection->get_name() ) === $slug ) {
+				return true;
+			}
+		}
+
+		return false;
 	}
 
 	/**

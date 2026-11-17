@@ -88,7 +88,7 @@ class Post_Type_Collection_Type extends Abstract_Collection_Type {
 	}
 
 	public function fetch_records( array $settings, int $page, int $per_page = 100 ): array {
-		$post_type = isset( $settings['post_type'] ) ? (string) $settings['post_type'] : 'post';
+		$post_type = $this->get_post_type_for_settings( $settings );
 
 		$records = new \WP_Query(
 			array(

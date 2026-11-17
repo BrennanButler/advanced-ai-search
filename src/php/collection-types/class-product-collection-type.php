@@ -67,11 +67,13 @@ class Product_Collection_Type extends Abstract_Collection_Type {
 	}
 
 	public function fetch_records( array $settings, int $page, int $per_page = 100 ): array {
+		$post_type = $this->get_post_type_for_settings( $settings );
+
 		$records = new \WP_Query(
 			array(
 				'posts_per_page' => $per_page,
 				'paged'          => $page,
-				'post_type'      => 'product',
+				'post_type'      => $post_type,
 			)
 		);
 
@@ -84,11 +86,11 @@ class Product_Collection_Type extends Abstract_Collection_Type {
 		$optional_data_sources = isset( $settings['optional_data_sources'] ) ? (array) $settings['optional_data_sources'] : array();
 
 		return array_map(
-			static function ( $post ) use ( $record_class, $prefix, $optional_data_sources ) {
+			static function ( $post ) use ( $record_class, $post_type, $prefix, $optional_data_sources ) {
 				return new $record_class(
 					array(
 						'post'                  => $post,
-						'post_type'             => 'product',
+						'post_type'             => $post_type,
 						'prefix'                => $prefix,
 						'type_id'        => 'product',
 						'optional_data_sources' => $optional_data_sources,
@@ -97,5 +99,15 @@ class Product_Collection_Type extends Abstract_Collection_Type {
 			},
 			$records->posts
 		);
+	}
+
+	/**
+	 * Products always come from the `product` post type.
+	 *
+	 * @param array $settings The collection settings.
+	 * @return string
+	 */
+	protected function get_post_type_for_settings( array $settings ): string {
+		return 'product';
 	}
 }

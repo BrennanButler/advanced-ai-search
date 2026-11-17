@@ -12,7 +12,7 @@
 $collection_id  = isset( $attributes['collectionId'] ) ? sanitize_key( (string) $attributes['collectionId'] ) : '';
 $application_id = (string) get_option( 'algolia-application-id', '' );
 $search_key     = (string) get_option( 'algolia-search-key', '' );
-$index_name     = 'advanced-ai-search-' . $collection_id;
+$index_name     = advanced_ai_search_get_collection_index_name( $collection_id );
 
 $wrapper_attributes = get_block_wrapper_attributes(
 	array(

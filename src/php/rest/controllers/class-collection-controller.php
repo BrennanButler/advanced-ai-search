@@ -6,6 +6,8 @@ use AdvancedAISearch\Collections\Collection_Service;
 use AdvancedAISearch\Collections\Storage\WP_Collection_Repository;
 use AdvancedAISearch\Search\Algolia\Algolia_Backend;
 use AdvancedAISearch\Search\Collection_Indexer;
+use AdvancedAISearch\Search\Sync_Progress;
+use Algolia\AlgoliaSearch\Exceptions\NotFoundException;
 use WP_Error;
 use WP_REST_Request;
 use WP_REST_Response;
@@ -124,13 +126,61 @@ class Collection_Controller {
 			);
 		}
 
-		$index_name = 'advanced-ai-search-' . $collection_id;
+		$index_name      = advanced_ai_search_collection_index_name( $collection->get_name() );
+		$temp_index_name = $index_name . '__tmp';
+
+		$progress = Sync_Progress::get( $collection_id );
+
+		if ( Sync_Progress::is_running( $progress ) ) {
+			return new WP_Error(
+				'collection_sync_in_progress',
+				'A resync is already running for this collection.',
+				array( 'status' => 409 )
+			);
+		}
+
+		// A resync can outlive the request that started it (for example when the
+		// browser is refreshed mid-run), so keep going after the client leaves.
+		ignore_user_abort( true );
+
+		if ( function_exists( 'set_time_limit' ) ) {
+			@set_time_limit( 0 );
+		}
+
+		$indexed = 0;
+		$backend = null;
 
 		try {
-			$backend = Algolia_Backend::from_options();
-			$indexer = new Collection_Indexer( $backend );
-			$result  = $indexer->reindex( $collection, $index_name );
+			$backend  = Algolia_Backend::from_options();
+			$indexer  = new Collection_Indexer( $backend );
+			$reporter = Sync_Progress::reporter( $collection_id, $index_name );
+
+			// A temporary index left behind by an interrupted run would mix old
+			// records into the new index, so remove it before syncing.
+			try {
+				$backend->delete_index( $temp_index_name );
+			} catch ( NotFoundException $missing_temp_index ) {
+				unset( $missing_temp_index );
+			}
+
+			$result  = $indexer->reindex( $collection, $temp_index_name, $reporter );
+			$indexed = isset( $result['indexed'] ) ? (int) $result['indexed'] : 0;
+
+			// Swap the finished index in. Algolia overwrites the live index in a
+			// single operation, so searches never see an empty index.
+			$reporter( 'swapping', $indexed, $indexed );
+			$backend->move_index( $temp_index_name, $index_name );
 		} catch ( \Throwable $error ) {
+			if ( $backend instanceof Algolia_Backend ) {
+				try {
+					$backend->delete_index( $temp_index_name );
+				} catch ( \Throwable $cleanup_error ) {
+					unset( $cleanup_error );
+				}
+			}
+
+			Sync_Progress::fail( $collection_id, $error->getMessage() );
+
 			return new WP_Error(
 				'collection_sync_failed',
 				$error->getMessage(),
@@ -138,7 +188,7 @@ class Collection_Controller {
 			);
 		}
 
-		$indexed = isset( $result['indexed'] ) ? (int) $result['indexed'] : 0;
+		Sync_Progress::finish( $collection_id, $indexed );
 
 		/**
 		 * Fires after a collection has been synced to the search provider.
@@ -176,7 +226,7 @@ class Collection_Controller {
 	 */
 	private static function build_index_status( $collection ): array {
 		$collection_id = (int) $collection->get_id();
-		$index_name    = 'advanced-ai-search-' . $collection_id;
+		$index_name    = advanced_ai_search_collection_index_name( $collection->get_name() );
 
 		$operators = array(
 			self::algolia_index_status( $index_name ),
@@ -239,6 +289,7 @@ class Collection_Controller {
 			'synced_operator_count'    => $synced_count,
 			'record_count'             => $record_count,
 			'can_sync'                 => $can_sync,
+			'sync_progress'            => Sync_Progress::get( $collection_id ),
 		);
 	}
 

@@ -73,4 +73,34 @@ abstract class Abstract_Collection_Type implements Collection_Type_Interface {
 	public function get_attributes_for_faceting(): array {
 		return $this->get_record_schema()->get_facet_paths();
 	}
+
+	/**
+	 * The post type to query for a settings payload.
+	 *
+	 * Types that index a fixed post type (such as products) override this.
+	 *
+	 * @param array $settings The collection settings.
+	 * @return string The post type name.
+	 */
+	protected function get_post_type_for_settings( array $settings ): string {
+		return isset( $settings['post_type'] ) ? (string) $settings['post_type'] : 'post';
+	}
+
+	/**
+	 * Count the records this type would index for a settings payload.
+	 *
+	 * @param array $settings The collection settings.
+	 * @return int The record count.
+	 */
+	public function get_record_count( array $settings ): int {
+		$query = new \WP_Query(
+			array(
+				'posts_per_page' => 1,
+				'fields'         => 'ids',
+				'post_type'      => $this->get_post_type_for_settings( $settings ),
+			)
+		);
+
+		return (int) $query->found_posts;
+	}
 }

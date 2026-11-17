@@ -14,8 +14,30 @@ class TestCollectionService extends \WP_UnitTestCase {
 	public function set_up() {
 		parent::set_up();
 		AdvancedAISearch::get_instance()->init();
-		$repo = new WP_Collection_Repository( $GLOBALS['wpdb'] );
+
+		global $wpdb;
+
+		$repo = new WP_Collection_Repository( $wpdb );
 		$repo->setup_storage();
+		$this->clear_collections();
+	}
+
+	public function tear_down() {
+		$this->clear_collections();
+		parent::tear_down();
+	}
+
+	/**
+	 * Empty the collection tables.
+	 *
+	 * The repository commits its own transaction when creating a collection,
+	 * which ends the test transaction early, so rows can outlive a test.
+	 */
+	private function clear_collections() {
+		global $wpdb;
+
+		$wpdb->query( "DELETE FROM {$wpdb->prefix}data_collection_settings" );
+		$wpdb->query( "DELETE FROM {$wpdb->prefix}data_collections" );
 	}
 
 	public function test_create_persists_collection() {
@@ -48,6 +70,27 @@ class TestCollectionService extends \WP_UnitTestCase {
 	public function test_create_with_empty_name_throws() {
 		$this->expectException( \InvalidArgumentException::class );
 		Collection_Service::create( '', 'post_type', array( 'post_type' => 'post' ) );
+	}
+
+	public function test_create_with_duplicate_name_throws() {
+		Collection_Service::create( 'Products', 'post_type', array( 'post_type' => 'post' ) );
+
+		$this->expectException( \InvalidArgumentException::class );
+		Collection_Service::create( 'Products', 'post_type', array( 'post_type' => 'page' ) );
+	}
+
+	public function test_create_with_duplicate_slug_throws() {
+		Collection_Service::create( 'Blog Posts', 'post_type', array( 'post_type' => 'post' ) );
+
+		$this->expectException( \InvalidArgumentException::class );
+		Collection_Service::create( 'blog-posts', 'post_type', array( 'post_type' => 'page' ) );
+	}
+
+	public function test_create_with_duplicate_name_ignoring_surrounding_space_throws() {
+		Collection_Service::create( 'Products', 'post_type', array( 'post_type' => 'post' ) );
+
+		$this->expectException( \InvalidArgumentException::class );
+		Collection_Service::create( '  Products  ', 'post_type', array( 'post_type' => 'page' ) );
 	}
 
 	public function test_create_with_unknown_type_throws() {

@@ -47,4 +47,12 @@ interface Collection_Type_Interface {
 	 * @return array A list of record builder instances.
 	 */
 	public function fetch_records( array $settings, int $page, int $per_page = 100 ): array;
+
+	/**
+	 * Count the records this type would index for a settings payload.
+	 *
+	 * Used to report sync progress. It may return an estimate for types whose
+	 * record count cannot be known up front.
+	 */
+	public function get_record_count( array $settings ): int;
 }

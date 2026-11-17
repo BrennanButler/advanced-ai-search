@@ -11,6 +11,7 @@
 namespace AdvancedAISearch\Search\Algolia;
 
 use Algolia\AlgoliaSearch\Api\SearchClient;
+use Algolia\AlgoliaSearch\Exceptions\NotFoundException;
 
 /**
  * Algolia_Backend performs index settings and record I/O against Algolia.
@@ -76,9 +77,11 @@ class Algolia_Backend {
 	/**
 	 * Upsert records into an index.
 	 *
-	 * @param array $records Record documents, each with an objectID key.
+	 * @param array         $records          Record documents, each with an objectID key.
+	 * @param callable|null $on_record_saved  Optional callback run after each record is
+	 *                                        stored, e.g. to report progress.
 	 */
-	public function save_records( string $index_name, array $records ): void {
+	public function save_records( string $index_name, array $records, ?callable $on_record_saved = null ): void {
 		foreach ( $records as $record ) {
 			if ( ! is_array( $record ) || empty( $record['objectID'] ) ) {
 				continue;
@@ -92,6 +95,10 @@ class Algolia_Backend {
 
 			if ( isset( $response['taskID'] ) ) {
 				$this->client->waitForTask( $index_name, $response['taskID'] );
+			}
+
+			if ( null !== $on_record_saved ) {
+				$on_record_saved();
 			}
 		}
 	}
@@ -147,6 +154,36 @@ class Algolia_Backend {
 
 		if ( isset( $response['taskID'] ) ) {
 			$this->client->waitForTask( $index_name, $response['taskID'] );
+		}
+	}
+
+	/**
+	 * Atomically replace one index with another.
+	 *
+	 * The source index is moved onto the destination, overwriting the
+	 * destination's records and settings. Algolia performs the swap as a single
+	 * operation, so searches against the destination never see an empty index.
+	 *
+	 * @param string $from The index to promote.
+	 * @param string $to   The live index to replace.
+	 */
+	public function move_index( string $from, string $to ): void {
+		$response = $this->client->operationIndex(
+			$from,
+			array(
+				'operation'   => 'move',
+				'destination' => $to,
+			)
+		);
+
+		if ( isset( $response['taskID'] ) ) {
+			try {
+				$this->client->waitForTask( $from, $response['taskID'] );
+			} catch ( NotFoundException $moved_index ) {
+				// Once the move completes the source name no longer exists; the
+				// task lookup can 404 even though the swap succeeded.
+				unset( $moved_index );
+			}
 		}
 	}
 

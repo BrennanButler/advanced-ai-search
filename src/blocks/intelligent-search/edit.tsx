@@ -4,13 +4,18 @@ import {
 	InspectorControls,
 } from '@wordpress/block-editor';
 
-import { PanelBody, PanelRow, SelectControl, Spinner } from '@wordpress/components';
+import {
+	PanelBody,
+	PanelRow,
+	SelectControl,
+	Spinner,
+} from '@wordpress/components';
 
 import type { BlockEditProps } from '@wordpress/blocks';
 
-import { useMemo } from '@wordpress/element';
+import apiFetch from '@wordpress/api-fetch';
 
-import { select, useSelect } from '@wordpress/data';
+import { useEffect, useMemo, useState } from '@wordpress/element';
 
 import type { Attributes } from './types';
 
@@ -19,34 +24,63 @@ import './index.scss';
 type InnerBlocksOptions = Parameters<typeof useInnerBlocksProps>[1];
 type BlockTemplate = NonNullable<InnerBlocksOptions>['template'];
 
-const BLOCK_TEMPLATE = [['advanced-ai-search/hits']] satisfies BlockTemplate;
+const BLOCK_TEMPLATE = [
+	[ 'advanced-ai-search/hits' ],
+] satisfies BlockTemplate;
 
-const Edit = ({ setAttributes, attributes }: BlockEditProps<Attributes>) => {
+interface Collection {
+	id: number;
+	name: string;
+	type_label: string;
+}
+
+const Edit = ( { setAttributes, attributes }: BlockEditProps< Attributes > ) => {
 	const { collectionId } = attributes;
 
-	const { indexIntegrations = [], hasIndexIntegrationResolved } = useSelect(
-		(select) => {
-			return {
-				indexIntegrations: select(
-					'advanced-ai-search-plugin-integrations'
-				).getPluginIndexIntegrations(),
-				hasIndexIntegrationResolved: select(
-					'advanced-ai-search-plugin-integrations'
-				).hasFinishedResolution('getPluginIndexIntegrations'),
-			}
-		}
-	);
+	const [ collections, setCollections ] = useState< Collection[] >( [] );
+	const [ isLoading, setIsLoading ] = useState( true );
+	const [ errorMessage, setErrorMessage ] = useState( '' );
 
-	// We will get options from a selector later
-	const collectionIdOptions = useMemo(
-		() =>
-			indexIntegrations.map((index) => {
-				return {
-					label: index.name,
-					value: index.slug,
-				};
-			}),
-		[ indexIntegrations ]
+	useEffect( () => {
+		let isMounted = true;
+
+		apiFetch< { data?: Collection[] } >( {
+			path: '/advanced-ai-search/v1/collections/',
+		} )
+			.then( ( response ) => {
+				if ( isMounted ) {
+					setCollections( response.data ?? [] );
+				}
+			} )
+			.catch( ( error: unknown ) => {
+				if ( isMounted ) {
+					setErrorMessage(
+						error instanceof Error
+							? error.message
+							: 'Unable to load collections.'
+					);
+				}
+			} )
+			.finally( () => {
+				if ( isMounted ) {
+					setIsLoading( false );
+				}
+			} );
+
+		return () => {
+			isMounted = false;
+		};
+	}, [] );
+
+	const collectionOptions = useMemo(
+		() => [
+			{ label: 'Select a collection', value: '' },
+			...collections.map( ( collection ) => ( {
+				label: `${ collection.name } (${ collection.type_label })`,
+				value: String( collection.id ),
+			} ) ),
+		],
+		[ collections ]
 	);
 
 	const blockProps = useBlockProps();
@@ -60,36 +94,40 @@ const Edit = ({ setAttributes, attributes }: BlockEditProps<Attributes>) => {
 		}
 	);
 
-	const defaultOptions = [{ label: 'Choose an index to search', value: '' }];
-	const indexSelectOptions = defaultOptions.concat(collectionIdOptions);
-
 	return (
 		<>
 			<InspectorControls>
-				<PanelBody title="Index settings">
+				<PanelBody title="Search settings">
 					<PanelRow>
-						{hasIndexIntegrationResolved ? (
+						{ isLoading ? (
+							<Spinner />
+						) : (
 							<SelectControl
-								label="Select an index to search"
-								help="Choose an index to search through"
-								value={collectionId ?? ''}
-								options={indexSelectOptions}
-								onChange={(change) =>
-									setAttributes({ collectionId: change })
+								label="Collection"
+								help="Choose the collection this search interface uses."
+								value={ collectionId ?? '' }
+								options={ collectionOptions }
+								onChange={ ( value ) =>
+									setAttributes( {
+										collectionId: value,
+									} )
 								}
 							/>
-						) : (
-							<Spinner />
-						)}
+						) }
 					</PanelRow>
+					{ errorMessage && (
+						<PanelRow>
+							<p>{ errorMessage }</p>
+						</PanelRow>
+					) }
 				</PanelBody>
 			</InspectorControls>
-			<div {...blockProps}>
-				{collectionId ? (
-					<div {...innerBlocksProps} />
+			<div { ...blockProps }>
+				{ collectionId ? (
+					<div { ...innerBlocksProps } />
 				) : (
-					<p>Select a index to search</p>
-				)}
+					<p>Select a collection to search.</p>
+				) }
 			</div>
 		</>
 	);

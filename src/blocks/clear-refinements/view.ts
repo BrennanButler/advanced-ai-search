@@ -1,9 +1,10 @@
 import { clearRefinements } from "instantsearch.js/es/widgets";
 
 import { registerSearchWidget } from "../../frontend/search-widgets";
+import type { Search } from "../../frontend/search-widgets";
 
 
-const clearRefinementsWidget = ( node, search ) => {
+const clearRefinementsWidget = ( node: HTMLElement, search: Search ) => {
 	return clearRefinements({
 		container: node
 	})

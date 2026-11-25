@@ -1,17 +1,11 @@
-import {
-    useBlockProps
-} from "@wordpress/block-editor";
+import { useBlockProps } from '@wordpress/block-editor';
 
-import "./index.scss";
+import './index.scss';
 
-const Edit = ( props ) => {
-    
-    
-    return (
-        <div {...useBlockProps()}>
-            Hello from toggle refinement
-        </div>
-    )
-}
+const Edit = () => (
+	<div { ...useBlockProps() }>
+		<p>Toggle refinement</p>
+	</div>
+);
 
 export default Edit;

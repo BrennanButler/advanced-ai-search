@@ -1,9 +1,3 @@
-import {
-    useBlockProps
-} from "@wordpress/block-editor";
-
-const Save = ( props ) => {
-    null;
-}
+const Save = () => null;
 
 export default Save;

@@ -5,8 +5,11 @@
     "title": "Search pagination",
     "category": "text",
     "icon": "star",
-    "description": "Shows warning, error or success notices...",
-    "keywords": [ "alert", "message" ],
+    "description": "Pages through search results.",
+    "keywords": [
+        "search",
+        "pagination"
+    ],
     "version": "1.0.3",
     "textdomain": "advanced-ai-search",
     "attributes": {
@@ -22,25 +25,13 @@
     "supports": {
         "align": true
     },
-    "styles": [
-        { "name": "default", "label": "Default", "isDefault": true },
-        { "name": "other", "label": "Other" }
-    ],
-    "example": {
-        
-    },
-    "variations": [
-        {
-            "name": "example",
-            "title": "Example",
-            "attributes": {
-                "message": "This is an example!"
-            }
-        }
-    ],
     "editorScript": "file:./index.ts",
-    "viewScript": [ "file:./view.ts" ],
+    "viewScript": [
+        "file:./view.ts"
+    ],
     "editorStyle": "file:./index.css",
-    "style": [ "file:./style-index.css" ],
+    "style": [
+        "file:./style-index.css"
+    ],
     "render": "file:./render.php"
 }

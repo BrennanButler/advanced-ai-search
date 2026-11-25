@@ -1,17 +1,11 @@
-import {
-    useBlockProps
-} from "@wordpress/block-editor";
+import { useBlockProps } from '@wordpress/block-editor';
 
-import "./index.scss";
+import './index.scss';
 
-const Edit = ( props ) => {
-    
-    
-    return (
-        <div {...useBlockProps()}>
-            Hello from Numeric menu
-        </div>
-    )
-}
+const Edit = () => (
+	<div { ...useBlockProps() }>
+		<p>Numeric menu</p>
+	</div>
+);
 
 export default Edit;

@@ -1,12 +1,15 @@
 import { toggleRefinement } from "instantsearch.js/es/widgets";
 
 import { registerSearchWidget } from "../../frontend/search-widgets";
+import type { Search } from "../../frontend/search-widgets";
 
 
-const toggleRefinementWidget = (node, search) => {
+const toggleRefinementWidget = ( node: HTMLElement, search: Search ) => {
 	return toggleRefinement({
 		container: node,
-		attribute: 'genres',
+		attribute: 'post_data_service.post_status',
+		on: 'publish',
+		off: 'draft',
 	})
 }
 

@@ -25,13 +25,6 @@ interface Record_Builder_Interface {
 
 
 	/**
-	 * Get the attributes available for faceting
-	 *
-	 * @return array
-	 */
-	public static function get_attributes_available_for_faceting(): array;
-
-	/**
 	 * Get the raw data for a record.
 	 *
 	 * @return array

@@ -4,7 +4,7 @@ import apiFetch from '@wordpress/api-fetch';
 import { Button, Spinner } from '@wordpress/components';
 import { useEffect, useState } from '@wordpress/element';
 
-import { PreviewIcon } from '../../components/preview-icons';
+import { AdminPanel, AdminShell } from '../../components/admin-shell';
 
 interface SettingsData {
 	application_id: string;
@@ -13,9 +13,6 @@ interface SettingsData {
 }
 
 // WordPress admin/component design tokens.
-const ACCENT_COLOR = 'var( --wp-admin-theme-color, #2271b1 )';
-const TEXT_COLOR = 'var( --wp-components-color-foreground, #1d2327 )';
-const MUTED_COLOR = 'var( --wp-components-color-gray-700, #646970 )';
 const BORDER_COLOR = 'var( --wp-components-color-gray-200, #dcdcde )';
 
 const fields: Field< SettingsData >[] = [
@@ -128,110 +125,97 @@ export const stage = () => {
 
 	if ( isLoading ) {
 		return (
-			<div
-				className="advanced-ai-search-loading"
-				style={ {
-					display: 'flex',
-					alignItems: 'center',
-					justifyContent: 'center',
-					gap: '8px',
-					padding: '48px',
-				} }
+			<AdminShell
+				section="settings"
+				title="Settings"
+				description="Add the Algolia credentials used to index and search your collections."
 			>
-				<Spinner />
-				<span>Loading settings…</span>
-			</div>
+				<AdminPanel>
+					<div
+						className="advanced-ai-search-loading"
+						style={ {
+							display: 'flex',
+							alignItems: 'center',
+							justifyContent: 'center',
+							gap: '8px',
+							padding: '48px',
+						} }
+					>
+						<Spinner />
+						<span>Loading settings…</span>
+					</div>
+				</AdminPanel>
+			</AdminShell>
 		);
 	}
 
 	return (
-		<div
-			style={ {
-				maxWidth: '680px',
-				margin: '0 auto',
-				padding: '32px 24px 64px',
-			} }
+		<AdminShell
+			section="settings"
+			title="Settings"
+			description="Add the Algolia credentials used to index and search your collections."
 		>
-			<header style={ { marginBottom: '32px' } }>
-				<h1
-					style={ {
-						display: 'flex',
-						alignItems: 'center',
-						gap: '10px',
-						margin: 0,
-						fontSize: '26px',
-						fontWeight: 600,
-						color: TEXT_COLOR,
-					} }
-				>
-					<PreviewIcon
-						name="settings"
-						size={ 24 }
-						style={ { color: ACCENT_COLOR } }
-					/>
-					<span>Settings</span>
-				</h1>
-				<p
-					style={ {
-						margin: '8px 0 0',
-						fontSize: '14px',
-						color: MUTED_COLOR,
-					} }
-				>
-					Add the Algolia credentials used to index and search your
-					collections.
-				</p>
-			</header>
-
-			{ notice && (
+			<AdminPanel style={ { overflowY: 'auto' } }>
 				<div
-					className={
-						notice.type === 'success'
-							? 'notice notice-success'
-							: 'notice notice-error'
-					}
-					style={ { margin: '0 0 24px' } }
+					style={ {
+						boxSizing: 'border-box',
+						width: '100%',
+						maxWidth: '680px',
+						margin: '0 auto',
+						padding: '32px',
+					} }
 				>
-					<p>{ notice.message }</p>
+					{ notice && (
+						<div
+							className={
+								notice.type === 'success'
+									? 'notice notice-success'
+									: 'notice notice-error'
+							}
+							style={ { margin: '0 0 24px' } }
+						>
+							<p>{ notice.message }</p>
+						</div>
+					) }
+
+					<section
+						style={ {
+							padding: '20px',
+							border: `1px solid ${ BORDER_COLOR }`,
+							borderRadius: '8px',
+						} }
+					>
+						<DataForm
+							data={ data }
+							fields={ fields }
+							form={ form }
+							onChange={ ( nextValue ) =>
+								setData( ( previous ) => ( {
+									...previous,
+									...nextValue,
+								} ) )
+							}
+						/>
+					</section>
+
+					<div
+						style={ {
+							display: 'flex',
+							justifyContent: 'flex-end',
+							marginTop: '24px',
+						} }
+					>
+						<Button
+							variant="primary"
+							onClick={ handleSave }
+							isBusy={ isSaving }
+							disabled={ isSaving }
+						>
+							{ isSaving ? 'Saving…' : 'Save settings' }
+						</Button>
+					</div>
 				</div>
-			) }
-
-			<section
-				style={ {
-					padding: '20px',
-					border: `1px solid ${ BORDER_COLOR }`,
-					borderRadius: '8px',
-				} }
-			>
-				<DataForm
-					data={ data }
-					fields={ fields }
-					form={ form }
-					onChange={ ( nextValue ) =>
-						setData( ( previous ) => ( {
-							...previous,
-							...nextValue,
-						} ) )
-					}
-				/>
-			</section>
-
-			<div
-				style={ {
-					display: 'flex',
-					justifyContent: 'flex-end',
-					marginTop: '24px',
-				} }
-			>
-				<Button
-					variant="primary"
-					onClick={ handleSave }
-					isBusy={ isSaving }
-					disabled={ isSaving }
-				>
-					{ isSaving ? 'Saving…' : 'Save settings' }
-				</Button>
-			</div>
-		</div>
+			</AdminPanel>
+		</AdminShell>
 	);
 };

@@ -1,14 +1,15 @@
 import { rangeSlider } from "instantsearch.js/es/widgets";
 
 import { registerSearchWidget } from "../../frontend/search-widgets";
+import type { Search } from "../../frontend/search-widgets";
 
 
-const rangeSliderWidget = (node, search) => {
+const rangeSliderWidget = ( node: HTMLElement, search: Search ) => {
 	return rangeSlider({
 		container: node,
-		attribute: 'vote_average',
-		min:1,
-		max:10
+		attribute: 'woo_pricing_service.price',
+		min: 0,
+		max: 1000
 	})
 }
 

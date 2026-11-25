@@ -1,5 +1,3 @@
-declare module '*.scss';
-
 interface AdvancedSearchWidget {
 	name: string;
 	widgetClass: string;

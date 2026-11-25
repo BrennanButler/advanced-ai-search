@@ -1,6 +1,6 @@
 {
     "route": {
-        "path": "/new",
+        "path": "/collections",
         "page": "advanced-ai-search"
     }
 }

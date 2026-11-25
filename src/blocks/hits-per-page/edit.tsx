@@ -1,17 +1,11 @@
-import {
-    useBlockProps
-} from "@wordpress/block-editor";
+import { useBlockProps } from '@wordpress/block-editor';
 
-import "./index.scss";
+import './index.scss';
 
-const Edit = ( props ) => {
-    
-    
-    return (
-        <div {...useBlockProps()}>
-            Hello from search pagination
-        </div>
-    )
-}
+const Edit = () => (
+	<div { ...useBlockProps() }>
+		<p>Hits per page</p>
+	</div>
+);
 
 export default Edit;

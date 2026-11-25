@@ -8,6 +8,7 @@ import {
 	check,
 	chevronDown,
 	chevronLeft,
+	chevronRight,
 	chevronUp,
 	code,
 	comment,
@@ -20,6 +21,7 @@ import {
 	lock,
 	pending,
 	people,
+	plus,
 	post,
 	published,
 	scheduled,
@@ -58,8 +60,10 @@ export type PreviewIconName =
 	| 'lock'
 	| 'trash'
 	| 'settings'
+	| 'plus'
 	| 'chevronDown'
 	| 'chevronLeft'
+	| 'chevronRight'
 	| 'chevronUp';
 
 /**
@@ -94,8 +98,10 @@ const icons: Record< PreviewIconName, IconType > = {
 	lock,
 	trash,
 	settings,
+	plus,
 	chevronDown,
 	chevronLeft,
+	chevronRight,
 	chevronUp,
 };
 

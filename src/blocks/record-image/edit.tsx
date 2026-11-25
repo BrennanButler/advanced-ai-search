@@ -1,69 +1,82 @@
 import {
+	InspectorControls,
+	RichText,
 	useBlockProps,
 	useInnerBlocksProps,
-	RichText
-} from "@wordpress/block-editor";
+} from '@wordpress/block-editor';
 
-import {
-	useEffect
-} from "@wordpress/element";
+import { PanelBody, TextControl } from '@wordpress/components';
 
-import "./index.scss";
+import type { BlockEditProps } from '@wordpress/blocks';
 
-const BLOCK_TEMPLATE = [
-	["core/paragraph"]
-];
+import './index.scss';
 
-const Edit = (props) => {
-	const {
-		context,
-		setAttributes,
-		attributes: { title, figCaption }
-	} = props;
+interface Attributes extends Record< string, unknown > {
+	figCaption?: string;
+	field?: string;
+}
 
-	useEffect(() => {
-		if (!title) {
-			setAttributes({ title: context["advanced-ai-search/collection-id"] })
-		}
-	}, [])
+const BLOCK_TEMPLATE = [ [ 'core/paragraph' ] ] as [ string ][];
 
-	const recordImages = context["images"];
-
-	const { style } = useBlockProps();
-
+const Edit = ( {
+	attributes: { figCaption, field },
+	setAttributes,
+}: BlockEditProps< Attributes > ) => {
+	const blockProps = useBlockProps();
 	const innerBlocksProps = useInnerBlocksProps(
 		{
-			className: "wp-block-advanced-ai-search-record-image__content-container",
-			style
+			className:
+				'wp-block-advanced-ai-search-record-image__content-container',
 		},
-		{
-			template: BLOCK_TEMPLATE
-		}
-	)
-
-	const rootStyle = {
-		padding: "0", // only add padding on child block container
-	}
+		{ template: BLOCK_TEMPLATE }
+	);
 
 	return (
-		<div {...useBlockProps()} style={ rootStyle }>
-			<figure className="wp-block-advanced-ai-search-record-image__figure">
-				<picture className="wp-block-advanced-ai-search-record-image__picture">
-					<img src="http://localhost:8032/wp-content/uploads/woocommerce-placeholder.webp" alt="" />
-				</picture>
-				<figcaption>
-					<RichText
-						tagName="span"
-						value={ figCaption }
-						onChange={ ( change ) => setAttributes({ figCaption: change })}
-						placeholder="Image caption"
+		<>
+			<InspectorControls>
+				<PanelBody title="Field">
+					<TextControl
+						label="Image field path"
+						help="The record image field to display, e.g. thumbnail_service.large."
+						value={ field ?? '' }
+						onChange={ ( value ) =>
+							setAttributes( { field: value } )
+						}
 					/>
-				</figcaption>
-			</figure>
+				</PanelBody>
+			</InspectorControls>
+			<div { ...blockProps }>
+				<figure className="wp-block-advanced-ai-search-record-image__figure">
+					<div
+						className="wp-block-advanced-ai-search-record-image__placeholder"
+						style={ {
+							display: 'flex',
+							alignItems: 'center',
+							justifyContent: 'center',
+							minHeight: '120px',
+							background: '#f0f0f1',
+							color: '#646970',
+							fontSize: '12px',
+						} }
+					>
+						{ field || 'Record image' }
+					</div>
+					<figcaption>
+						<RichText
+							tagName="span"
+							value={ figCaption ?? '' }
+							onChange={ ( value ) =>
+								setAttributes( { figCaption: value } )
+							}
+							placeholder="Image caption"
+						/>
+					</figcaption>
+				</figure>
 
-			<div {...innerBlocksProps} />
-		</div>
-	)
-}
+				<div { ...innerBlocksProps } />
+			</div>
+		</>
+	);
+};
 
 export default Edit;

@@ -1,35 +1,38 @@
 import {
 	InspectorControls,
 	useBlockProps,
-} from "@wordpress/block-editor";
+} from '@wordpress/block-editor';
 
-import {
-	PanelBody,
-	TextControl,
-} from "@wordpress/components";
+import { PanelBody, TextControl } from '@wordpress/components';
 
-import "./index.scss";
+import type { BlockEditProps } from '@wordpress/blocks';
 
-const Edit = (props) => {
-	const {
-		setAttributes,
-		attributes: { field },
-	} = props;
+import './index.scss';
 
+interface Attributes extends Record< string, unknown > {
+	field?: string;
+}
+
+const Edit = ( {
+	setAttributes,
+	attributes: { field },
+}: BlockEditProps< Attributes > ) => {
 	return (
 		<>
 			<InspectorControls>
 				<PanelBody title="Field">
 					<TextControl
-						label="Field name"
-						help="The record field path to display, e.g. post_data_service.title"
-						value={field ?? ""}
-						onChange={(value) => setAttributes({ field: value })}
+						label="Field path"
+						help="The record field to display, e.g. post_data_service.post_title."
+						value={ field ?? '' }
+						onChange={ ( value ) =>
+							setAttributes( { field: value } )
+						}
 					/>
 				</PanelBody>
 			</InspectorControls>
-			<div {...useBlockProps()}>
-				{field ? `{{${field}}}` : "Select a field to display."}
+			<div { ...useBlockProps() }>
+				{ field ? `{{${ field }}}` : 'Select a field to display.' }
 			</div>
 		</>
 	);

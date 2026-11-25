@@ -5,8 +5,12 @@
     "title": "Intelligent Search",
     "category": "text",
     "icon": "search",
-    "description": "Main block",
-    "keywords": [ "search", "intelligent" ],
+    "description": "Connects a search interface to a saved collection.",
+    "keywords": [
+        "search",
+        "algolia",
+        "collection"
+    ],
     "version": "1.0.3",
     "textdomain": "advanced-ai-search",
     "attributes": {
@@ -20,25 +24,13 @@
     "supports": {
         "align": true
     },
-    "styles": [
-        { "name": "default", "label": "Default", "isDefault": true },
-        { "name": "other", "label": "Other" }
-    ],
-    "example": {
-        
-    },
-    "variations": [
-        {
-            "name": "example",
-            "title": "Example",
-            "attributes": {
-                "message": "This is an example!"
-            }
-        }
-    ],
     "render": "file:./render.php",
     "editorScript": "file:./index.ts",
-    "viewScript": [ "file:./view.ts" ],
+    "viewScript": [
+        "file:./view.ts"
+    ],
     "editorStyle": "file:./index.css",
-    "style": [ "file:./style-index.css" ]
+    "style": [
+        "file:./style-index.css"
+    ]
 }

@@ -1,9 +1,10 @@
 import { hitsPerPage } from "instantsearch.js/es/widgets";
 
 import { registerSearchWidget } from "../../frontend/search-widgets";
+import type { Search } from "../../frontend/search-widgets";
 
 
-const hitsPerPageWidget = (node, search) => {
+const hitsPerPageWidget = ( node: HTMLElement, search: Search ) => {
 	return hitsPerPage({
 		container: node,
 		items: [

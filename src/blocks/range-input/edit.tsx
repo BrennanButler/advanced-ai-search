@@ -1,17 +1,11 @@
-import {
-    useBlockProps
-} from "@wordpress/block-editor";
+import { useBlockProps } from '@wordpress/block-editor';
 
-import "./index.scss";
+import './index.scss';
 
-const Edit = ( props ) => {
-    
-    
-    return (
-        <div {...useBlockProps()}>
-            Hello from range input
-        </div>
-    )
-}
+const Edit = () => (
+	<div { ...useBlockProps() }>
+		<p>Range input</p>
+	</div>
+);
 
 export default Edit;

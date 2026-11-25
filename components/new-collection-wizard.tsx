@@ -1,4 +1,5 @@
 import { DataForm } from '@wordpress/dataviews';
+import type { Field } from '@wordpress/dataviews';
 import apiFetch from '@wordpress/api-fetch';
 import {
 	Button,
@@ -14,15 +15,21 @@ import { useEffect, useId, useMemo, useState } from '@wordpress/element';
 import { check, chevronDown } from '@wordpress/icons';
 import type { KeyboardEvent as ReactKeyboardEvent } from 'react';
 
-import DataPreview from '../../components/DataPreview';
+import DataPreview from './DataPreview';
 import type {
 	PreviewRecord,
 	PreviewRecordField,
-} from '../../components/DataPreview';
+} from './DataPreview';
 
 interface CollectionTypeOption {
 	value: string;
 	label: string;
+}
+
+interface WizardFormData {
+	name: string;
+	type_id: string;
+	settings: Record< string, string >;
 }
 
 interface CollectionTypeSetting {
@@ -390,7 +397,15 @@ const WizardFooter = ( {
 	);
 };
 
-export const stage = () => {
+interface NewCollectionWizardProps {
+	onCancel: () => void;
+	onCreated: () => void;
+}
+
+export const NewCollectionWizard = ( {
+	onCancel,
+	onCreated,
+}: NewCollectionWizardProps ) => {
 	const [ collectionTypes, setCollectionTypes ] = useState< CollectionType[] >( [] );
 	const [ isLoading, setIsLoading ] = useState< boolean >( true );
 	const [ isSubmitting, setIsSubmitting ] = useState< boolean >( false );
@@ -402,11 +417,7 @@ export const stage = () => {
 	const [ previewError, setPreviewError ] = useState< string >( '' );
 	const [ selectedOptionalDataSources, setSelectedOptionalDataSources ] =
 		useState< string[] >( [] );
-	const [ formData, setFormData ] = useState< {
-		name: string;
-		type_id: string;
-		settings: Record< string, string >;
-	} >( {
+	const [ formData, setFormData ] = useState< WizardFormData >( {
 		name: '',
 		type_id: '',
 		settings: {},
@@ -415,8 +426,10 @@ export const stage = () => {
 	useEffect( () => {
 		let isMounted = true;
 
-		apiFetch( { path: '/advanced-ai-search/v1/collection-types' } )
-			.then( ( response: { data?: CollectionType[] } | CollectionType[] ) => {
+		apiFetch< { data?: CollectionType[] } | CollectionType[] >( {
+			path: '/advanced-ai-search/v1/collection-types',
+		} )
+			.then( ( response ) => {
 				const typeList = Array.isArray( response )
 					? response
 					: response?.data ?? [];
@@ -617,18 +630,6 @@ export const stage = () => {
 		setStep( ( current ) => Math.max( current - 1, 0 ) );
 	};
 
-	/**
-	 * Leave the fullscreen wizard with a real page load.
-	 *
-	 * WordPress renders the admin menu (CSS) and admin bar on the server for
-	 * the `/new` route, so a client-side route change would leave both hidden.
-	 */
-	const leaveWizard = () => {
-		const dashboardUrl = new URL( window.location.href );
-		dashboardUrl.searchParams.set( 'p', '/' );
-		window.location.assign( dashboardUrl.toString() );
-	};
-
 	const submitCollection = async () => {
 		const nameError = getNameError();
 		if ( nameError ) {
@@ -659,9 +660,7 @@ export const stage = () => {
 				},
 			} );
 
-			// Use a real page load to leave the fullscreen wizard, so WordPress
-			// renders the admin menu and admin bar again.
-			leaveWizard();
+			onCreated();
 		} catch ( error ) {
 			const message =
 				error instanceof Error
@@ -673,13 +672,13 @@ export const stage = () => {
 		}
 	};
 
-	const detailsFieldDefinitions = [
+	const detailsFieldDefinitions: Field< WizardFormData >[] = [
 		{
 			id: 'name',
 			type: 'text',
 			label: 'Collection Name',
 			description: 'A name to identify this collection in the dashboard.',
-			required: true,
+			isValid: { required: true },
 			placeholder: 'My collection',
 		},
 	];
@@ -724,13 +723,12 @@ export const stage = () => {
 
 			<div
 				style={ {
-					position: 'fixed',
-					top: '20px',
-					right: '24px',
-					zIndex: 100000,
+					display: 'flex',
+					justifyContent: 'flex-end',
+					padding: '16px 24px 0',
 				} }
 			>
-				<Button variant="tertiary" onClick={ leaveWizard }>
+				<Button variant="tertiary" onClick={ onCancel }>
 					Cancel
 				</Button>
 			</div>
@@ -739,7 +737,7 @@ export const stage = () => {
 				style={ {
 					maxWidth: '680px',
 					margin: '0 auto',
-					padding: '96px 24px 64px',
+					padding: '24px 24px 64px',
 				} }
 			>
 				<header style={ { textAlign: 'center', marginBottom: '48px' } }>

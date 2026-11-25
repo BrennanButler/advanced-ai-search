@@ -5,16 +5,22 @@
     "title": "Record text",
     "category": "text",
     "parent": [
-        "advanced-ai-search/hits"
+        "advanced-ai-search/hits",
+        "advanced-ai-search/infinite-hits"
     ],
     "icon": "text",
-    "description": "Display text content from the search record.",
-    "keywords": [ "text", "record", "value" ],
+    "description": "Displays a field from a record.",
+    "keywords": [
+        "search",
+        "record",
+        "text"
+    ],
     "version": "1.0",
     "textdomain": "advanced-ai-search",
     "attributes": {
         "field": {
-            "type": "string"
+            "type": "string",
+            "default": "post_data_service.post_title"
         }
     },
     "usesContext": [
@@ -25,8 +31,9 @@
         "__experimentalLabel": "title"
     },
     "editorScript": "file:./index.ts",
-    "viewScript": [ "file:./view.ts" ],
     "editorStyle": "file:./index.css",
-    "style": [ "file:./style-index.css" ],
+    "style": [
+        "file:./style-index.css"
+    ],
     "render": "file:./render.php"
 }

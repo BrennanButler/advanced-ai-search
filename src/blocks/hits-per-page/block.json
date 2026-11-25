@@ -2,11 +2,14 @@
     "$schema": "https://schemas.wp.org/trunk/block.json",
     "apiVersion": 3,
     "name": "advanced-ai-search/hits-per-page",
-    "title": "Hits Per Page",
+    "title": "Hits per page",
     "category": "text",
     "icon": "star",
-    "description": "Shows warning, error or success notices...",
-    "keywords": [ "alert", "message" ],
+    "description": "Lets visitors choose how many results are shown per page.",
+    "keywords": [
+        "search",
+        "pagination"
+    ],
     "version": "1.0.3",
     "textdomain": "advanced-ai-search",
     "attributes": {
@@ -22,25 +25,13 @@
     "supports": {
         "align": true
     },
-    "styles": [
-        { "name": "default", "label": "Default", "isDefault": true },
-        { "name": "other", "label": "Other" }
-    ],
-    "example": {
-        
-    },
-    "variations": [
-        {
-            "name": "example",
-            "title": "Example",
-            "attributes": {
-                "message": "This is an example!"
-            }
-        }
-    ],
     "editorScript": "file:./index.ts",
-    "viewScript": [ "file:./view.ts" ],
+    "viewScript": [
+        "file:./view.ts"
+    ],
     "editorStyle": "file:./index.css",
-    "style": [ "file:./style-index.css" ],
+    "style": [
+        "file:./style-index.css"
+    ],
     "render": "file:./render.php"
 }

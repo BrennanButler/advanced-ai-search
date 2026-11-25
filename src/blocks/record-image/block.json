@@ -8,50 +8,38 @@
         "advanced-ai-search/hits",
         "advanced-ai-search/infinite-hits"
     ],
-    "icon": "star",
-    "description": "Shows warning, error or success notices...",
-    "keywords": [ "alert", "message" ],
+    "icon": "format-image",
+    "description": "Displays the image for a record.",
+    "keywords": [
+        "search",
+        "record",
+        "image"
+    ],
     "version": "1.0.3",
     "textdomain": "advanced-ai-search",
     "attributes": {
-        "title": {
-            "type": "string"
+        "field": {
+            "type": "string",
+            "default": "thumbnail_service.large"
         },
         "figCaption": {
             "type": "string"
         }
     },
     "usesContext": [
-        "advanced-ai-search/collection-id",
-        "images"
+        "advanced-ai-search/collection-id"
     ],
     "supports": {
         "spacing": {
             "margin": true,
             "padding": true
         },
-        "align": true,
-        "__experimentalLabel": "title"
+        "align": true
     },
-    "styles": [
-        { "name": "default", "label": "Default", "isDefault": true },
-        { "name": "other", "label": "Other" }
-    ],
-    "example": {
-        
-    },
-    "variations": [
-        {
-            "name": "example",
-            "title": "Example",
-            "attributes": {
-                "message": "This is an example!"
-            }
-        }
-    ],
     "editorScript": "file:./index.ts",
-    "viewScript": [ "file:./view.ts" ],
     "editorStyle": "file:./index.css",
-    "style": [ "file:./style-index.css" ],
+    "style": [
+        "file:./style-index.css"
+    ],
     "render": "file:./render.php"
 }

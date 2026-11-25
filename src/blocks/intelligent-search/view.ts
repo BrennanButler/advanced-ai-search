@@ -9,7 +9,8 @@ document.addEventListener( 'DOMContentLoaded', () => {
 	);
 
 	searchBlocks.forEach( ( block ) => {
-		const { applicationId, searchKey, indexName } = block.dataset;
+		const element = block as HTMLElement;
+		const { applicationId, searchKey, indexName } = element.dataset;
 
 		if ( ! applicationId || ! searchKey || ! indexName ) {
 			return;
@@ -23,7 +24,7 @@ document.addEventListener( 'DOMContentLoaded', () => {
 		} );
 
 		// Attach only the widgets that live inside this search root.
-		attachWidgets( block, search );
+		attachWidgets( element, search );
 
 		search.start();
 	} );

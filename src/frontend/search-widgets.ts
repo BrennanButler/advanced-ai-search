@@ -4,8 +4,8 @@ export type RegisterSearchWidgetParams = {
 	widgetFunc: CallableFunction;
 };
 
-type Search = {
-	addWidgets: ( widgets: unknown[] ) => void;
+export type Search = {
+	addWidgets: ( widgets: any[] ) => void;
 };
 
 /**

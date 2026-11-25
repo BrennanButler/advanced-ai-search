@@ -78,21 +78,6 @@ class Product_Record_Builder extends Post_Record_Builder implements Record_Build
 	}
 
 	/**
-	 * Get attributes available for facceting
-	 *
-	 * @return array
-	 */
-	public static function get_attributes_available_for_faceting(): array {
-		$post_type_attribute_facets = Post_Record_Builder::get_attributes_available_for_faceting();
-
-		return array(
-			...$post_type_attribute_facets,
-			'pricing',
-			'popularity',
-		);
-	}
-
-	/**
 	 * Get the raw data for the operator.
 	 *
 	 * @return array

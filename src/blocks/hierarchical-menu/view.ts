@@ -1,12 +1,13 @@
 import { hierarchicalMenu } from "instantsearch.js/es/widgets";
 
 import { registerSearchWidget } from "../../frontend/search-widgets";
+import type { Search } from "../../frontend/search-widgets";
 
 
-const hierarchicalMenuWidget = ( node, search ) => {
+const hierarchicalMenuWidget = ( node: HTMLElement, search: Search ) => {
 	return hierarchicalMenu({
 		container: node,
-		attributes: ['genres'] // TODO
+		attributes: [ 'categories_service.hierarchy' ]
 	})
 }
 

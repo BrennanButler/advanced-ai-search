@@ -1,14 +1,15 @@
 import { rangeInput } from "instantsearch.js/es/widgets";
 
 import { registerSearchWidget } from "../../frontend/search-widgets";
+import type { Search } from "../../frontend/search-widgets";
 
 
-const rangeInputWidget = (node, search) => {
+const rangeInputWidget = ( node: HTMLElement, search: Search ) => {
 	return rangeInput({
 		container: node,
-		attribute: 'vote_count',
-		min:10,
-		max:500
+		attribute: 'woo_pricing_service.price',
+		min: 0,
+		max: 1000
 	})
 }
 

@@ -116,21 +116,6 @@ class Post_Record_Builder extends Abstract_Record_Builder implements Record_Buil
 	}
 
 	/**
-	 * Get the attributes available for faceting
-	 *
-	 * @return array
-	 */
-	public static function get_attributes_available_for_faceting(): array {
-
-		$default_facets = array(
-			'categories.hierarchy',
-			'tags.name',
-		);
-
-		return $default_facets;
-	}
-
-	/**
 	 * Get the raw data needed for the Operator
 	 *
 	 * @return array

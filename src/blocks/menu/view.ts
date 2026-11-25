@@ -1,12 +1,13 @@
 import { menu } from "instantsearch.js/es/widgets";
 
 import { registerSearchWidget } from "../../frontend/search-widgets";
+import type { Search } from "../../frontend/search-widgets";
 
 
-const menuWidget = ( node, search ) => {
+const menuWidget = ( node: HTMLElement, search: Search ) => {
 	return menu({
 		container: node,
-		attribute: 'genres'
+		attribute: 'tags_service.name'
 	})
 }
 

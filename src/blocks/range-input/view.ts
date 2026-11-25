@@ -15,6 +15,6 @@ const rangeInputWidget = ( node: HTMLElement, search: Search ) => {
 
 registerSearchWidget({
 	name: 'Range input',
-	widgetClass: '.wp-block-advanced-ai-search-range-input',
+	widgetClass: '.wp-block-intelligent-search-range-input',
 	widgetFunc: rangeInputWidget,
 });

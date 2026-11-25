@@ -12,6 +12,6 @@ const paginationWidget = ( node: HTMLElement, search: Search ) => {
 
 registerSearchWidget({
 	name: 'Toggle refinement',
-	widgetClass: '.wp-block-advanced-ai-search-pagination',
+	widgetClass: '.wp-block-intelligent-search-pagination',
 	widgetFunc: paginationWidget,
 });

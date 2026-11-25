@@ -1,12 +1,12 @@
 <?php
 
-namespace AdvancedAISearch\Collections\Storage;
+namespace IntelligentSearch\Collections\Storage;
 
-use AdvancedAISearch\Collections\Collection;
-use AdvancedAISearch\Collections\Collection_Interface;
-use AdvancedAISearch\Collections\Duplicate_Collection_Name_Exception;
-use AdvancedAISearch\Collections\Storage\Collection_Repository_Interface;
-use AdvancedAISearch\AdvancedAISearch;
+use IntelligentSearch\Collections\Collection;
+use IntelligentSearch\Collections\Collection_Interface;
+use IntelligentSearch\Collections\Duplicate_Collection_Name_Exception;
+use IntelligentSearch\Collections\Storage\Collection_Repository_Interface;
+use IntelligentSearch\IntelligentSearch;
 
 use Exception;
 
@@ -68,7 +68,7 @@ class WP_Collection_Repository implements Collection_Repository_Interface {
 	 * @throws Exception When the write fails.
 	 */
 	public function create( Collection_Interface $collection ): int {
-		$slug = \advanced_ai_search_collection_slug( $collection->get_name() );
+		$slug = \intelligent_search_collection_slug( $collection->get_name() );
 
 		$this->wpdb->query( 'START TRANSACTION' );
 
@@ -136,7 +136,7 @@ class WP_Collection_Repository implements Collection_Repository_Interface {
 			throw new Exception( 'A collection ID is required to update a collection.' );
 		}
 
-		$slug           = \advanced_ai_search_collection_slug( $collection->get_name() );
+		$slug           = \intelligent_search_collection_slug( $collection->get_name() );
 		$collections    = $this->wpdb->prefix . 'data_collections';
 		$settings_table = $this->wpdb->prefix . 'data_collection_settings';
 
@@ -264,7 +264,7 @@ class WP_Collection_Repository implements Collection_Repository_Interface {
 		$settings = json_decode( (string) ( $row['settings'] ?? '{}' ), true );
 		$settings = is_array( $settings ) ? $settings : array();
 
-		$type_registry = AdvancedAISearch::get_instance()->get_integration_manager()->get_collection_type_registry();
+		$type_registry = IntelligentSearch::get_instance()->get_integration_manager()->get_collection_type_registry();
 
 		try {
 			$type = $type_registry->get( (string) $row['type_id'] );

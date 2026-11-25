@@ -7,12 +7,12 @@
  * knows how to fetch and build records. It is not a saved collection and not a
  * remote search index.
  *
- * @package AdvancedAISearch\CollectionTypes
+ * @package IntelligentSearch\CollectionTypes
  */
 
-namespace AdvancedAISearch\CollectionTypes;
+namespace IntelligentSearch\CollectionTypes;
 
-use AdvancedAISearch\Records\Record_Schema;
+use IntelligentSearch\Records\Record_Schema;
 
 interface Collection_Type_Interface {
 

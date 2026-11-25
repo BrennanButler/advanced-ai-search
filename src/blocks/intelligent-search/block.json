@@ -1,7 +1,7 @@
 {
     "$schema": "https://schemas.wp.org/trunk/block.json",
     "apiVersion": 3,
-    "name": "advanced-ai-search/intelligent-search",
+    "name": "intelligent-search/intelligent-search",
     "title": "Intelligent Search",
     "category": "text",
     "icon": "search",
@@ -12,14 +12,14 @@
         "collection"
     ],
     "version": "1.0.3",
-    "textdomain": "advanced-ai-search",
+    "textdomain": "intelligent-search",
     "attributes": {
         "collectionId": {
             "type": "string"
         }
     },
     "providesContext": {
-        "advanced-ai-search/collection-id": "collectionId"
+        "intelligent-search/collection-id": "collectionId"
     },
     "supports": {
         "align": true

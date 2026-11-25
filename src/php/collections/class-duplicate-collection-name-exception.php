@@ -2,10 +2,10 @@
 /**
  * Duplicate collection name exception.
  *
- * @package AdvancedAISearch\Collections
+ * @package IntelligentSearch\Collections
  */
 
-namespace AdvancedAISearch\Collections;
+namespace IntelligentSearch\Collections;
 
 /**
  * Thrown when a collection slug is already taken.

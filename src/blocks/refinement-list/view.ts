@@ -13,6 +13,6 @@ const refinementListWidget = ( node: HTMLElement, search: Search ) => {
 
 registerSearchWidget({
 	name: 'Refinement list',
-	widgetClass: '.wp-block-advanced-ai-search-refinement-list',
+	widgetClass: '.wp-block-intelligent-search-refinement-list',
 	widgetFunc: refinementListWidget,
 });

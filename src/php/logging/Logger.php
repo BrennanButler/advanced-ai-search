@@ -1,6 +1,6 @@
 <?php
 
-namespace AdvancedAISearch\Logging;
+namespace IntelligentSearch\Logging;
 
 class Logger {
 

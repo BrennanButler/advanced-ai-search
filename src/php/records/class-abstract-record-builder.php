@@ -2,14 +2,14 @@
 /**
  * Abstract record class.
  *
- * @package AdvancedAISearch\Records
+ * @package IntelligentSearch\Records
  */
 
-namespace AdvancedAISearch\Records;
+namespace IntelligentSearch\Records;
 
-use AdvancedAISearch\Records\Attributes\AttributeInterface;
-use AdvancedAISearch\Records\Record_Builder_Interface;
-use AdvancedAISearch\Records\DataSource\Data_Source_Registry;
+use IntelligentSearch\Records\Attributes\AttributeInterface;
+use IntelligentSearch\Records\Record_Builder_Interface;
+use IntelligentSearch\Records\DataSource\Data_Source_Registry;
 
 use Exception;
 

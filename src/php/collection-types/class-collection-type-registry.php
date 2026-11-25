@@ -2,10 +2,10 @@
 /**
  * Collection type registry.
  *
- * @package AdvancedAISearch\CollectionTypes
+ * @package IntelligentSearch\CollectionTypes
  */
 
-namespace AdvancedAISearch\CollectionTypes;
+namespace IntelligentSearch\CollectionTypes;
 
 use Exception;
 

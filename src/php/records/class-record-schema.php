@@ -2,10 +2,10 @@
 /**
  * A record schema: the authoritative list of record fields.
  *
- * @package AdvancedAISearch\Records
+ * @package IntelligentSearch\Records
  */
 
-namespace AdvancedAISearch\Records;
+namespace IntelligentSearch\Records;
 
 /**
  * Holds the field definitions for a collection type's records and derives

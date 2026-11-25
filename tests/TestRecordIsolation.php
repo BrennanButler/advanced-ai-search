@@ -3,16 +3,16 @@
  * Record builder state-isolation tests (F01).
  */
 
-namespace AdvancedAISearch\Tests;
+namespace IntelligentSearch\Tests;
 
-use AdvancedAISearch\AdvancedAISearch;
-use AdvancedAISearch\CollectionTypes\Post_Type_Collection_Type;
+use IntelligentSearch\IntelligentSearch;
+use IntelligentSearch\CollectionTypes\Post_Type_Collection_Type;
 
 class TestRecordIsolation extends \WP_UnitTestCase {
 
 	public function set_up() {
 		parent::set_up();
-		AdvancedAISearch::get_instance()->init();
+		IntelligentSearch::get_instance()->init();
 	}
 
 	public function test_records_keep_their_own_fields() {

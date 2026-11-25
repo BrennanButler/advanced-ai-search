@@ -2,23 +2,23 @@
 /**
  * Post Type Record
  *
- * @package AdvancedAISearch\Records
+ * @package IntelligentSearch\Records
  */
 
-namespace AdvancedAISearch\Records;
+namespace IntelligentSearch\Records;
 
-use AdvancedAISearch\Records\Abstract_Record_Builder;
+use IntelligentSearch\Records\Abstract_Record_Builder;
 
-use AdvancedAISearch\Records\DataSource\Data_Source_Registry;
+use IntelligentSearch\Records\DataSource\Data_Source_Registry;
 
-use AdvancedAISearch\Records\Record_Builder_Interface;
+use IntelligentSearch\Records\Record_Builder_Interface;
 
-use AdvancedAISearch\Records\DataSource\Category_Data_Source;
-use AdvancedAISearch\Records\DataSource\Post_Data_Source;
+use IntelligentSearch\Records\DataSource\Category_Data_Source;
+use IntelligentSearch\Records\DataSource\Post_Data_Source;
 
-use AdvancedAISearch\Records\DataSource\Tags_Data_Source;
-use AdvancedAISearch\Records\DataSource\Thumbnail_Data_Source;
-use AdvancedAISearch\Records\DataSource\Reading_Time_Data_Source;
+use IntelligentSearch\Records\DataSource\Tags_Data_Source;
+use IntelligentSearch\Records\DataSource\Thumbnail_Data_Source;
+use IntelligentSearch\Records\DataSource\Reading_Time_Data_Source;
 
 use WP_Post;
 
@@ -89,12 +89,12 @@ class Post_Record_Builder extends Abstract_Record_Builder implements Record_Buil
 		$post    = gettype( $this->post ) === 'object' ? $this->post : get_post( $this->post );
 
 		/**
-		 * "advanced_ai_search_posttype_record_{$post_type}_objectid" allows developers to filter the object id for a specific post type.
+		 * "intelligent_search_posttype_record_{$post_type}_objectid" allows developers to filter the object id for a specific post type.
 		 *
 		 * @since 1.0.0
 		 */
 		$this->object_id = apply_filters(
-			"advanced_ai_search_posttype_record_{$this->post_type}_objectid",
+			"intelligent_search_posttype_record_{$this->post_type}_objectid",
 			$this->prefix ? "{$this->prefix}{$post_id}" : "{$this->post_type}_{$post_id}",
 			array(
 				$this->post_type,
@@ -171,7 +171,7 @@ class Post_Record_Builder extends Abstract_Record_Builder implements Record_Buil
 			'post_parent' => $post_parent_data,
 		);
 
-		$integration_manager = \AdvancedAISearch\AdvancedAISearch::get_instance()->get_integration_manager();
+		$integration_manager = \IntelligentSearch\IntelligentSearch::get_instance()->get_integration_manager();
 		foreach ( $integration_manager->get_optional_field_providers( $this->type_id ) as $integration ) {
 			if ( in_array( $integration->get_slug(), $this->optional_data_sources, true ) ) {
 				$record_data[ $integration->get_data_source_key() ] = $integration->get_data_for_record( get_post( $post_id ) );

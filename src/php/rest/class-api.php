@@ -2,14 +2,14 @@
 /**
  * REST API route registration.
  *
- * @package AdvancedAISearch\Rest
+ * @package IntelligentSearch\Rest
  */
 
-namespace AdvancedAISearch\Rest;
+namespace IntelligentSearch\Rest;
 
-use AdvancedAISearch\Rest\Controllers\Collection_Type_Controller;
-use AdvancedAISearch\Rest\Controllers\Collection_Controller;
-use AdvancedAISearch\Rest\Controllers\Settings_Controller;
+use IntelligentSearch\Rest\Controllers\Collection_Type_Controller;
+use IntelligentSearch\Rest\Controllers\Collection_Controller;
+use IntelligentSearch\Rest\Controllers\Settings_Controller;
 use WP_REST_Server;
 
 class Api {
@@ -24,7 +24,7 @@ class Api {
 		};
 
 		register_rest_route(
-			'advanced-ai-search/v1',
+			'intelligent-search/v1',
 			'/collections',
 			array(
 				array(
@@ -41,7 +41,7 @@ class Api {
 		);
 
 		register_rest_route(
-			'advanced-ai-search/v1',
+			'intelligent-search/v1',
 			'/collection-types',
 			array(
 				'methods'             => WP_REST_Server::READABLE,
@@ -51,7 +51,7 @@ class Api {
 		);
 
 		register_rest_route(
-			'advanced-ai-search/v1',
+			'intelligent-search/v1',
 			'/collections/(?P<collection_id>\d+)',
 			array(
 				'methods'             => WP_REST_Server::EDITABLE,
@@ -67,7 +67,7 @@ class Api {
 		);
 
 		register_rest_route(
-			'advanced-ai-search/v1',
+			'intelligent-search/v1',
 			'/collections/index-status',
 			array(
 				'methods'             => WP_REST_Server::READABLE,
@@ -83,7 +83,7 @@ class Api {
 		);
 
 		register_rest_route(
-			'advanced-ai-search/v1',
+			'intelligent-search/v1',
 			'/collections/sync',
 			array(
 				'methods'             => WP_REST_Server::CREATABLE,
@@ -99,7 +99,7 @@ class Api {
 		);
 
 		register_rest_route(
-			'advanced-ai-search/v1',
+			'intelligent-search/v1',
 			'/settings',
 			array(
 				array(
@@ -116,7 +116,7 @@ class Api {
 		);
 
 		register_rest_route(
-			'advanced-ai-search/v1',
+			'intelligent-search/v1',
 			'/collections/preview',
 			array(
 				'methods'             => WP_REST_Server::CREATABLE,

@@ -5,10 +5,10 @@
  * Reads and saves the plugin's Algolia credentials. The values are stored in
  * the same options the indexer and block renderer read.
  *
- * @package AdvancedAISearch\Rest\Controllers
+ * @package IntelligentSearch\Rest\Controllers
  */
 
-namespace AdvancedAISearch\Rest\Controllers;
+namespace IntelligentSearch\Rest\Controllers;
 
 use WP_REST_Request;
 use WP_REST_Response;
@@ -59,7 +59,7 @@ class Settings_Controller {
 		return new WP_REST_Response(
 			array(
 				'data'    => $data,
-				'message' => __( 'Settings saved.', 'advanced-ai-search' ),
+				'message' => __( 'Settings saved.', 'intelligent-search' ),
 			),
 			200
 		);

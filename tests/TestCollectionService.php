@@ -3,21 +3,21 @@
  * Collection service and repository tests.
  */
 
-namespace AdvancedAISearch\Tests;
+namespace IntelligentSearch\Tests;
 
-use AdvancedAISearch\AdvancedAISearch;
-use AdvancedAISearch\CollectionTypes\Post_Type_Collection_Type;
-use AdvancedAISearch\Collections\Collection;
-use AdvancedAISearch\Collections\Collection_Service;
-use AdvancedAISearch\Collections\Duplicate_Collection_Name_Exception;
-use AdvancedAISearch\Collections\Storage\WP_Collection_Repository;
-use AdvancedAISearch\Rest\Controllers\Collection_Controller;
+use IntelligentSearch\IntelligentSearch;
+use IntelligentSearch\CollectionTypes\Post_Type_Collection_Type;
+use IntelligentSearch\Collections\Collection;
+use IntelligentSearch\Collections\Collection_Service;
+use IntelligentSearch\Collections\Duplicate_Collection_Name_Exception;
+use IntelligentSearch\Collections\Storage\WP_Collection_Repository;
+use IntelligentSearch\Rest\Controllers\Collection_Controller;
 
 class TestCollectionService extends \WP_UnitTestCase {
 
 	public function set_up() {
 		parent::set_up();
-		AdvancedAISearch::get_instance()->init();
+		IntelligentSearch::get_instance()->init();
 
 		global $wpdb;
 
@@ -134,7 +134,7 @@ class TestCollectionService extends \WP_UnitTestCase {
 	public function test_create_with_punctuated_slug_returns_400() {
 		Collection_Service::create( 'Products', 'post_type', array( 'post_type' => 'post' ) );
 
-		$request = new \WP_REST_Request( 'POST', '/advanced-ai-search/v1/collections' );
+		$request = new \WP_REST_Request( 'POST', '/intelligent-search/v1/collections' );
 		$request->set_param( 'name', 'products!' );
 		$request->set_param( 'type_id', 'post_type' );
 		$request->set_param( 'settings', array( 'post_type' => 'post' ) );
@@ -152,7 +152,7 @@ class TestCollectionService extends \WP_UnitTestCase {
 		Collection_Service::create( 'Products', 'post_type', array( 'post_type' => 'post' ) );
 		$id = Collection_Service::create( 'Blog', 'post_type', array( 'post_type' => 'post' ) );
 
-		$request = new \WP_REST_Request( 'PUT', '/advanced-ai-search/v1/collections/' . $id );
+		$request = new \WP_REST_Request( 'PUT', '/intelligent-search/v1/collections/' . $id );
 		$request->set_param( 'collection_id', $id );
 		$request->set_param( 'name', 'products!' );
 		$request->set_param( 'settings', array( 'post_type' => 'post' ) );

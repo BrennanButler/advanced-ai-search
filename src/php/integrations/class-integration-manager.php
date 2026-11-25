@@ -1,10 +1,10 @@
 <?php
 
-namespace AdvancedAISearch\Integrations;
+namespace IntelligentSearch\Integrations;
 
-use AdvancedAISearch\CollectionTypes\Collection_Type_Registry;
-use AdvancedAISearch\Integrations\Field_Provider_Registry;
-use AdvancedAISearch\Integrations\Optional_Field_Provider_Integration_Interface;
+use IntelligentSearch\CollectionTypes\Collection_Type_Registry;
+use IntelligentSearch\Integrations\Field_Provider_Registry;
+use IntelligentSearch\Integrations\Optional_Field_Provider_Integration_Interface;
 
 /**
  * Owns the collection-type and field-provider registries and wires extension
@@ -58,7 +58,7 @@ class Integration_Manager {
 		 *
 		 * @since 1.0
 		 */
-		do_action( 'advanced_ai_search_register_collection_types', $this->collection_type_registry );
+		do_action( 'intelligent_search_register_collection_types', $this->collection_type_registry );
 	}
 
 	public function setup_field_providers() {
@@ -67,7 +67,7 @@ class Integration_Manager {
 		 *
 		 * @since 1.0
 		 */
-		do_action( 'advanced_ai_search_register_field_providers', $this->field_provider_registry );
+		do_action( 'intelligent_search_register_field_providers', $this->field_provider_registry );
 	}
 
 	/**

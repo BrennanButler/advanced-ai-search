@@ -2,10 +2,10 @@
 /**
  * A single record field definition.
  *
- * @package AdvancedAISearch\Records
+ * @package IntelligentSearch\Records
  */
 
-namespace AdvancedAISearch\Records;
+namespace IntelligentSearch\Records;
 
 /**
  * Describes one field of a record document: its data path, label, type and

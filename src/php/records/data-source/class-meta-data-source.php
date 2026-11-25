@@ -2,15 +2,15 @@
 /**
  * Meta data source
  *
- * @package AdvancedAISearch\Records\DataSource
+ * @package IntelligentSearch\Records\DataSource
  */
 
-namespace AdvancedAISearch\Records\DataSource;
+namespace IntelligentSearch\Records\DataSource;
 
-use AdvancedAISearch\Integrations\Field_Provider_Registry;
+use IntelligentSearch\Integrations\Field_Provider_Registry;
 use WP_Post;
 
-use AdvancedAISearch\Records\DataSource\Data_Source_Interface;
+use IntelligentSearch\Records\DataSource\Data_Source_Interface;
 
 /**
  * Meta_Data_Source class.
@@ -81,7 +81,7 @@ class Meta_Data_Source implements Data_Source_Interface {
 }
 
 add_action(
-	'advanced_ai_search_register_field_providers',
+	'intelligent_search_register_field_providers',
 	function ( Field_Provider_Registry $field_provider_registry ) {
 
 		$field_provider_registry->register(

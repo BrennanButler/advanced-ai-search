@@ -2,12 +2,12 @@
 /**
  * Woo popular product data source.
  *
- * @package AdvancedAISearch\Records\DataSource
+ * @package IntelligentSearch\Records\DataSource
  */
 
-namespace AdvancedAISearch\Records\DataSource;
+namespace IntelligentSearch\Records\DataSource;
 
-use AdvancedAISearch\Integrations\Field_Provider_Registry;
+use IntelligentSearch\Integrations\Field_Provider_Registry;
 
 /**
  * Woo_Popular_Product_Data_Source class.
@@ -67,7 +67,7 @@ class Woo_Popular_Product_Data_Source implements Data_Source_Interface {
 			 * @since 1.0.0
 			 */
 			apply_filters(
-				'advanced_ai_search_popular_product_service_product_popularity',
+				'intelligent_search_popular_product_service_product_popularity',
 				(int) $total_quantity,
 				$this->product_id
 			),
@@ -76,7 +76,7 @@ class Woo_Popular_Product_Data_Source implements Data_Source_Interface {
 }
 
 add_action(
-	'advanced_ai_search_register_field_providers',
+	'intelligent_search_register_field_providers',
 	function ( Field_Provider_Registry $field_provider_registry ) {
 
 		$field_provider_registry->register(

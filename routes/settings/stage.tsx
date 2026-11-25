@@ -65,7 +65,7 @@ export const stage = () => {
 		let isMounted = true;
 
 		apiFetch< { data?: Partial< SettingsData > } >( {
-			path: '/advanced-ai-search/v1/settings',
+			path: '/intelligent-search/v1/settings',
 		} )
 			.then( ( response ) => {
 				if ( isMounted ) {
@@ -99,7 +99,7 @@ export const stage = () => {
 		setNotice( null );
 
 		apiFetch< { message?: string } >( {
-			path: '/advanced-ai-search/v1/settings',
+			path: '/intelligent-search/v1/settings',
 			method: 'POST',
 			data,
 		} )
@@ -132,7 +132,7 @@ export const stage = () => {
 			>
 				<AdminPanel>
 					<div
-						className="advanced-ai-search-loading"
+						className="intelligent-search-loading"
 						style={ {
 							display: 'flex',
 							alignItems: 'center',

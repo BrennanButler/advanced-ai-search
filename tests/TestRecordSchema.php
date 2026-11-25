@@ -3,10 +3,10 @@
  * Record schema tests (acceptance #4).
  */
 
-namespace AdvancedAISearch\Tests;
+namespace IntelligentSearch\Tests;
 
-use AdvancedAISearch\CollectionTypes\Post_Type_Collection_Type;
-use AdvancedAISearch\CollectionTypes\Product_Collection_Type;
+use IntelligentSearch\CollectionTypes\Post_Type_Collection_Type;
+use IntelligentSearch\CollectionTypes\Product_Collection_Type;
 
 class TestRecordSchema extends \WP_UnitTestCase {
 

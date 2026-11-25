@@ -2,10 +2,10 @@
 /**
  * Record Service Integration
  *
- * @package AdvancedAISearch\Integrations
+ * @package IntelligentSearch\Integrations
  */
 
-namespace AdvancedAISearch\Integrations;
+namespace IntelligentSearch\Integrations;
 
 use WP_Post;
 

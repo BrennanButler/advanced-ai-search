@@ -13,12 +13,12 @@
         "start:blocks": "wp-scripts start"
     },
     "wpPlugin": {
-        "name": "advanced_ai_search",
-        "scriptGlobal": "advancedAiSearch",
-        "packageNamespace": "advanced-ai-search",
-        "handlePrefix": "advanced-ai-search",
+        "name": "intelligent_search",
+        "scriptGlobal": "intelligentSearch",
+        "packageNamespace": "intelligent-search",
+        "handlePrefix": "intelligent-search",
         "pages": [
-            "advanced-ai-search"
+            "intelligent-search"
         ]
     },
     "devDependencies": {

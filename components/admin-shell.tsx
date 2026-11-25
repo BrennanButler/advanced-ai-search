@@ -223,7 +223,7 @@ export const AdminShell = ( {
 					</p>
 
 					<nav
-						aria-label="Advanced AI Search"
+						aria-label="Intelligent Search"
 						style={ {
 							display: 'flex',
 							flexDirection: 'column',

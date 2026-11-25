@@ -2,7 +2,7 @@ import { useBlockProps, useInnerBlocksProps } from '@wordpress/block-editor';
 
 import './index.scss';
 
-const RECORD_TEMPLATE = [ [ 'advanced-ai-search/record-text' ] ] as [ string ][];
+const RECORD_TEMPLATE = [ [ 'intelligent-search/record-text' ] ] as [ string ][];
 
 const Edit = () => {
 	const blockProps = useBlockProps();

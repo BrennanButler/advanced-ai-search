@@ -1,12 +1,12 @@
 <?php
 
-namespace AdvancedAISearch\Rest\Controllers;
+namespace IntelligentSearch\Rest\Controllers;
 
-use AdvancedAISearch\Collections\Collection_Service;
-use AdvancedAISearch\Collections\Storage\WP_Collection_Repository;
-use AdvancedAISearch\Search\Algolia\Algolia_Backend;
-use AdvancedAISearch\Search\Collection_Indexer;
-use AdvancedAISearch\Search\Sync_Progress;
+use IntelligentSearch\Collections\Collection_Service;
+use IntelligentSearch\Collections\Storage\WP_Collection_Repository;
+use IntelligentSearch\Search\Algolia\Algolia_Backend;
+use IntelligentSearch\Search\Collection_Indexer;
+use IntelligentSearch\Search\Sync_Progress;
 use Algolia\AlgoliaSearch\Exceptions\NotFoundException;
 use WP_Error;
 use WP_REST_Request;
@@ -176,7 +176,7 @@ class Collection_Controller {
 			);
 		}
 
-		$index_name      = advanced_ai_search_collection_index_name( $collection->get_name() );
+		$index_name      = intelligent_search_collection_index_name( $collection->get_name() );
 		$temp_index_name = $index_name . '__tmp';
 
 		$progress = Sync_Progress::get( $collection_id );
@@ -261,11 +261,11 @@ class Collection_Controller {
 		 * Custom operators can hook here to mirror the records into their own
 		 * backend.
 		 *
-		 * @param \AdvancedAISearch\Collections\Collection_Interface $collection The collection.
+		 * @param \IntelligentSearch\Collections\Collection_Interface $collection The collection.
 		 * @param string $index_name The sync target index name.
 		 * @param int    $indexed    The number of records indexed.
 		 */
-		do_action( 'advanced_ai_search_collection_synced', $collection, $index_name, $indexed );
+		do_action( 'intelligent_search_collection_synced', $collection, $index_name, $indexed );
 
 		return new WP_REST_Response(
 			array(
@@ -284,14 +284,14 @@ class Collection_Controller {
 	 *
 	 * Returns one entry per search operator, with Algolia as the built-in one.
 	 * Plugins can append custom operators through the
-	 * `advanced_ai_search_collection_index_status` filter.
+	 * `intelligent_search_collection_index_status` filter.
 	 *
-	 * @param \AdvancedAISearch\Collections\Collection_Interface $collection The collection.
+	 * @param \IntelligentSearch\Collections\Collection_Interface $collection The collection.
 	 * @return array The status payload.
 	 */
 	private static function build_index_status( $collection ): array {
 		$collection_id = (int) $collection->get_id();
-		$index_name    = advanced_ai_search_collection_index_name( $collection->get_name() );
+		$index_name    = intelligent_search_collection_index_name( $collection->get_name() );
 
 		$operators = array(
 			self::algolia_index_status( $index_name ),
@@ -312,11 +312,11 @@ class Collection_Controller {
 		 * )
 		 *
 		 * @param array $operators  One status entry per search operator.
-		 * @param \AdvancedAISearch\Collections\Collection_Interface $collection The collection.
+		 * @param \IntelligentSearch\Collections\Collection_Interface $collection The collection.
 		 * @param string $index_name The collection's Algolia index name.
 		 */
 		$operators = apply_filters(
-			'advanced_ai_search_collection_index_status',
+			'intelligent_search_collection_index_status',
 			$operators,
 			$collection,
 			$index_name

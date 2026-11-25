@@ -1,5 +1,5 @@
 import { __ } from '@wordpress/i18n';
 
 export const route = {
-	title: () => __( 'Settings', 'advanced-ai-search' ),
+	title: () => __( 'Settings', 'intelligent-search' ),
 };

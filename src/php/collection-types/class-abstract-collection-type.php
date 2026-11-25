@@ -2,12 +2,12 @@
 /**
  * Abstract collection type.
  *
- * @package AdvancedAISearch\CollectionTypes
+ * @package IntelligentSearch\CollectionTypes
  */
 
-namespace AdvancedAISearch\CollectionTypes;
+namespace IntelligentSearch\CollectionTypes;
 
-use AdvancedAISearch\Records\Record_Schema;
+use IntelligentSearch\Records\Record_Schema;
 
 /**
  * Abstract collection type carrying immutable type metadata and reusable

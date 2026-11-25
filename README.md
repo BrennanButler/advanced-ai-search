@@ -1,25 +1,25 @@
-# Advanced AI Search
+# Intelligent Search
 
 A WordPress plugin for building Algolia-powered search interfaces, using the
 latest WordPress APIs (blocks, DataViews/DataForm, script modules).
 
 ## Architecture
 
-- **Collection** (`src/collections`): a named, persisted search configuration
+- **Collection** (`src/php/collections`): a named, persisted search configuration
   that chooses a collection type and settings. Stored in the `data_collections`
   table via `WP_Collection_Repository`.
-- **Collection type** (`src/collection-types`): reusable behavior for a kind of
+- **Collection type** (`src/php/collection-types`): reusable behavior for a kind of
   content — `Post_Type_Collection_Type` and `Product_Collection_Type`. Each type
   supplies a settings schema and a `fetch_records()` implementation.
-- **Record builder** (`src/records`): turns a single source object (a post or
+- **Record builder** (`src/php/records`): turns a single source object (a post or
   product) into a record document via instance-local field providers.
-- **Field provider** (`src/integrations` + `src/records/data-source`): a
+- **Field provider** (`src/php/integrations` + `src/php/records/data-source`): a
   component that contributes a group of fields to a record. Optional providers
   implement `Optional_Field_Provider_Integration_Interface` and are registered
-  through the `advanced_ai_search_register_field_providers` action.
+  through the `intelligent_search_register_field_providers` action.
 - **Search backend / indexer** (`src/php/search`): `Algolia_Backend` wraps the
   Algolia SDK; `Collection_Indexer` pages a collection and uploads its records.
-- **REST** (`src/rest`): `advanced-ai-search/v1` exposes
+- **REST** (`src/php/rest`): `intelligent-search/v1` exposes
   `/collections`, `/collection-types` and `/collections/preview`.
 - **Blocks** (`src/blocks`): the search UI. Editor code lives in `edit.tsx`,
   public runtime in `view.ts`, server render in `render.php`.
@@ -45,11 +45,11 @@ vendor/bin/phpunit                                              # needs WP_TESTS
 
 ## Registering a collection type
 
-Implement `AdvancedAISearch\CollectionTypes\Collection_Type_Interface` (or
+Implement `IntelligentSearch\CollectionTypes\Collection_Type_Interface` (or
 extend `Abstract_Collection_Type`) and register it:
 
 ```php
-add_action( 'advanced_ai_search_register_collection_types', static function ( $registry ) {
+add_action( 'intelligent_search_register_collection_types', static function ( $registry ) {
 	$registry->register( new My_Collection_Type() );
 } );
 ```
@@ -59,7 +59,7 @@ add_action( 'advanced_ai_search_register_collection_types', static function ( $r
 Implement `Optional_Field_Provider_Integration_Interface` and register it:
 
 ```php
-add_action( 'advanced_ai_search_register_field_providers', static function ( $registry ) {
+add_action( 'intelligent_search_register_field_providers', static function ( $registry ) {
 	$registry->register( new My_Field_Provider() );
 } );
 ```
@@ -68,7 +68,7 @@ add_action( 'advanced_ai_search_register_field_providers', static function ( $re
 
 All routes require the `manage_options` capability.
 
-- `GET  /advanced-ai-search/v1/collections`
-- `POST /advanced-ai-search/v1/collections` — body: `{ name, type_id, settings, optional_data_sources }`
-- `GET  /advanced-ai-search/v1/collection-types`
-- `POST /advanced-ai-search/v1/collections/preview` — body: `{ type_id, settings, optional_data_sources }`
+- `GET  /intelligent-search/v1/collections`
+- `POST /intelligent-search/v1/collections` — body: `{ name, type_id, settings, optional_data_sources }`
+- `GET  /intelligent-search/v1/collection-types`
+- `POST /intelligent-search/v1/collections/preview` — body: `{ type_id, settings, optional_data_sources }`

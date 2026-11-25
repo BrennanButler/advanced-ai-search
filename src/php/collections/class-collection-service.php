@@ -2,15 +2,15 @@
 /**
  * Service for creating and validating collections.
  *
- * @package AdvancedAISearch\Collections
+ * @package IntelligentSearch\Collections
  */
 
-namespace AdvancedAISearch\Collections;
+namespace IntelligentSearch\Collections;
 
-use AdvancedAISearch\AdvancedAISearch;
-use AdvancedAISearch\CollectionTypes\Collection_Type_Interface;
-use AdvancedAISearch\Collections\Storage\Collection_Repository_Interface;
-use AdvancedAISearch\Collections\Storage\WP_Collection_Repository;
+use IntelligentSearch\IntelligentSearch;
+use IntelligentSearch\CollectionTypes\Collection_Type_Interface;
+use IntelligentSearch\Collections\Storage\Collection_Repository_Interface;
+use IntelligentSearch\Collections\Storage\WP_Collection_Repository;
 
 /**
  * Collection_Service
@@ -43,7 +43,7 @@ class Collection_Service {
 			throw new Duplicate_Collection_Name_Exception();
 		}
 
-		$integration_manager = AdvancedAISearch::get_instance()->get_integration_manager();
+		$integration_manager = IntelligentSearch::get_instance()->get_integration_manager();
 		$type_registry       = $integration_manager->get_collection_type_registry();
 
 		try {
@@ -122,7 +122,7 @@ class Collection_Service {
 	 * @return bool True when the name is already taken.
 	 */
 	private static function collection_name_exists( Collection_Repository_Interface $repository, string $collection_name, int $exclude_collection_id = 0 ): bool {
-		$slug = \advanced_ai_search_collection_slug( $collection_name );
+		$slug = \intelligent_search_collection_slug( $collection_name );
 
 		foreach ( $repository->get_all_collections() as $collection ) {
 			if ( ! $collection ) {
@@ -133,7 +133,7 @@ class Collection_Service {
 				continue;
 			}
 
-			if ( \advanced_ai_search_collection_slug( $collection->get_name() ) === $slug ) {
+			if ( \intelligent_search_collection_slug( $collection->get_name() ) === $slug ) {
 				return true;
 			}
 		}
@@ -183,7 +183,7 @@ class Collection_Service {
 			$validated_settings[ $key ] = $value;
 		}
 
-		$integration_manager = AdvancedAISearch::get_instance()->get_integration_manager();
+		$integration_manager = IntelligentSearch::get_instance()->get_integration_manager();
 		$available_providers = $integration_manager->get_optional_field_providers( $type->get_type_id() );
 		$available_slugs     = array_map(
 			static function ( $provider ) {

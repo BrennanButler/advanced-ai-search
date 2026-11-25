@@ -2,14 +2,14 @@
 /**
  * Post data source.
  *
- * @package AdvancedAISearch\Records\DataSource
+ * @package IntelligentSearch\Records\DataSource
  */
 
-namespace AdvancedAISearch\Records\DataSource;
+namespace IntelligentSearch\Records\DataSource;
 
-use AdvancedAISearch\Records\DataSource\Data_Source_Interface;
+use IntelligentSearch\Records\DataSource\Data_Source_Interface;
 
-use AdvancedAISearch\Integrations\Field_Provider_Registry;
+use IntelligentSearch\Integrations\Field_Provider_Registry;
 
 use WP_Post;
 
@@ -70,7 +70,7 @@ class Post_Data_Source implements Data_Source_Interface {
 		 * @since 1.0.0
 		 */
 		return apply_filters(
-			'advanced_ai_search_post_data_post_title',
+			'intelligent_search_post_data_post_title',
 			get_the_title( $this->post ),
 			$this->post
 		);
@@ -89,7 +89,7 @@ class Post_Data_Source implements Data_Source_Interface {
 		 * @since 1.0.0
 		 */
 		return apply_filters(
-			'advanced_ai_search_post_data_post_url',
+			'intelligent_search_post_data_post_url',
 			get_post_permalink( $this->post ),
 			$this->post
 		);
@@ -111,7 +111,7 @@ class Post_Data_Source implements Data_Source_Interface {
 		 * @since 1.0.0
 		 */
 		return (string) apply_filters(
-			'advanced_ai_search_post_data_post_author_name',
+			'intelligent_search_post_data_post_author_name',
 			$author_name,
 			$this->post
 		);
@@ -130,7 +130,7 @@ class Post_Data_Source implements Data_Source_Interface {
 		 * @since 1.0.0
 		 */
 		return apply_filters(
-			'advanced_ai_search_post_data_post_excerpt',
+			'intelligent_search_post_data_post_excerpt',
 			get_the_excerpt( $this->post->ID ),
 			$this->post
 		);
@@ -157,7 +157,7 @@ class Post_Data_Source implements Data_Source_Interface {
 			 * @since 1.0.0
 			 */
 			apply_filters(
-				'advanced_ai_search_post_data_post_word_count',
+				'intelligent_search_post_data_post_word_count',
 				$word_count,
 				$this->post
 			)
@@ -177,7 +177,7 @@ class Post_Data_Source implements Data_Source_Interface {
 		 * @since 1.0.0
 		 */
 		return apply_filters(
-			'advanced_ai_search_post_data_post_date',
+			'intelligent_search_post_data_post_date',
 			$this->post->post_date,
 			$this->post
 		);
@@ -196,7 +196,7 @@ class Post_Data_Source implements Data_Source_Interface {
 		 * @since 1.0.0
 		 */
 		return apply_filters(
-			'advanced_ai_search_post_data_post_status',
+			'intelligent_search_post_data_post_status',
 			$this->post->post_status,
 			$this->post
 		);
@@ -215,7 +215,7 @@ class Post_Data_Source implements Data_Source_Interface {
 		 * @since 1.0.0
 		 */
 		return apply_filters(
-			'advanced_ai_search_post_data_comment_status',
+			'intelligent_search_post_data_comment_status',
 			$this->post->comment_status,
 			$this->post
 		);
@@ -234,7 +234,7 @@ class Post_Data_Source implements Data_Source_Interface {
 		 * @since 1.0.0
 		 */
 		return apply_filters(
-			'advanced_ai_search_post_data_post_modified_date',
+			'intelligent_search_post_data_post_modified_date',
 			$this->post->post_modified,
 			$this->post
 		);
@@ -253,7 +253,7 @@ class Post_Data_Source implements Data_Source_Interface {
 		 * @since 1.0.0
 		 */
 		return apply_filters(
-			'advanced_ai_search_post_data_post_parent',
+			'intelligent_search_post_data_post_parent',
 			get_post_parent( $this->post ),
 			$this->post
 		);
@@ -261,7 +261,7 @@ class Post_Data_Source implements Data_Source_Interface {
 }
 
 add_action(
-	'advanced_ai_search_register_field_providers',
+	'intelligent_search_register_field_providers',
 	function ( Field_Provider_Registry $field_provider_registry ) {
 
 		$field_provider_registry->register(

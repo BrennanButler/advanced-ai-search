@@ -1,7 +1,7 @@
 {
     "$schema": "https://schemas.wp.org/trunk/block.json",
     "apiVersion": 3,
-    "name": "advanced-ai-search/clear-refinements",
+    "name": "intelligent-search/clear-refinements",
     "title": "Clear refinements",
     "category": "text",
     "icon": "star",
@@ -12,7 +12,7 @@
         "reset"
     ],
     "version": "1.0.3",
-    "textdomain": "advanced-ai-search",
+    "textdomain": "intelligent-search",
     "attributes": {
         "message": {
             "type": "string",
@@ -21,7 +21,7 @@
         }
     },
     "usesContext": [
-        "advanced-ai-search/collection-id"
+        "intelligent-search/collection-id"
     ],
     "supports": {
         "align": true

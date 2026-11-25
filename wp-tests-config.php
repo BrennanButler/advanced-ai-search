@@ -2,7 +2,7 @@
 /**
  * Configuration file for unit tests located in /tests/
  *
- * @package AdvancedAISearch
+ * @package IntelligentSearch
  */
 
 /* Path to the WordPress codebase you'd like to test. Add a forward slash in the end. */

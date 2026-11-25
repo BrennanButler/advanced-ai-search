@@ -15,6 +15,6 @@ const toggleRefinementWidget = ( node: HTMLElement, search: Search ) => {
 
 registerSearchWidget({
 	name: 'Toggle refinement',
-	widgetClass: '.wp-block-advanced-ai-search-toggle-refinement',
+	widgetClass: '.wp-block-intelligent-search-toggle-refinement',
 	widgetFunc: toggleRefinementWidget,
 });

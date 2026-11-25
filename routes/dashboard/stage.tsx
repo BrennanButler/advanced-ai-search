@@ -4,7 +4,7 @@ export const stage = () => (
 	<AdminShell
 		section="dashboard"
 		title="Dashboard"
-		description="An overview of your Advanced AI Search setup."
+		description="An overview of your Intelligent Search setup."
 	>
 		<AdminPanel>
 			<div style={ { padding: '32px' } }>

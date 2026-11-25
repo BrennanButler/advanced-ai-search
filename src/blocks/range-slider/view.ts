@@ -15,6 +15,6 @@ const rangeSliderWidget = ( node: HTMLElement, search: Search ) => {
 
 registerSearchWidget({
 	name: 'Range slider',
-	widgetClass: '.wp-block-advanced-ai-search-range-slider',
+	widgetClass: '.wp-block-intelligent-search-range-slider',
 	widgetFunc: rangeSliderWidget,
 });

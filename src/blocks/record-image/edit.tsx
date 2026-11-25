@@ -26,7 +26,7 @@ const Edit = ( {
 	const innerBlocksProps = useInnerBlocksProps(
 		{
 			className:
-				'wp-block-advanced-ai-search-record-image__content-container',
+				'wp-block-intelligent-search-record-image__content-container',
 		},
 		{ template: BLOCK_TEMPLATE }
 	);
@@ -46,9 +46,9 @@ const Edit = ( {
 				</PanelBody>
 			</InspectorControls>
 			<div { ...blockProps }>
-				<figure className="wp-block-advanced-ai-search-record-image__figure">
+				<figure className="wp-block-intelligent-search-record-image__figure">
 					<div
-						className="wp-block-advanced-ai-search-record-image__placeholder"
+						className="wp-block-intelligent-search-record-image__placeholder"
 						style={ {
 							display: 'flex',
 							alignItems: 'center',

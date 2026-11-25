@@ -1,12 +1,12 @@
 {
     "$schema": "https://schemas.wp.org/trunk/block.json",
     "apiVersion": 3,
-    "name": "advanced-ai-search/record-text",
+    "name": "intelligent-search/record-text",
     "title": "Record text",
     "category": "text",
     "parent": [
-        "advanced-ai-search/hits",
-        "advanced-ai-search/infinite-hits"
+        "intelligent-search/hits",
+        "intelligent-search/infinite-hits"
     ],
     "icon": "text",
     "description": "Displays a field from a record.",
@@ -16,7 +16,7 @@
         "text"
     ],
     "version": "1.0",
-    "textdomain": "advanced-ai-search",
+    "textdomain": "intelligent-search",
     "attributes": {
         "field": {
             "type": "string",
@@ -24,7 +24,7 @@
         }
     },
     "usesContext": [
-        "advanced-ai-search/collection-id"
+        "intelligent-search/collection-id"
     ],
     "supports": {
         "align": true,

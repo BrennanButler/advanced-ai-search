@@ -13,6 +13,6 @@ const hierarchicalMenuWidget = ( node: HTMLElement, search: Search ) => {
 
 registerSearchWidget({
 	name: 'Hierarchical menu',
-	widgetClass: '.wp-block-advanced-ai-search-hierarchical-menu',
+	widgetClass: '.wp-block-intelligent-search-hierarchical-menu',
 	widgetFunc: hierarchicalMenuWidget,
 });

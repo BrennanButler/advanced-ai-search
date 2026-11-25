@@ -2,13 +2,13 @@
 /**
  * Category Data Source.
  *
- * @package AdvancedAISearch\Records\DataSource
+ * @package IntelligentSearch\Records\DataSource
  */
 
-namespace AdvancedAISearch\Records\DataSource;
+namespace IntelligentSearch\Records\DataSource;
 
-use AdvancedAISearch\Integrations\Field_Provider_Registry;
-use AdvancedAISearch\Records\DataSource\Data_Source_Interface;
+use IntelligentSearch\Integrations\Field_Provider_Registry;
+use IntelligentSearch\Records\DataSource\Data_Source_Interface;
 
 use Exception;
 use WP_Term;
@@ -101,7 +101,7 @@ class Product_Category_Data_Source implements Data_Source_Interface {
 		 * @since 1.0.0
 		 */
 		return apply_filters(
-			'advanced_ai_search_product_category_tree_hierarchy_str',
+			'intelligent_search_product_category_tree_hierarchy_str',
 			$hierarchy_str . ' > ' . $term->name,
 			$hierarchy_str,
 			$term
@@ -164,7 +164,7 @@ class Product_Category_Data_Source implements Data_Source_Interface {
 		 * @since 1.0.0
 		 */
 		return apply_filters(
-			'advanced_ai_search_product_category_hierarchy',
+			'intelligent_search_product_category_hierarchy',
 			$tree,
 			$categories
 		);
@@ -172,7 +172,7 @@ class Product_Category_Data_Source implements Data_Source_Interface {
 }
 
 add_action(
-	'advanced_ai_search_register_field_providers',
+	'intelligent_search_register_field_providers',
 	function ( Field_Provider_Registry $field_provider_registry ) {
 
 		$field_provider_registry->register(

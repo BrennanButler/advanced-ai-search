@@ -5,10 +5,10 @@
  * Persists a collection's resync progress so the admin UI can show how far a
  * run has got and keep showing it after a page reload.
  *
- * @package AdvancedAISearch\Search
+ * @package IntelligentSearch\Search
  */
 
-namespace AdvancedAISearch\Search;
+namespace IntelligentSearch\Search;
 
 /**
  * Reads and writes per-collection sync progress.
@@ -18,7 +18,7 @@ class Sync_Progress {
 	/**
 	 * Option name prefix. One option per collection.
 	 */
-	private const OPTION_PREFIX = 'advanced_ai_search_sync_progress_';
+	private const OPTION_PREFIX = 'intelligent_search_sync_progress_';
 
 	/**
 	 * Seconds after which a "running" entry is considered abandoned.

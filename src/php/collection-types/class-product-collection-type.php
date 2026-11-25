@@ -2,14 +2,14 @@
 /**
  * WooCommerce product collection type.
  *
- * @package AdvancedAISearch\CollectionTypes
+ * @package IntelligentSearch\CollectionTypes
  */
 
-namespace AdvancedAISearch\CollectionTypes;
+namespace IntelligentSearch\CollectionTypes;
 
-use AdvancedAISearch\Records\Field_Definition;
-use AdvancedAISearch\Records\Product_Record_Builder;
-use AdvancedAISearch\Records\Record_Schema;
+use IntelligentSearch\Records\Field_Definition;
+use IntelligentSearch\Records\Product_Record_Builder;
+use IntelligentSearch\Records\Record_Schema;
 
 /**
  * Collection type for WooCommerce products.

@@ -1,12 +1,12 @@
 {
     "$schema": "https://schemas.wp.org/trunk/block.json",
     "apiVersion": 3,
-    "name": "advanced-ai-search/record-image",
+    "name": "intelligent-search/record-image",
     "title": "Record image",
     "category": "text",
     "parent": [
-        "advanced-ai-search/hits",
-        "advanced-ai-search/infinite-hits"
+        "intelligent-search/hits",
+        "intelligent-search/infinite-hits"
     ],
     "icon": "format-image",
     "description": "Displays the image for a record.",
@@ -16,7 +16,7 @@
         "image"
     ],
     "version": "1.0.3",
-    "textdomain": "advanced-ai-search",
+    "textdomain": "intelligent-search",
     "attributes": {
         "field": {
             "type": "string",
@@ -27,7 +27,7 @@
         }
     },
     "usesContext": [
-        "advanced-ai-search/collection-id"
+        "intelligent-search/collection-id"
     ],
     "supports": {
         "spacing": {

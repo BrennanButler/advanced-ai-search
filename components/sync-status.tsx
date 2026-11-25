@@ -163,7 +163,7 @@ export const SyncStatus = ( { collectionId }: SyncStatusProps ) => {
 			setErrorMessage( '' );
 
 			return apiFetch< { data?: SyncStatusData } >( {
-				path: `/advanced-ai-search/v1/collections/index-status?collection_id=${ collectionId }`,
+				path: `/intelligent-search/v1/collections/index-status?collection_id=${ collectionId }`,
 			} )
 				.then( ( response ) => {
 					setData( response.data ?? null );
@@ -195,7 +195,7 @@ export const SyncStatus = ( { collectionId }: SyncStatusProps ) => {
 		apiFetch< {
 			data?: { indexed?: number; index_name?: string };
 		} >( {
-			path: '/advanced-ai-search/v1/collections/sync',
+			path: '/intelligent-search/v1/collections/sync',
 			method: 'POST',
 			data: { collection_id: collectionId },
 		} )
@@ -323,7 +323,7 @@ export const SyncStatus = ( { collectionId }: SyncStatusProps ) => {
 						>
 							{ isIndeterminate && (
 								<style>
-									{ `@keyframes advancedAiSearchIndeterminateSweep {
+									{ `@keyframes intelligentSearchIndeterminateSweep {
 										from { transform: translateX(-120%); }
 										to { transform: translateX(320%); }
 									}` }
@@ -361,7 +361,7 @@ export const SyncStatus = ( { collectionId }: SyncStatusProps ) => {
 											background: ACCENT_COLOR,
 											opacity: 0.55,
 											animation:
-												'advancedAiSearchIndeterminateSweep 1.1s ease-in-out infinite',
+												'intelligentSearchIndeterminateSweep 1.1s ease-in-out infinite',
 										} }
 									/>
 								) : (

@@ -2,10 +2,10 @@
 /**
  * Record Interface.
  *
- * @package AdvancedAISearch\Records
+ * @package IntelligentSearch\Records
  */
 
-namespace AdvancedAISearch\Records;
+namespace IntelligentSearch\Records;
 
 interface Record_Builder_Interface {
 

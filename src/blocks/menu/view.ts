@@ -13,6 +13,6 @@ const menuWidget = ( node: HTMLElement, search: Search ) => {
 
 registerSearchWidget({
 	name: 'Menu',
-	widgetClass: '.wp-block-advanced-ai-search-menu',
+	widgetClass: '.wp-block-intelligent-search-menu',
 	widgetFunc: menuWidget,
 });

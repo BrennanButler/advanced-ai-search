@@ -12,6 +12,6 @@ const statsWidget = ( node: HTMLElement, search: Search ) => {
 
 registerSearchWidget({
 	name: 'Query stats',
-	widgetClass: '.wp-block-advanced-ai-search-query-stats',
+	widgetClass: '.wp-block-intelligent-search-query-stats',
 	widgetFunc: statsWidget,
 });

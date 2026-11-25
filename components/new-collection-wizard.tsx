@@ -196,7 +196,7 @@ const CollectionTypeSelect = ( {
 
 	return (
 		<Dropdown
-			className="advanced-ai-search-collection-type-select"
+			className="intelligent-search-collection-type-select"
 			style={ { display: 'flex', justifyContent: 'center' } }
 			popoverProps={ { placement: 'bottom' } }
 			renderToggle={ ( { isOpen, onToggle } ) => (
@@ -427,7 +427,7 @@ export const NewCollectionWizard = ( {
 		let isMounted = true;
 
 		apiFetch< { data?: CollectionType[] } | CollectionType[] >( {
-			path: '/advanced-ai-search/v1/collection-types',
+			path: '/intelligent-search/v1/collection-types',
 		} )
 			.then( ( response ) => {
 				const typeList = Array.isArray( response )
@@ -495,7 +495,7 @@ export const NewCollectionWizard = ( {
 		setPreviewError( '' );
 		const timeoutId = window.setTimeout( () => {
 			apiFetch< { data?: PreviewRecord[] } >( {
-				path: '/advanced-ai-search/v1/collections/preview',
+				path: '/intelligent-search/v1/collections/preview',
 				method: 'POST',
 				data: {
 					type_id: selectedType.type_id,
@@ -650,7 +650,7 @@ export const NewCollectionWizard = ( {
 
 		try {
 			await apiFetch( {
-				path: '/advanced-ai-search/v1/collections/',
+				path: '/intelligent-search/v1/collections/',
 				method: 'POST',
 				data: {
 					name: formData.name.trim(),
@@ -702,7 +702,7 @@ export const NewCollectionWizard = ( {
 	if ( isLoading ) {
 		return (
 			<div
-				className="advanced-ai-search-loading"
+				className="intelligent-search-loading"
 				style={ {
 					display: 'flex',
 					alignItems: 'center',

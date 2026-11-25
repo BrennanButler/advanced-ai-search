@@ -1,8 +1,8 @@
 <?php
 
-namespace AdvancedAISearch\Collections;
+namespace IntelligentSearch\Collections;
 
-use AdvancedAISearch\CollectionTypes\Collection_Type_Interface;
+use IntelligentSearch\CollectionTypes\Collection_Type_Interface;
 
 interface Collection_Interface {
 

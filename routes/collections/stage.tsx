@@ -219,7 +219,7 @@ export const stage = () => {
 					<button
 						type="button"
 						data-collection-id={ item.id }
-						aria-controls="advanced-ai-search-collection-detail"
+						aria-controls="intelligent-search-collection-detail"
 						aria-expanded={
 							item.id === selectedCollectionId &&
 							detailIsOpen
@@ -258,10 +258,10 @@ export const stage = () => {
 
 		Promise.all( [
 			apiFetch< { data?: Collection[] } >( {
-				path: '/advanced-ai-search/v1/collections/',
+				path: '/intelligent-search/v1/collections/',
 			} ),
 			apiFetch< { data?: CollectionType[] } | CollectionType[] >( {
-				path: '/advanced-ai-search/v1/collection-types',
+				path: '/intelligent-search/v1/collection-types',
 			} ),
 		] )
 			.then( ( [ collectionsResponse, typesResponse ] ) => {
@@ -451,7 +451,7 @@ export const stage = () => {
 			) : (
 				<>
 					<div
-						className="advanced-ai-search-collections-list"
+						className="intelligent-search-collections-list"
 						style={ {
 							display: 'flex',
 							flexDirection: 'column',
@@ -539,12 +539,12 @@ export const stage = () => {
 
 					<div
 						ref={ detailPanelRef }
-						id="advanced-ai-search-collection-detail"
+						id="intelligent-search-collection-detail"
 						role="region"
 						aria-label="Collection overview"
 						aria-hidden={ ! detailIsOpen }
 						onKeyDown={ handleDetailKeyDown }
-						className="advanced-ai-search-collection-detail"
+						className="intelligent-search-collection-detail"
 						style={ {
 							display: 'flex',
 							flexDirection: 'column',

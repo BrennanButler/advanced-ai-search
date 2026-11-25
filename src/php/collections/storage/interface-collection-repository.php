@@ -1,8 +1,8 @@
 <?php
 
-namespace AdvancedAISearch\Collections\Storage;
+namespace IntelligentSearch\Collections\Storage;
 
-use AdvancedAISearch\Collections\Collection_Interface;
+use IntelligentSearch\Collections\Collection_Interface;
 
 interface Collection_Repository_Interface {
 
@@ -14,7 +14,7 @@ interface Collection_Repository_Interface {
 	/**
 	 * Update an existing collection.
 	 *
-	 * @throws \AdvancedAISearch\Collections\Duplicate_Collection_Name_Exception
+	 * @throws \IntelligentSearch\Collections\Duplicate_Collection_Name_Exception
 	 *         When another collection already uses the slug.
 	 */
 	public function update( Collection_Interface $collection ): void;

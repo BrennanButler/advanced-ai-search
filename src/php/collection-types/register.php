@@ -2,17 +2,17 @@
 /**
  * Built-in collection type registration.
  *
- * @package AdvancedAISearch\CollectionTypes
+ * @package IntelligentSearch\CollectionTypes
  */
 
-namespace AdvancedAISearch\CollectionTypes;
+namespace IntelligentSearch\CollectionTypes;
 
-use AdvancedAISearch\CollectionTypes\Collection_Type_Registry;
-use AdvancedAISearch\CollectionTypes\Post_Type_Collection_Type;
-use AdvancedAISearch\CollectionTypes\Product_Collection_Type;
+use IntelligentSearch\CollectionTypes\Collection_Type_Registry;
+use IntelligentSearch\CollectionTypes\Post_Type_Collection_Type;
+use IntelligentSearch\CollectionTypes\Product_Collection_Type;
 
 add_action(
-	'advanced_ai_search_register_collection_types',
+	'intelligent_search_register_collection_types',
 	static function ( Collection_Type_Registry $registry ): void {
 		$registry->register( new Post_Type_Collection_Type() );
 		$registry->register( new Product_Collection_Type() );

@@ -12,6 +12,6 @@ const infiniteHitsWidget = ( node: HTMLElement, search: Search ) => {
 
 registerSearchWidget({
 	name: 'Infinite hits',
-	widgetClass: '.wp-block-advanced-ai-search-infinite-hits',
+	widgetClass: '.wp-block-intelligent-search-infinite-hits',
 	widgetFunc: infiniteHitsWidget,
 });

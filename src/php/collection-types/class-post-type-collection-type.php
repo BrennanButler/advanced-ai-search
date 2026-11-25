@@ -2,14 +2,14 @@
 /**
  * Post type collection type for core and custom WordPress post types.
  *
- * @package AdvancedAISearch\CollectionTypes
+ * @package IntelligentSearch\CollectionTypes
  */
 
-namespace AdvancedAISearch\CollectionTypes;
+namespace IntelligentSearch\CollectionTypes;
 
-use AdvancedAISearch\Records\Field_Definition;
-use AdvancedAISearch\Records\Post_Record_Builder;
-use AdvancedAISearch\Records\Record_Schema;
+use IntelligentSearch\Records\Field_Definition;
+use IntelligentSearch\Records\Post_Record_Builder;
+use IntelligentSearch\Records\Record_Schema;
 
 /**
  * Collection type for WordPress post types.

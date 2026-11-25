@@ -2,10 +2,10 @@
 /**
  * Integration registry
  *
- * @package AdvancedAISearch\Integrations
+ * @package IntelligentSearch\Integrations
  */
 
-namespace AdvancedAISearch\Integrations;
+namespace IntelligentSearch\Integrations;
 
 use Exception;
 use Iterator;

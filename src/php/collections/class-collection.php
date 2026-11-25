@@ -1,9 +1,9 @@
 <?php
 
-namespace AdvancedAISearch\Collections;
+namespace IntelligentSearch\Collections;
 
-use AdvancedAISearch\CollectionTypes\Collection_Type_Interface;
-use AdvancedAISearch\Collections\Collection_Interface;
+use IntelligentSearch\CollectionTypes\Collection_Type_Interface;
+use IntelligentSearch\Collections\Collection_Interface;
 
 /**
  * A named, persisted search configuration that chooses a collection type and

@@ -2,18 +2,18 @@
 /**
  * Woo Product Record
  *
- * @package AdvancedAISearch\Records
+ * @package IntelligentSearch\Records
  */
 
-namespace AdvancedAISearch\Records;
+namespace IntelligentSearch\Records;
 
-use AdvancedAISearch\Records\DataSource\Woo_Popular_Product_Data_Source;
-use AdvancedAISearch\Records\Post_Record_Builder;
+use IntelligentSearch\Records\DataSource\Woo_Popular_Product_Data_Source;
+use IntelligentSearch\Records\Post_Record_Builder;
 
-use AdvancedAISearch\Records\Record_Builder_Interface;
+use IntelligentSearch\Records\Record_Builder_Interface;
 
-use AdvancedAISearch\Records\DataSource\Data_Source_Registry;
-use AdvancedAISearch\Records\DataSource\Woo_Pricing_Data_Source;
+use IntelligentSearch\Records\DataSource\Data_Source_Registry;
+use IntelligentSearch\Records\DataSource\Woo_Pricing_Data_Source;
 use WP_Post;
 
 /**

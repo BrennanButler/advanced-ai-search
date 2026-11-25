@@ -12,6 +12,6 @@ const currentRefinementsWidget = ( node: HTMLElement, search: Search ) => {
 
 registerSearchWidget({
 	name: 'Current refinements',
-	widgetClass: '.wp-block-advanced-ai-search-current-refinements',
+	widgetClass: '.wp-block-intelligent-search-current-refinements',
 	widgetFunc: currentRefinementsWidget,
 });

@@ -5,13 +5,13 @@
  * Coordinates reading a collection's records through its type and publishing
  * them to a search backend.
  *
- * @package AdvancedAISearch\Search
+ * @package IntelligentSearch\Search
  */
 
-namespace AdvancedAISearch\Search;
+namespace IntelligentSearch\Search;
 
-use AdvancedAISearch\Collections\Collection_Interface;
-use AdvancedAISearch\Search\Algolia\Algolia_Backend;
+use IntelligentSearch\Collections\Collection_Interface;
+use IntelligentSearch\Search\Algolia\Algolia_Backend;
 
 /**
  * Collection_Indexer walks a collection's pages, builds record documents and

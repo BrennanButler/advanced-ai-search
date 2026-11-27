@@ -88,6 +88,23 @@ abstract class Abstract_Collection_Type implements Collection_Type_Interface {
 	 * @return Field_Definition[]
 	 */
 	protected function get_thumbnail_field_definitions( array $excluded_prefixes = array() ): array {
+		/**
+		 * Filter the image size prefixes excluded from a collection type.
+		 *
+		 * Plugins that register global image sizes can exclude their own
+		 * prefixes for collection types where those sizes do not apply.
+		 *
+		 * @param string[]                      $excluded_prefixes Image size slug prefixes to exclude.
+		 * @param string                        $type_id           The collection type ID.
+		 * @param Abstract_Collection_Type      $collection_type   The collection type instance.
+		 */
+		$excluded_prefixes = (array) apply_filters(
+			'intelligent_search_excluded_image_size_prefixes',
+			$excluded_prefixes,
+			$this->get_type_id(),
+			$this
+		);
+
 		$sizes = array_unique(
 			array_merge(
 				array( 'full' ),

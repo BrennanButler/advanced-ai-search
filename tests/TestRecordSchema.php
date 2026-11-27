@@ -59,4 +59,36 @@ class TestRecordSchema extends \WP_UnitTestCase {
 			$this->assertStringNotContainsString( 'thumbnail_service.woocommerce_', $path );
 		}
 	}
+
+	public function test_excluded_image_size_prefixes_can_be_filtered_per_type() {
+		$size = 'test_plugin_custom_image';
+
+		add_image_size( $size, 640, 480, true );
+
+		$unfiltered_paths = array_column(
+			( new Post_Type_Collection_Type() )->get_record_schema()->to_array(),
+			'path'
+		);
+		$this->assertContains( 'thumbnail_service.' . $size, $unfiltered_paths );
+
+		$filter = static function ( $prefixes, $type_id ) {
+			if ( 'post_type' === $type_id ) {
+				$prefixes[] = 'test_plugin_';
+			}
+
+			return $prefixes;
+		};
+
+		add_filter( 'intelligent_search_excluded_image_size_prefixes', $filter, 10, 2 );
+
+		$filtered_paths = array_column(
+			( new Post_Type_Collection_Type() )->get_record_schema()->to_array(),
+			'path'
+		);
+
+		remove_filter( 'intelligent_search_excluded_image_size_prefixes', $filter, 10 );
+		remove_image_size( $size );
+
+		$this->assertNotContains( 'thumbnail_service.' . $size, $filtered_paths );
+	}
 }

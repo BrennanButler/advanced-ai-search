@@ -10,13 +10,12 @@
         "search",
         "refinements"
     ],
-    "version": "1.0.3",
+    "version": "1.0.4",
     "textdomain": "intelligent-search",
     "attributes": {
-        "message": {
-            "type": "string",
-            "source": "html",
-            "selector": ".message"
+        "includeQuery": {
+            "type": "boolean",
+            "default": false
         }
     },
     "usesContext": [

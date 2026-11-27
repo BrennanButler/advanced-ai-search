@@ -90,9 +90,19 @@ if ( ! function_exists( 'intelligent_search_render_inner_blocks' ) ) {
 	 * @return string
 	 */
 	function intelligent_search_render_inner_blocks( $block ) {
-		$inner_blocks = $block->parsed_block['innerBlocks'] ?? array();
+		if ( ! $block instanceof WP_Block || empty( $block->inner_blocks ) ) {
+			return '';
+		}
 
-		return implode( '', array_map( 'render_block', $inner_blocks ) );
+		$output = '';
+
+		// Render the instantiated child blocks so they inherit their parent's
+		// block context (for example the collection ID).
+		foreach ( $block->inner_blocks as $inner_block ) {
+			$output .= $inner_block->render();
+		}
+
+		return $output;
 	}
 }
 

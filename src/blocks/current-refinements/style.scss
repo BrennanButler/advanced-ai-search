@@ -1,3 +1,45 @@
-.hi {
-    color:red;
+.wp-block-intelligent-search-current-refinements {
+	.ais-CurrentRefinements-list {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.5em;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.ais-CurrentRefinements-item {
+		display: inline-flex;
+		align-items: center;
+		flex-wrap: wrap;
+		gap: 0.35em;
+	}
+
+	.ais-CurrentRefinements-label {
+		font-weight: 600;
+	}
+
+	.ais-CurrentRefinements-category {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.35em;
+		padding: 0.15em 0.55em;
+		border: 1px solid currentColor;
+		border-radius: 999px;
+	}
+
+	.ais-CurrentRefinements-delete {
+		padding: 0;
+		border: 0;
+		background: none;
+		color: inherit;
+		font: inherit;
+		line-height: 1;
+		cursor: pointer;
+	}
+
+	.ais-CurrentRefinements-delete:hover,
+	.ais-CurrentRefinements-delete:focus {
+		opacity: 0.7;
+	}
 }

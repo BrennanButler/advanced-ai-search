@@ -600,7 +600,9 @@ const FriendlyRecord = ( {
 		toChipValues( readPath( record, fieldPaths.tags ) )
 	);
 	const thumbnailEntries = getThumbnailEntries( record );
-	const detailSchema =
+	// Image URLs are already shown in the thumbnail gallery, so keep them out
+	// of the generic list of indexed fields.
+	const detailSchema = (
 		recordSchema.length > 0
 			? recordSchema
 			: (
@@ -611,7 +613,8 @@ const FriendlyRecord = ( {
 					path,
 					label: FALLBACK_DETAIL_LABELS[ key ],
 					type: 'string',
-			  } ) );
+			  } ) )
+	).filter( ( field ) => field.type !== 'image' );
 	const detailRows = detailSchema
 		.map( ( field ) => {
 			let value = readPath( record, field.path );
@@ -1503,6 +1506,7 @@ export const DataPreview = ( {
 		return ( recordSchema ?? [] ).filter(
 			( field ) =>
 				! usedPaths.has( field.path ) &&
+				field.type !== 'image' &&
 				! field.path.includes( 'comment_status' )
 		);
 	}, [ recordSchema, fieldPaths ] );

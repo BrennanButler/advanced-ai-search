@@ -7,6 +7,7 @@
 
 namespace IntelligentSearch\CollectionTypes;
 
+use IntelligentSearch\Records\Field_Definition;
 use IntelligentSearch\Records\Record_Schema;
 
 /**
@@ -72,6 +73,74 @@ abstract class Abstract_Collection_Type implements Collection_Type_Interface {
 
 	public function get_attributes_for_faceting(): array {
 		return $this->get_record_schema()->get_facet_paths();
+	}
+
+	/**
+	 * Image fields contributed by the thumbnail data source.
+	 *
+	 * The data source stores one URL per registered image size, plus the
+	 * original ("full") image. Declaring each URL as an `image` typed field is
+	 * what lets editor blocks offer only image fields and still stay in sync
+	 * with sizes registered by themes and plugins.
+	 *
+	 * @return Field_Definition[]
+	 */
+	protected function get_thumbnail_field_definitions(): array {
+		$sizes = array_unique(
+			array_merge(
+				array( 'full' ),
+				array_map( 'strval', get_intermediate_image_sizes() )
+			)
+		);
+
+		$fields = array();
+
+		foreach ( $sizes as $size ) {
+			$size = (string) $size;
+
+			if ( '' === $size ) {
+				continue;
+			}
+
+			$fields[] = new Field_Definition(
+				'thumbnail_service.' . $size,
+				$this->get_image_size_label( $size ),
+				'image',
+				false,
+				false,
+				false
+			);
+		}
+
+		return $fields;
+	}
+
+	/**
+	 * A human readable label for an image size slug.
+	 *
+	 * @param string $size The image size slug, e.g. `medium_large` or `1536x1536`.
+	 * @return string
+	 */
+	protected function get_image_size_label( string $size ): string {
+		$labels = array(
+			'thumbnail'    => 'Thumbnail image',
+			'medium'       => 'Medium image',
+			'medium_large' => 'Medium large image',
+			'large'        => 'Large image',
+			'full'         => 'Full size image',
+		);
+
+		if ( isset( $labels[ $size ] ) ) {
+			return $labels[ $size ];
+		}
+
+		if ( preg_match( '/^(\d+)x(\d+)$/', $size, $matches ) ) {
+			return sprintf( '%s×%s image', $matches[1], $matches[2] );
+		}
+
+		$label = ucwords( str_replace( array( '-', '_' ), ' ', $size ) );
+
+		return '' === $label ? 'Image' : $label . ' image';
 	}
 
 	/**

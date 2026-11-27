@@ -33,4 +33,21 @@ class TestRecordSchema extends \WP_UnitTestCase {
 		$this->assertContains( 'woo_pricing_service.price', $paths );
 		$this->assertContains( 'woo_popular_product_service.count', $paths );
 	}
+
+	public function test_schemas_expose_image_fields() {
+		foreach ( array( new Post_Type_Collection_Type(), new Product_Collection_Type() ) as $type ) {
+			$fields = $type->get_record_schema()->to_array();
+
+			$image_fields = array_filter(
+				$fields,
+				static function ( $field ) {
+					return 'image' === $field['type'];
+				}
+			);
+
+			$this->assertNotEmpty( $image_fields );
+			$this->assertContains( 'thumbnail_service.large', array_column( $image_fields, 'path' ) );
+			$this->assertNotContains( 'post_data_service.post_title', array_column( $image_fields, 'path' ) );
+		}
+	}
 }

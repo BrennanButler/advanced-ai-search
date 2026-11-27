@@ -26,6 +26,44 @@ interface CollectionFields {
 	errorMessage: string;
 }
 
+const IMAGE_FIELD_TYPES = new Set< string >( [
+	'image',
+	'images',
+	'thumbnail',
+	'attachment',
+] );
+
+const IMAGE_FIELD_TOKENS =
+	/(^|[._\-\s])(image|images|img|thumbnail|thumb|photo|picture|avatar|logo|icon|cover|media|gallery)([._\-\s]|$)/i;
+
+const NON_IMAGE_FIELD_TOKENS = /(caption|alt|description|credit|attribution)/i;
+
+/**
+ * Whether a record field represents an image.
+ *
+ * Fields declaring an image type are always image fields. Providers that have
+ * not adopted the image type yet are matched on their path or label, while
+ * text fields such as "Image caption" or "Alt text" are explicitly excluded.
+ *
+ * @param field The record field.
+ */
+export const isImageField = ( field: RecordField ): boolean => {
+	const type = String( field.type ?? '' ).toLowerCase();
+
+	if ( IMAGE_FIELD_TYPES.has( type ) ) {
+		return true;
+	}
+
+	const label = String( field.label ?? '' );
+	const path = String( field.path ?? '' );
+
+	if ( NON_IMAGE_FIELD_TOKENS.test( label ) ) {
+		return false;
+	}
+
+	return IMAGE_FIELD_TOKENS.test( path ) || IMAGE_FIELD_TOKENS.test( label );
+};
+
 /**
  * Load the record fields for the collection in the current block context.
  *

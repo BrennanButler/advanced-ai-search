@@ -43,6 +43,10 @@ class Thumbnail_Data_Source implements Data_Source_Interface {
 
 		$thumbnail = array();
 
+		// The full size is not part of get_intermediate_image_sizes(), but it
+		// is a valid URL editors can choose for the original image.
+		$thumbnail['full'] = get_the_post_thumbnail_url( $this->post, 'full' );
+
 		foreach ( $image_sizes as $size ) {
 			$thumbnail[ $size ] = get_the_post_thumbnail_url( $this->post, $size );
 		}

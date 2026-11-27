@@ -29,7 +29,9 @@ const getMappedFieldLabel = ( attributes: Record< string, unknown > ): string =>
 
 registerBlockType( metadata as BlockConfiguration, {
     edit: Edit,
-    save: Save
+    save: Save,
+    __experimentalLabel: ( attributes: Record< string, unknown > ) =>
+        `Record: ${ getMappedFieldLabel( attributes ) }`,
 } );
 
 registerRecordFieldVariations();

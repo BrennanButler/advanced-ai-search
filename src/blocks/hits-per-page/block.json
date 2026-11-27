@@ -10,13 +10,22 @@
         "search",
         "pagination"
     ],
-    "version": "1.0.3",
+    "version": "1.0.4",
     "textdomain": "intelligent-search",
     "attributes": {
-        "message": {
-            "type": "string",
-            "source": "html",
-            "selector": ".message"
+        "items": {
+            "type": "array",
+            "default": [
+                {
+                    "label": "8 hits per page",
+                    "value": 8,
+                    "default": true
+                },
+                {
+                    "label": "16 hits per page",
+                    "value": 16
+                }
+            ]
         }
     },
     "usesContext": [

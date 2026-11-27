@@ -1,3 +1,27 @@
-.hi {
-    color:red;
+.wp-block-intelligent-search-numeric-menu {
+	.ais-NumericMenu-list {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.ais-NumericMenu-item {
+		margin: 0 0 0.25em;
+	}
+
+	.ais-NumericMenu-label {
+		display: flex;
+		align-items: center;
+		gap: 0.5em;
+		cursor: pointer;
+	}
+
+	.ais-NumericMenu-radio {
+		margin: 0;
+		accent-color: currentColor;
+	}
+
+	.ais-NumericMenu-item--selected .ais-NumericMenu-labelText {
+		font-weight: 700;
+	}
 }

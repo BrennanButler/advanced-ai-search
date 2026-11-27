@@ -11,13 +11,33 @@
         "filter",
         "numeric"
     ],
-    "version": "1.0.3",
+    "version": "1.0.4",
     "textdomain": "intelligent-search",
     "attributes": {
-        "message": {
+        "attribute": {
             "type": "string",
-            "source": "html",
-            "selector": ".message"
+            "default": ""
+        },
+        "items": {
+            "type": "array",
+            "default": [
+                {
+                    "label": "All"
+                },
+                {
+                    "label": "Under 50",
+                    "end": 50
+                },
+                {
+                    "label": "50 to 100",
+                    "start": 50,
+                    "end": 100
+                },
+                {
+                    "label": "Over 100",
+                    "start": 100
+                }
+            ]
         }
     },
     "usesContext": [

@@ -42,7 +42,9 @@ class Post_Type_Collection_Type extends Abstract_Collection_Type {
 					new Field_Definition( 'tags_service.name', 'Tags', 'array', false, true, false ),
 					new Field_Definition( 'reading_time_service.value', 'Reading time', 'number', false, false, true ),
 				),
-				$this->get_thumbnail_field_definitions()
+				// WooCommerce registers product-specific sizes globally; they do
+				// not apply to post-based collections.
+				$this->get_thumbnail_field_definitions( array( 'woocommerce_' ) )
 			)
 		);
 	}

@@ -1,8 +1,6 @@
 import {
 	InspectorControls,
-	RichText,
 	useBlockProps,
-	useInnerBlocksProps,
 } from '@wordpress/block-editor';
 
 import { PanelBody, SelectControl } from '@wordpress/components';
@@ -19,7 +17,6 @@ import {
 import './index.scss';
 
 interface Attributes extends Record< string, unknown > {
-	figCaption?: string;
 	field?: string;
 	fieldLabel?: string;
 }
@@ -32,8 +29,6 @@ interface RecordImageContext {
 type RecordImageEditProps = BlockEditProps< Attributes > & {
 	context?: RecordImageContext;
 };
-
-const BLOCK_TEMPLATE = [ [ 'core/paragraph' ] ] as [ string ][];
 
 const IMAGE_URL_KEYS = [ 'url', 'source_url', 'src', 'link' ];
 const IMAGE_SIZE_KEYS = [
@@ -147,7 +142,7 @@ const resolveImageAlt = ( value: unknown ): string => {
 };
 
 const Edit = ( {
-	attributes: { figCaption, field, fieldLabel },
+	attributes: { field, fieldLabel },
 	setAttributes,
 	context,
 }: RecordImageEditProps ) => {
@@ -190,13 +185,6 @@ const Edit = ( {
 	const imageAlt = resolveImageAlt( fieldValue );
 
 	const blockProps = useBlockProps();
-	const innerBlocksProps = useInnerBlocksProps(
-		{
-			className:
-				'wp-block-intelligent-search-record-image__content-container',
-		},
-		{ template: BLOCK_TEMPLATE }
-	);
 
 	const handleFieldChange = ( value: string ) => {
 		const nextField = availableFields.find(
@@ -228,11 +216,7 @@ const Edit = ( {
 
 		if ( imageUrl ) {
 			return (
-				<img
-					src={ imageUrl }
-					alt={ imageAlt || figCaption || '' }
-					loading="lazy"
-				/>
+				<img src={ imageUrl } alt={ imageAlt } loading="lazy" />
 			);
 		}
 
@@ -284,23 +268,7 @@ const Edit = ( {
 				</PanelBody>
 			</InspectorControls>
 
-			<div { ...blockProps }>
-				<figure className="wp-block-intelligent-search-record-image__figure">
-					{ renderPreview() }
-					<figcaption>
-						<RichText
-							tagName="span"
-							value={ figCaption ?? '' }
-							onChange={ ( value ) =>
-								setAttributes( { figCaption: value } )
-							}
-							placeholder="Image caption"
-						/>
-					</figcaption>
-				</figure>
-
-				<div { ...innerBlocksProps } />
-			</div>
+			<div { ...blockProps }>{ renderPreview() }</div>
 		</>
 	);
 };

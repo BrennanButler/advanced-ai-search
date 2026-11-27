@@ -15,15 +15,12 @@
         "record",
         "image"
     ],
-    "version": "1.0.4",
+    "version": "1.0.5",
     "textdomain": "intelligent-search",
     "attributes": {
         "field": {
             "type": "string",
             "default": "thumbnail_service.large"
-        },
-        "figCaption": {
-            "type": "string"
         },
         "fieldLabel": {
             "type": "string",

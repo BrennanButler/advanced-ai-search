@@ -83,9 +83,11 @@ abstract class Abstract_Collection_Type implements Collection_Type_Interface {
 	 * what lets editor blocks offer only image fields and still stay in sync
 	 * with sizes registered by themes and plugins.
 	 *
+	 * @param string[] $excluded_prefixes Image size slugs to leave out, e.g. WooCommerce
+	 *                                    sizes for non-product collections.
 	 * @return Field_Definition[]
 	 */
-	protected function get_thumbnail_field_definitions(): array {
+	protected function get_thumbnail_field_definitions( array $excluded_prefixes = array() ): array {
 		$sizes = array_unique(
 			array_merge(
 				array( 'full' ),
@@ -100,6 +102,12 @@ abstract class Abstract_Collection_Type implements Collection_Type_Interface {
 
 			if ( '' === $size ) {
 				continue;
+			}
+
+			foreach ( $excluded_prefixes as $excluded_prefix ) {
+				if ( '' !== $excluded_prefix && str_starts_with( $size, (string) $excluded_prefix ) ) {
+					continue 2;
+				}
 			}
 
 			$fields[] = new Field_Definition(

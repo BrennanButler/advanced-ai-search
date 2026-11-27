@@ -50,4 +50,13 @@ class TestRecordSchema extends \WP_UnitTestCase {
 			$this->assertNotContains( 'post_data_service.post_title', array_column( $image_fields, 'path' ) );
 		}
 	}
+
+	public function test_post_type_schema_excludes_product_image_sizes() {
+		$type  = new Post_Type_Collection_Type();
+		$paths = array_column( $type->get_record_schema()->to_array(), 'path' );
+
+		foreach ( $paths as $path ) {
+			$this->assertStringNotContainsString( 'thumbnail_service.woocommerce_', $path );
+		}
+	}
 }

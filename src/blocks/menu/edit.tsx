@@ -17,6 +17,9 @@ import { useEffect, useMemo, useState } from '@wordpress/element';
 
 import type { BlockEditProps } from '@wordpress/blocks';
 
+import { useCollectionFields } from '../use-collection-fields';
+import type { RecordField } from '../use-collection-fields';
+
 import './index.scss';
 
 interface Attributes extends Record< string, unknown > {
@@ -28,24 +31,6 @@ interface Attributes extends Record< string, unknown > {
 
 interface MenuContext {
 	'intelligent-search/collection-id'?: string;
-}
-
-interface Collection {
-	id: number;
-	name: string;
-	type_id: string;
-}
-
-interface RecordField {
-	path: string;
-	label: string;
-	type: string;
-	filterable: boolean;
-}
-
-interface CollectionType {
-	type_id: string;
-	record_schema?: RecordField[];
 }
 
 interface FacetValue {
@@ -87,12 +72,11 @@ const Edit = ( {
 }: MenuEditProps ) => {
 	const collectionId = context?.[ 'intelligent-search/collection-id' ];
 
-	const [ collections, setCollections ] = useState< Collection[] >( [] );
-	const [ collectionTypes, setCollectionTypes ] = useState<
-		CollectionType[]
-	>( [] );
-	const [ isLoading, setIsLoading ] = useState( true );
-	const [ errorMessage, setErrorMessage ] = useState( '' );
+	const {
+		fields,
+		isLoading,
+		errorMessage,
+	} = useCollectionFields( collectionId );
 
 	const [ facetValues, setFacetValues ] = useState< FacetValue[] >( [] );
 	const [ facetTotal, setFacetTotal ] = useState( 0 );
@@ -103,57 +87,10 @@ const Edit = ( {
 	);
 	const [ isExpanded, setIsExpanded ] = useState( false );
 
-	useEffect( () => {
-		let isMounted = true;
-		setIsLoading( true );
-
-		Promise.all( [
-			apiFetch< { data?: Collection[] } >( {
-				path: '/intelligent-search/v1/collections',
-			} ),
-			apiFetch< { data?: CollectionType[] } >( {
-				path: '/intelligent-search/v1/collection-types',
-			} ),
-		] )
-			.then( ( [ collectionsResponse, typesResponse ] ) => {
-				if ( ! isMounted ) {
-					return;
-				}
-
-				setCollections( collectionsResponse.data ?? [] );
-				setCollectionTypes( typesResponse.data ?? [] );
-				setErrorMessage( '' );
-			} )
-			.catch( ( error: unknown ) => {
-				if ( isMounted ) {
-					setErrorMessage(
-						error instanceof Error
-							? error.message
-							: 'Unable to load record fields.'
-					);
-				}
-			} )
-			.finally( () => {
-				if ( isMounted ) {
-					setIsLoading( false );
-				}
-			} );
-
-		return () => {
-			isMounted = false;
-		};
-	}, [] );
-
-	const availableFields = useMemo( () => {
-		const collection = collections.find(
-			( item ) => String( item.id ) === collectionId
-		);
-		const type = collectionTypes.find(
-			( item ) => item.type_id === collection?.type_id
-		);
-
-		return ( type?.record_schema ?? [] ).filter( isFacetable );
-	}, [ collections, collectionTypes, collectionId ] );
+	const availableFields = useMemo(
+		() => fields.filter( isFacetable ),
+		[ fields ]
+	);
 
 	const selectedField = availableFields.find(
 		( field ) => field.path === attribute

@@ -9,15 +9,27 @@
     "keywords": [
         "search",
         "filter",
-        "hierarchy"
+        "hierarchy",
+        "categories"
     ],
-    "version": "1.0.3",
+    "version": "1.1.0",
     "textdomain": "intelligent-search",
     "attributes": {
-        "message": {
+        "attribute": {
             "type": "string",
-            "source": "html",
-            "selector": ".message"
+            "default": ""
+        },
+        "limit": {
+            "type": "number",
+            "default": 10
+        },
+        "showMore": {
+            "type": "boolean",
+            "default": false
+        },
+        "showMoreLimit": {
+            "type": "number",
+            "default": 20
         }
     },
     "usesContext": [

@@ -322,6 +322,263 @@ class Collection_Controller {
 	}
 
 	/**
+	 * Return a hierarchy of facet values for one collection attribute.
+	 *
+	 * Category data sources store a hierarchy object with `lvl0`, `lvl1`…
+	 * keys whose values use the `Parent > Child` separator. This builds the
+	 * nested tree the block editor previews, with a count per node.
+	 */
+	public static function hierarchy( WP_REST_Request $request ) {
+		$collection_id = (int) $request->get_param( 'collection_id' );
+		$attribute     = sanitize_text_field( (string) $request->get_param( 'attribute' ) );
+		$scan_limit    = (int) $request->get_param( 'scan' );
+		$scan_limit    = max( 1, min( 1000, $scan_limit > 0 ? $scan_limit : 300 ) );
+
+		if ( '' === $attribute ) {
+			return new WP_Error(
+				'invalid_hierarchy_attribute',
+				'Choose an attribute to list values for.',
+				array( 'status' => 400 )
+			);
+		}
+
+		global $wpdb;
+		$repository = new WP_Collection_Repository( $wpdb );
+		$collection = $repository->get_collection( $collection_id );
+
+		if ( ! $collection ) {
+			return new WP_Error(
+				'collection_not_found',
+				'The collection could not be found.',
+				array( 'status' => 404 )
+			);
+		}
+
+		$type        = $collection->get_type();
+		$is_hierarchy = false;
+
+		foreach ( $type->get_record_schema()->get_fields() as $field ) {
+			if (
+				$field->get_path() === $attribute &&
+				$field->is_filterable() &&
+				str_ends_with( $attribute, '.hierarchy' )
+			) {
+				$is_hierarchy = true;
+				break;
+			}
+		}
+
+		if ( ! $is_hierarchy ) {
+			return new WP_Error(
+				'invalid_hierarchy_attribute',
+				'This field is not a hierarchy field in the collection.',
+				array( 'status' => 400 )
+			);
+		}
+
+		$settings = $collection->get_settings();
+		$path     = explode( '.', $attribute );
+		$tree     = array();
+		$scanned  = 0;
+		$page     = 1;
+
+		try {
+			while ( $scanned < $scan_limit ) {
+				$per_page = min( 100, $scan_limit - $scanned );
+				$records  = $type->fetch_records( $settings, $page, $per_page );
+
+				if ( empty( $records ) ) {
+					break;
+				}
+
+				foreach ( $records as $record ) {
+					if ( ! is_object( $record ) || ! method_exists( $record, 'get_data' ) ) {
+						continue;
+					}
+
+					$hierarchy = self::read_attribute( $record->get_data(), $path );
+
+					if ( is_array( $hierarchy ) ) {
+						// A record can list the same node on several levels, so
+						// only count each node once per record.
+						$node_paths = array();
+
+						foreach ( $hierarchy as $level => $level_value ) {
+							if ( ! preg_match( '/^lvl\d+$/', (string) $level ) ) {
+								continue;
+							}
+
+							foreach ( self::flatten_scalar_values( $level_value ) as $label ) {
+								$segments = self::split_hierarchy_label( $label );
+								$prefix   = '';
+
+								foreach ( $segments as $segment ) {
+									$prefix               = '' === $prefix ? $segment : $prefix . ' > ' . $segment;
+									$node_paths[ $prefix ] = true;
+								}
+							}
+						}
+
+						foreach ( array_keys( $node_paths ) as $node_path ) {
+							self::increment_hierarchy_node( $tree, explode( ' > ', $node_path ) );
+						}
+					}
+
+					++$scanned;
+				}
+
+				++$page;
+			}
+		} catch ( \Throwable $error ) {
+			return new WP_Error(
+				'collection_hierarchy_failed',
+				$error->getMessage(),
+				array( 'status' => 500 )
+			);
+		}
+
+		self::sort_hierarchy_tree( $tree );
+
+		return new WP_REST_Response(
+			array(
+				'data' => array(
+					'attribute' => $attribute,
+					'items'     => self::normalize_hierarchy_tree( $tree ),
+					'total'     => self::count_hierarchy_nodes( $tree ),
+					'scanned'   => $scanned,
+					'truncated' => $scanned >= $scan_limit,
+				),
+			),
+			200
+		);
+	}
+
+	/**
+	 * Read the raw value at a record path.
+	 *
+	 * @param mixed    $data     Record data.
+	 * @param string[] $segments Path segments.
+	 * @return mixed The value at the path, or null when it does not exist.
+	 */
+	private static function read_attribute( $data, array $segments ) {
+		foreach ( $segments as $segment ) {
+			if ( ! is_array( $data ) || ! array_key_exists( $segment, $data ) ) {
+				return null;
+			}
+
+			$data = $data[ $segment ];
+		}
+
+		return $data;
+	}
+
+	/**
+	 * Split one hierarchy label into its path segments.
+	 *
+	 * @param string $label A label such as "News > World".
+	 * @return string[]
+	 */
+	private static function split_hierarchy_label( string $label ): array {
+		$segments = preg_split( '/\s*>\s*/', $label );
+
+		if ( ! is_array( $segments ) ) {
+			return array();
+		}
+
+		return array_values( array_filter( $segments, 'strlen' ) );
+	}
+
+	/**
+	 * Increment one node and its descendants in the hierarchy tree.
+	 *
+	 * @param array    $tree     The tree, keyed by label.
+	 * @param string[] $segments Remaining path segments.
+	 * @param string   $prefix   The parent path.
+	 */
+	private static function increment_hierarchy_node( array &$tree, array $segments, string $prefix = '' ): void {
+		$label = array_shift( $segments );
+
+		if ( null === $label || '' === $label ) {
+			return;
+		}
+
+		$value = '' === $prefix ? $label : $prefix . ' > ' . $label;
+
+		if ( ! isset( $tree[ $label ] ) ) {
+			$tree[ $label ] = array(
+				'label'    => $label,
+				'value'    => $value,
+				'count'    => 0,
+				'children' => array(),
+			);
+		}
+
+		++$tree[ $label ]['count'];
+
+		if ( ! empty( $segments ) ) {
+			self::increment_hierarchy_node( $tree[ $label ]['children'], $segments, $value );
+		}
+	}
+
+	/**
+	 * Sort hierarchy siblings by count, then label.
+	 *
+	 * @param array $tree The tree to sort in place.
+	 */
+	private static function sort_hierarchy_tree( array &$tree ): void {
+		uasort(
+			$tree,
+			static function ( $left, $right ) {
+				if ( $left['count'] === $right['count'] ) {
+					return strcasecmp( $left['label'], $right['label'] );
+				}
+
+				return $right['count'] <=> $left['count'];
+			}
+		);
+
+		foreach ( $tree as &$node ) {
+			self::sort_hierarchy_tree( $node['children'] );
+		}
+
+		unset( $node );
+	}
+
+	/**
+	 * Convert the keyed tree to nested lists.
+	 *
+	 * @param array $tree The keyed tree.
+	 * @return array The nested items.
+	 */
+	private static function normalize_hierarchy_tree( array $tree ): array {
+		$items = array();
+
+		foreach ( $tree as $node ) {
+			$node['children'] = self::normalize_hierarchy_tree( $node['children'] );
+			$items[]          = $node;
+		}
+
+		return $items;
+	}
+
+	/**
+	 * Count the nodes in a hierarchy tree.
+	 *
+	 * @param array $tree The keyed tree.
+	 * @return int
+	 */
+	private static function count_hierarchy_nodes( array $tree ): int {
+		$count = 0;
+
+		foreach ( $tree as $node ) {
+			++$count;
+			$count += self::count_hierarchy_nodes( $node['children'] );
+		}
+
+		return $count;
+	}
+
+	/**
 	 * Read every scalar value at a record path.
 	 *
 	 * Record data is nested (arrays of objects, hierarchy objects), so a plain

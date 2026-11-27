@@ -151,6 +151,33 @@ class Api {
 
 		register_rest_route(
 			'intelligent-search/v1',
+			'/collections/hierarchy',
+			array(
+				'methods'             => WP_REST_Server::READABLE,
+				'callback'            => array( Collection_Controller::class, 'hierarchy' ),
+				'permission_callback' => $manage_options,
+				'args'                => array(
+					'collection_id' => array(
+						'required' => true,
+						'type'     => 'integer',
+					),
+					'attribute'     => array(
+						'required' => true,
+						'type'     => 'string',
+					),
+					'scan'          => array(
+						'required' => false,
+						'type'     => 'integer',
+						'default'  => 300,
+						'minimum'  => 1,
+						'maximum'  => 1000,
+					),
+				),
+			)
+		);
+
+		register_rest_route(
+			'intelligent-search/v1',
 			'/collections/sample',
 			array(
 				'methods'             => WP_REST_Server::READABLE,

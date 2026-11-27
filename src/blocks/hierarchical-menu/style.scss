@@ -1,3 +1,49 @@
-.hi {
-    color:red;
+.wp-block-intelligent-search-hierarchical-menu {
+    .ais-HierarchicalMenu-list {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    .ais-HierarchicalMenu-list--child {
+        padding-left: 1em;
+    }
+
+    .ais-HierarchicalMenu-item {
+        margin: 0 0 0.25em;
+    }
+
+    .ais-HierarchicalMenu-link {
+        display: flex;
+        justify-content: space-between;
+        gap: 0.5em;
+        color: inherit;
+        text-decoration: none;
+    }
+
+    .ais-HierarchicalMenu-link:hover,
+    .ais-HierarchicalMenu-link:focus {
+        text-decoration: underline;
+    }
+
+    .ais-HierarchicalMenu-item--selected
+        .ais-HierarchicalMenu-link,
+    .ais-HierarchicalMenu-link--selected {
+        font-weight: 700;
+    }
+
+    .ais-HierarchicalMenu-count {
+        opacity: 0.7;
+    }
+
+    .ais-HierarchicalMenu-showMore {
+        margin-top: 0.5em;
+        padding: 0;
+        border: 0;
+        background: none;
+        color: inherit;
+        font: inherit;
+        text-decoration: underline;
+        cursor: pointer;
+    }
 }

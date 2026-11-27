@@ -11,13 +11,12 @@
         "refinements",
         "reset"
     ],
-    "version": "1.0.3",
+    "version": "1.0.5",
     "textdomain": "intelligent-search",
     "attributes": {
-        "message": {
-            "type": "string",
-            "source": "html",
-            "selector": ".message"
+        "clearQuery": {
+            "type": "boolean",
+            "default": false
         }
     },
     "usesContext": [

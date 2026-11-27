@@ -1,3 +1,9 @@
-.hi {
-    color:red;
+.wp-block-intelligent-search-clear-refinements {
+	.wp-block-button__link:disabled,
+	.wp-block-button__link[aria-disabled="true"],
+	.wp-block-button__link.is-disabled {
+		opacity: 0.45;
+		cursor: not-allowed;
+		pointer-events: none;
+	}
 }

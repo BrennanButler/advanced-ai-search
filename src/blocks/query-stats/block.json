@@ -11,20 +11,62 @@
         "results",
         "statistics"
     ],
-    "version": "1.0.3",
+    "version": "1.0.4",
     "textdomain": "intelligent-search",
     "attributes": {
-        "message": {
+        "resultsLabel": {
             "type": "string",
-            "source": "html",
-            "selector": ".message"
+            "default": "results found"
+        },
+        "resultLabel": {
+            "type": "string",
+            "default": "result found"
+        },
+        "noResultsLabel": {
+            "type": "string",
+            "default": "No results found"
+        },
+        "showProcessingTime": {
+            "type": "boolean",
+            "default": true
         }
     },
     "usesContext": [
         "intelligent-search/collection-id"
     ],
     "supports": {
-        "align": true
+        "align": true,
+        "typography": {
+            "fontSize": true,
+            "lineHeight": true,
+            "textAlign": true,
+            "__experimentalFontFamily": true,
+            "__experimentalFontWeight": true,
+            "__experimentalFontStyle": true,
+            "__experimentalLetterSpacing": true,
+            "__experimentalTextDecoration": true,
+            "__experimentalTextTransform": true,
+            "__experimentalDefaultControls": {
+                "fontSize": true,
+                "fontAppearance": true,
+                "letterSpacing": true
+            }
+        },
+        "color": {
+            "text": true,
+            "background": true,
+            "__experimentalDefaultControls": {
+                "text": true,
+                "background": true
+            }
+        },
+        "spacing": {
+            "margin": true,
+            "padding": true,
+            "__experimentalDefaultControls": {
+                "padding": true
+            }
+        }
     },
     "editorScript": "file:./index.ts",
     "viewScript": [

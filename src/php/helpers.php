@@ -73,3 +73,44 @@ if ( ! function_exists( 'intelligent_search_render_inner_blocks' ) ) {
 		return implode( '', array_map( 'render_block', $inner_blocks ) );
 	}
 }
+
+if ( ! function_exists( 'intelligent_search_get_block_gap_css_value' ) ) {
+	/**
+	 * Resolve a block's spacing.blockGap value to a CSS value.
+	 *
+	 * Presets are stored as `var:preset|spacing|slug`, which needs converting
+	 * to the matching CSS custom property before it can be used in a rule.
+	 *
+	 * @param array $attributes Block attributes.
+	 * @return string The CSS gap value, or an empty string when unset/invalid.
+	 */
+	function intelligent_search_get_block_gap_css_value( $attributes ) {
+		$gap = $attributes['style']['spacing']['blockGap'] ?? '';
+
+		if ( is_array( $gap ) ) {
+			$gap = $gap['top'] ?? '';
+		}
+
+		if ( ! is_string( $gap ) ) {
+			return '';
+		}
+
+		$gap = trim( $gap );
+
+		if ( '' === $gap ) {
+			return '';
+		}
+
+		if ( preg_match( '/^var:preset\|spacing\|(.+)$/', $gap, $matches ) ) {
+			$slug = _wp_to_kebab_case( $matches[1] );
+
+			return 'var(--wp--preset--spacing--' . $slug . ')';
+		}
+
+		if ( preg_match( '/^(?:0|(?:\d+|\d*\.\d+)(?:px|em|rem|%|vw|vh|vmin|vmax|pt|pc|in|cm|mm|ex|ch))$/', $gap ) ) {
+			return $gap;
+		}
+
+		return '';
+	}
+}

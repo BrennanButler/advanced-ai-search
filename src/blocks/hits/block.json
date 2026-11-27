@@ -14,7 +14,15 @@
     "version": "1.0.3",
     "textdomain": "intelligent-search",
     "supports": {
-        "align": true
+        "align": true,
+        "spacing": {
+            "blockGap": {
+                "__experimentalDefault": "1rem"
+            },
+            "__experimentalDefaultControls": {
+                "blockGap": true
+            }
+        }
     },
     "editorScript": "file:./index.ts",
     "viewScript": [

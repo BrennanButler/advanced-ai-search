@@ -127,6 +127,13 @@ class Api {
 						'required' => true,
 						'type'     => 'integer',
 					),
+					'per_page'      => array(
+						'required' => false,
+						'type'     => 'integer',
+						'default'  => 1,
+						'minimum'  => 1,
+						'maximum'  => 20,
+					),
 				),
 			)
 		);

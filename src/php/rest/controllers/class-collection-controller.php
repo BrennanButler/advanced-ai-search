@@ -123,13 +123,15 @@ class Collection_Controller {
 	}
 
 	/**
-	 * Return one sample record for a collection.
+	 * Return sample records for a collection.
 	 *
 	 * Used by the block editor so record blocks can preview real data using the
 	 * same record builder as the sync/index path.
 	 */
 	public static function sample( WP_REST_Request $request ) {
 		$collection_id = (int) $request->get_param( 'collection_id' );
+		$per_page      = (int) $request->get_param( 'per_page' );
+		$per_page      = max( 1, min( 20, $per_page > 0 ? $per_page : 1 ) );
 
 		global $wpdb;
 		$repository = new WP_Collection_Repository( $wpdb );
@@ -144,11 +146,13 @@ class Collection_Controller {
 		}
 
 		try {
-			$records = $collection->get_type()->fetch_records(
+			$type    = $collection->get_type();
+			$records = $type->fetch_records(
 				$collection->get_settings(),
 				1,
-				1
+				$per_page
 			);
+			$total   = $type->get_record_count( $collection->get_settings() );
 		} catch ( \Throwable $error ) {
 			return new WP_Error(
 				'collection_sample_failed',
@@ -157,16 +161,26 @@ class Collection_Controller {
 			);
 		}
 
-		$record = $records[0] ?? null;
-		$data   = is_object( $record ) && method_exists( $record, 'get_data' )
-			? $record->get_data()
-			: null;
+		$data = array_values(
+			array_filter(
+				array_map(
+					static function ( $record ) {
+						return is_object( $record ) && method_exists( $record, 'get_data' )
+							? $record->get_data()
+							: null;
+					},
+					$records
+				)
+			)
+		);
 
 		return new WP_REST_Response(
 			array(
 				'data' => array(
-					'record'         => $data,
-					'block_mappings' => Collection_Service::get_block_mappings( $collection->get_type() ),
+					'record'         => $data[0] ?? null,
+					'records'        => $data,
+					'total'          => $total,
+					'block_mappings' => Collection_Service::get_block_mappings( $type ),
 				),
 			),
 			200

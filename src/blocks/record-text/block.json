@@ -32,7 +32,38 @@
         "intelligent-search/record"
     ],
     "supports": {
-        "align": true
+        "align": true,
+        "typography": {
+            "fontSize": true,
+            "lineHeight": true,
+            "textAlign": true,
+            "__experimentalFontFamily": true,
+            "__experimentalFontWeight": true,
+            "__experimentalFontStyle": true,
+            "__experimentalLetterSpacing": true,
+            "__experimentalTextDecoration": true,
+            "__experimentalTextTransform": true,
+            "__experimentalDefaultControls": {
+                "fontSize": true,
+                "fontAppearance": true,
+                "letterSpacing": true
+            }
+        },
+        "color": {
+            "text": true,
+            "background": true,
+            "__experimentalDefaultControls": {
+                "text": true,
+                "background": true
+            }
+        },
+        "spacing": {
+            "margin": true,
+            "padding": true,
+            "__experimentalDefaultControls": {
+                "padding": true
+            }
+        }
     },
     "editorScript": "file:./index.ts",
     "editorStyle": "file:./index.css",

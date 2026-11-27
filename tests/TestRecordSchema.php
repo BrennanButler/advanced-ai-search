@@ -48,6 +48,15 @@ class TestRecordSchema extends \WP_UnitTestCase {
 			$this->assertNotEmpty( $image_fields );
 			$this->assertContains( 'thumbnail_service.large', array_column( $image_fields, 'path' ) );
 			$this->assertNotContains( 'post_data_service.post_title', array_column( $image_fields, 'path' ) );
+
+			$alt_fields = array_filter(
+				$fields,
+				static function ( $field ) {
+					return 'thumbnail_service.alt' === $field['path'];
+				}
+			);
+			$this->assertNotEmpty( $alt_fields );
+			$this->assertSame( 'string', array_values( $alt_fields )[0]['type'] );
 		}
 	}
 

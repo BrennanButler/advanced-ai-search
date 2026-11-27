@@ -44,7 +44,8 @@ class Post_Type_Collection_Type extends Abstract_Collection_Type {
 				),
 				// WooCommerce registers product-specific sizes globally; they do
 				// not apply to post-based collections.
-				$this->get_thumbnail_field_definitions( array( 'woocommerce_' ) )
+				$this->get_thumbnail_field_definitions( array( 'woocommerce_' ) ),
+				array( $this->get_thumbnail_alt_field_definition() )
 			)
 		);
 	}

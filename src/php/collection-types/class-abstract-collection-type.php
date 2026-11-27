@@ -141,6 +141,22 @@ abstract class Abstract_Collection_Type implements Collection_Type_Interface {
 	}
 
 	/**
+	 * The alt text stored on the featured image attachment.
+	 *
+	 * @return Field_Definition
+	 */
+	protected function get_thumbnail_alt_field_definition(): Field_Definition {
+		return new Field_Definition(
+			'thumbnail_service.alt',
+			'Image alt text',
+			'string',
+			false,
+			false,
+			false
+		);
+	}
+
+	/**
 	 * A human readable label for an image size slug.
 	 *
 	 * @param string $size The image size slug, e.g. `medium_large` or `1536x1536`.

@@ -19,6 +19,7 @@ import './index.scss';
 interface Attributes extends Record< string, unknown > {
 	field?: string;
 	fieldLabel?: string;
+	altField?: string;
 }
 
 interface RecordImageContext {
@@ -130,19 +131,58 @@ const resolveImageUrl = (
 	return undefined;
 };
 
-const resolveImageAlt = ( value: unknown ): string => {
+const TEXT_VALUE_KEYS = [ 'value', 'text', 'name', 'title', 'alt', 'alt_text' ];
+
+/**
+ * Read a usable alt string from a text field value.
+ *
+ * Text fields are normally strings, but providers can nest the value in an
+ * object or an array, so resolve those shapes too.
+ */
+const resolveTextValue = ( value: unknown, depth = 0 ): string => {
+	if ( depth > 3 ) {
+		return '';
+	}
+
+	if ( 'string' === typeof value ) {
+		return value.trim();
+	}
+
+	if ( 'number' === typeof value ) {
+		return String( value );
+	}
+
+	if ( Array.isArray( value ) ) {
+		for ( const item of value ) {
+			const text = resolveTextValue( item, depth + 1 );
+
+			if ( text ) {
+				return text;
+			}
+		}
+
+		return '';
+	}
+
 	if ( ! value || 'object' !== typeof value ) {
 		return '';
 	}
 
 	const object = value as Record< string, unknown >;
-	const alt = object.alt ?? object.alt_text ?? object.title;
 
-	return 'string' === typeof alt ? alt : '';
+	for ( const key of TEXT_VALUE_KEYS ) {
+		const text = resolveTextValue( object[ key ], depth + 1 );
+
+		if ( text ) {
+			return text;
+		}
+	}
+
+	return '';
 };
 
 const Edit = ( {
-	attributes: { field, fieldLabel },
+	attributes: { field, fieldLabel, altField },
 	setAttributes,
 	context,
 }: RecordImageEditProps ) => {
@@ -180,9 +220,44 @@ const Edit = ( {
 		return options;
 	}, [ availableFields, field, selectedField ] );
 
+	const textFields = useMemo(
+		() => fields.filter( ( item ) => 'string' === item.type ),
+		[ fields ]
+	);
+
+	const selectedAltField = textFields.find(
+		( item ) => item.path === altField
+	);
+
+	const altFieldOptions = useMemo( () => {
+		const options = [
+			{
+				label: 'Use the image attachment alt text',
+				value: '',
+			},
+			...textFields.map( ( item ) => ( {
+				label: item.label,
+				value: item.path,
+			} ) ),
+		];
+
+		if ( altField && ! selectedAltField ) {
+			options.push( {
+				label: `${ altField } (not a text field in this collection)`,
+				value: altField,
+			} );
+		}
+
+		return options;
+	}, [ textFields, altField, selectedAltField ] );
+
 	const fieldValue = readPath( record, field );
 	const imageUrl = resolveImageUrl( fieldValue );
-	const imageAlt = resolveImageAlt( fieldValue );
+	const attachmentAlt = resolveTextValue(
+		readPath( record, 'thumbnail_service.alt' )
+	);
+	const selectedAltText = resolveTextValue( readPath( record, altField ) );
+	const imageAlt = selectedAltText || attachmentAlt;
 
 	const blockProps = useBlockProps();
 
@@ -240,6 +315,29 @@ const Edit = ( {
 						disabled={ isLoading || ! collectionId }
 						onChange={ handleFieldChange }
 					/>
+					<SelectControl
+						label="Alt text field"
+						help="Optional. Falls back to the image attachment's alt text when empty."
+						value={ altField ?? '' }
+						options={ altFieldOptions }
+						disabled={ isLoading || ! collectionId }
+						onChange={ ( value ) =>
+							setAttributes( { altField: value } )
+						}
+					/>
+					{ altField && ! isLoading && ! selectedAltField && (
+						<p className="wp-block-intelligent-search-record-image__hint">
+							The current alt-text field is not a text field in
+							this collection.
+						</p>
+					) }
+					{ field && ! isLoading && (
+						<p className="wp-block-intelligent-search-record-image__hint">
+							{ imageAlt
+								? `Current alt text: ${ imageAlt }`
+								: 'No alt text found for this record.' }
+						</p>
+					) }
 					{ ! collectionId && (
 						<p className="wp-block-intelligent-search-record-image__hint">
 							Choose a collection in the parent search block first.

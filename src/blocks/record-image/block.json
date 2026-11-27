@@ -15,7 +15,7 @@
         "record",
         "image"
     ],
-    "version": "1.0.5",
+    "version": "1.0.6",
     "textdomain": "intelligent-search",
     "attributes": {
         "field": {
@@ -25,6 +25,10 @@
         "fieldLabel": {
             "type": "string",
             "default": "Image"
+        },
+        "altField": {
+            "type": "string",
+            "default": ""
         }
     },
     "usesContext": [

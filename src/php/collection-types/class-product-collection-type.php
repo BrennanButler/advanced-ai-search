@@ -46,7 +46,8 @@ class Product_Collection_Type extends Abstract_Collection_Type {
 					new Field_Definition( 'woo_pricing_service.sale_price', 'Sale price', 'number', false, false, false ),
 					new Field_Definition( 'woo_popular_product_service.count', 'Popularity', 'number', false, false, true ),
 				),
-				$this->get_thumbnail_field_definitions()
+				$this->get_thumbnail_field_definitions(),
+				array( $this->get_thumbnail_alt_field_definition() )
 			)
 		);
 	}

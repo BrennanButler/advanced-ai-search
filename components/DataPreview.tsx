@@ -307,6 +307,13 @@ const formatUrlLabel = ( value: string ): string => {
 	}
 };
 
+const THUMBNAIL_METADATA_KEYS = new Set( [ 'alt' ] );
+
+const isThumbnailUrl = ( key: string, value: unknown ): value is string =>
+	! THUMBNAIL_METADATA_KEYS.has( key ) &&
+	typeof value === 'string' &&
+	value !== '';
+
 const getThumbnailUrl = ( record: PreviewRecord ): string => {
 	const thumbnails = asObject( record.thumbnail_service );
 	const preferredSizes = [
@@ -326,9 +333,9 @@ const getThumbnailUrl = ( record: PreviewRecord ): string => {
 		}
 	}
 
-	const fallback = Object.values( thumbnails ).find(
-		( url ) => typeof url === 'string' && url !== ''
-	);
+	const fallback = Object.entries( thumbnails ).find( ( [ key, url ] ) =>
+		isThumbnailUrl( key, url )
+	)?.[ 1 ];
 
 	return typeof fallback === 'string' ? fallback : '';
 };
@@ -365,9 +372,7 @@ const getThumbnailEntries = ( record: PreviewRecord ): ThumbnailEntry[] => {
 	const thumbnails = asObject( record.thumbnail_service );
 
 	return Object.entries( thumbnails )
-		.filter(
-			( [ , url ] ) => typeof url === 'string' && url !== ''
-		)
+		.filter( ( [ key, url ] ) => isThumbnailUrl( key, url ) )
 		.map( ( [ size, url ] ) => ( {
 			size,
 			url: String( url ),

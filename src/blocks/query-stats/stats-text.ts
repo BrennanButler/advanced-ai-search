@@ -1,12 +1,10 @@
-export const DEFAULT_RESULTS_LABEL = 'results found';
-export const DEFAULT_RESULT_LABEL = 'result found';
+export const DEFAULT_STATS_TEXT = 'results found in';
 export const DEFAULT_NO_RESULTS_LABEL = 'No results found';
 
 export interface StatsTextOptions {
 	count: number;
 	time?: number;
-	resultsLabel?: string;
-	resultLabel?: string;
+	text?: string;
 	noResultsLabel?: string;
 	showProcessingTime?: boolean;
 }
@@ -17,7 +15,7 @@ const cleanLabel = ( value: string | undefined, fallback: string ): string => {
 	return '' === label ? fallback : label;
 };
 
-const formatNumber = ( value: number ): string =>
+export const formatStatsNumber = ( value: number ): string =>
 	new Intl.NumberFormat().format(
 		Number.isFinite( value ) ? Math.max( 0, value ) : 0
 	);
@@ -25,16 +23,15 @@ const formatNumber = ( value: number ): string =>
 /**
  * Build the text displayed by the stats widget.
  *
- * Shared by the editor preview and the frontend widget so both use the same
- * pluralisation and number formatting.
+ * The editable phrase is inserted between the result count and the optional
+ * processing time.
  *
- * @param options The result count, processing time and labels.
+ * @param options The result count, processing time and text settings.
  */
 export const getStatsText = ( {
 	count,
 	time = 0,
-	resultsLabel,
-	resultLabel,
+	text,
 	noResultsLabel,
 	showProcessingTime = true,
 }: StatsTextOptions ): string => {
@@ -44,17 +41,14 @@ export const getStatsText = ( {
 		return cleanLabel( noResultsLabel, DEFAULT_NO_RESULTS_LABEL );
 	}
 
-	const label =
-		1 === total
-			? cleanLabel( resultLabel, DEFAULT_RESULT_LABEL )
-			: cleanLabel( resultsLabel, DEFAULT_RESULTS_LABEL );
-	const text = `${ formatNumber( total ) } ${ label }`;
+	const phrase = cleanLabel( text, DEFAULT_STATS_TEXT );
+	const fullText = `${ formatStatsNumber( total ) } ${ phrase }`;
 
 	if ( ! showProcessingTime ) {
-		return text;
+		return fullText;
 	}
 
 	const milliseconds = Number.isFinite( time ) ? Math.max( 0, time ) : 0;
 
-	return `${ text } in ${ Math.round( milliseconds ) }ms`;
+	return `${ fullText } ${ Math.round( milliseconds ) }ms`;
 };

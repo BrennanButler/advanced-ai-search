@@ -11,16 +11,12 @@
         "results",
         "statistics"
     ],
-    "version": "1.0.4",
+    "version": "1.0.5",
     "textdomain": "intelligent-search",
     "attributes": {
-        "resultsLabel": {
+        "text": {
             "type": "string",
-            "default": "results found"
-        },
-        "resultLabel": {
-            "type": "string",
-            "default": "result found"
+            "default": "results found in"
         },
         "noResultsLabel": {
             "type": "string",

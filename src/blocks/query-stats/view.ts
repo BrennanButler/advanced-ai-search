@@ -6,12 +6,7 @@ import type { Search } from '../../frontend/search-widgets';
 import { getStatsText } from './stats-text';
 
 const statsWidget = ( node: HTMLElement, search: Search ) => {
-	const {
-		resultsLabel,
-		resultLabel,
-		noResultsLabel,
-		showProcessingTime,
-	} = node.dataset;
+	const { text, noResultsLabel, showProcessingTime } = node.dataset;
 
 	return stats( {
 		container: node,
@@ -20,8 +15,7 @@ const statsWidget = ( node: HTMLElement, search: Search ) => {
 				getStatsText( {
 					count: data.nbHits,
 					time: data.processingTimeMS,
-					resultsLabel,
-					resultLabel,
+					text,
 					noResultsLabel,
 					showProcessingTime: '0' !== showProcessingTime,
 				} ),

@@ -1,5 +1,6 @@
 import {
 	InspectorControls,
+	RichText,
 	useBlockProps,
 } from '@wordpress/block-editor';
 
@@ -18,16 +19,14 @@ import type { BlockEditProps } from '@wordpress/blocks';
 
 import {
 	DEFAULT_NO_RESULTS_LABEL,
-	DEFAULT_RESULT_LABEL,
-	DEFAULT_RESULTS_LABEL,
-	getStatsText,
+	DEFAULT_STATS_TEXT,
+	formatStatsNumber,
 } from './stats-text';
 
 import './index.scss';
 
 interface Attributes extends Record< string, unknown > {
-	resultsLabel?: string;
-	resultLabel?: string;
+	text?: string;
 	noResultsLabel?: string;
 	showProcessingTime?: boolean;
 }
@@ -49,12 +48,7 @@ type QueryStatsEditProps = BlockEditProps< Attributes > & {
 const PREVIEW_TIME_MS = 12;
 
 const Edit = ( {
-	attributes: {
-		resultsLabel,
-		resultLabel,
-		noResultsLabel,
-		showProcessingTime,
-	},
+	attributes: { text, noResultsLabel, showProcessingTime },
 	setAttributes,
 	context,
 }: QueryStatsEditProps ) => {
@@ -136,14 +130,23 @@ const Edit = ( {
 		return (
 			<div className="ais-Stats">
 				<span className="ais-Stats-text">
-					{ getStatsText( {
-						count: total,
-						time: PREVIEW_TIME_MS,
-						resultsLabel,
-						resultLabel,
-						noResultsLabel,
-						showProcessingTime: showProcessingTime ?? true,
-					} ) }
+					<span className="wp-block-intelligent-search-query-stats__count">
+						{ formatStatsNumber( total ) }
+					</span>{ ' ' }
+					<RichText
+						tagName="span"
+						className="wp-block-intelligent-search-query-stats__text"
+						value={ text ?? '' }
+						onChange={ ( value ) =>
+							setAttributes( { text: value } )
+						}
+						placeholder={ DEFAULT_STATS_TEXT }
+					/>{ ' ' }
+					{ ( showProcessingTime ?? true ) && (
+						<span className="wp-block-intelligent-search-query-stats__time">
+							{ PREVIEW_TIME_MS }ms
+						</span>
+					) }
 				</span>
 			</div>
 		);
@@ -153,27 +156,13 @@ const Edit = ( {
 		<>
 			<InspectorControls>
 				<PanelBody title="Statistics settings">
-					<TextControl
-						label="Results label"
-						help="Used when more than one result matches."
-						value={ resultsLabel ?? '' }
-						placeholder={ DEFAULT_RESULTS_LABEL }
-						onChange={ ( value ) =>
-							setAttributes( { resultsLabel: value } )
-						}
-					/>
-					<TextControl
-						label="Singular result label"
-						help="Used when exactly one result matches."
-						value={ resultLabel ?? '' }
-						placeholder={ DEFAULT_RESULT_LABEL }
-						onChange={ ( value ) =>
-							setAttributes( { resultLabel: value } )
-						}
-					/>
+					<p className="wp-block-intelligent-search-query-stats__hint">
+						Edit the text between the result count and the
+						processing time directly in the block.
+					</p>
 					<TextControl
 						label="No results label"
-						help="Used when the search returns no results."
+						help="Shown on the frontend when a search returns no results."
 						value={ noResultsLabel ?? '' }
 						placeholder={ DEFAULT_NO_RESULTS_LABEL }
 						onChange={ ( value ) =>
@@ -182,7 +171,7 @@ const Edit = ( {
 					/>
 					<ToggleControl
 						label="Show processing time"
-						help="Appends the time taken to run the search, for example “in 12ms”."
+						help="Appends the time taken to run the search after the text."
 						checked={ showProcessingTime ?? true }
 						onChange={ ( value ) =>
 							setAttributes( { showProcessingTime: value } )

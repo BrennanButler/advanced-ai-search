@@ -60,6 +60,28 @@ if ( ! function_exists( 'intelligent_search_get_collection_index_name' ) ) {
 	}
 }
 
+if ( ! function_exists( 'intelligent_search_get_menu_facet_attribute' ) ) {
+	/**
+	 * Resolve the Algolia facet attribute a flat menu should target.
+	 *
+	 * Hierarchy fields (categories) are stored as an object with `lvl0`,
+	 * `lvl1`… keys. A flat menu lists a single level, so it targets the top
+	 * level. Other field paths are returned unchanged.
+	 *
+	 * @param string $attribute The record field path chosen in the block.
+	 * @return string The facet attribute for the menu widget.
+	 */
+	function intelligent_search_get_menu_facet_attribute( $attribute ) {
+		$attribute = (string) $attribute;
+
+		if ( '' !== $attribute && str_ends_with( $attribute, '.hierarchy' ) ) {
+			return $attribute . '.lvl0';
+		}
+
+		return $attribute;
+	}
+}
+
 if ( ! function_exists( 'intelligent_search_render_inner_blocks' ) ) {
 	/**
 	 * Render a block's inner blocks.

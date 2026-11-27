@@ -188,6 +188,223 @@ class Collection_Controller {
 	}
 
 	/**
+	 * Return facet values for one collection attribute.
+	 *
+	 * The block editor uses this to preview a menu with the collection's real
+	 * values, without requiring the collection to be synced first. Values are
+	 * counted across a bounded scan of records, one count per record.
+	 */
+	public static function facets( WP_REST_Request $request ) {
+		$collection_id = (int) $request->get_param( 'collection_id' );
+		$attribute     = sanitize_text_field( (string) $request->get_param( 'attribute' ) );
+		$limit         = (int) $request->get_param( 'limit' );
+		$limit         = max( 1, min( 100, $limit > 0 ? $limit : 10 ) );
+		$scan_limit    = (int) $request->get_param( 'scan' );
+		$scan_limit    = max( 1, min( 1000, $scan_limit > 0 ? $scan_limit : 300 ) );
+
+		if ( '' === $attribute ) {
+			return new WP_Error(
+				'invalid_facet_attribute',
+				'Choose an attribute to list values for.',
+				array( 'status' => 400 )
+			);
+		}
+
+		global $wpdb;
+		$repository = new WP_Collection_Repository( $wpdb );
+		$collection = $repository->get_collection( $collection_id );
+
+		if ( ! $collection ) {
+			return new WP_Error(
+				'collection_not_found',
+				'The collection could not be found.',
+				array( 'status' => 404 )
+			);
+		}
+
+		$type        = $collection->get_type();
+		$is_facetable = false;
+
+		foreach ( $type->get_record_schema()->get_fields() as $field ) {
+			$path      = $field->get_path();
+			$is_child  = str_starts_with( $attribute, $path . '.' );
+
+			if ( ( $attribute === $path || $is_child ) && $field->is_filterable() ) {
+				$is_facetable = true;
+				break;
+			}
+		}
+
+		if ( ! $is_facetable ) {
+			return new WP_Error(
+				'invalid_facet_attribute',
+				'This field is not available for faceting in the collection.',
+				array( 'status' => 400 )
+			);
+		}
+
+		$settings     = $collection->get_settings();
+		$path         = explode( '.', $attribute );
+		$counts       = array();
+		$scanned      = 0;
+		$page         = 1;
+
+		try {
+			while ( $scanned < $scan_limit ) {
+				$per_page = min( 100, $scan_limit - $scanned );
+				$records  = $type->fetch_records( $settings, $page, $per_page );
+
+				if ( empty( $records ) ) {
+					break;
+				}
+
+				foreach ( $records as $record ) {
+					if ( ! is_object( $record ) || ! method_exists( $record, 'get_data' ) ) {
+						continue;
+					}
+
+					$values = self::read_attribute_values( $record->get_data(), $path );
+
+					// Count each record once per value, the way a facet count
+					// reports the number of matching records.
+					foreach ( array_unique( $values ) as $value ) {
+						$counts[ $value ] = isset( $counts[ $value ] ) ? $counts[ $value ] + 1 : 1;
+					}
+
+					++$scanned;
+				}
+
+				++$page;
+			}
+		} catch ( \Throwable $error ) {
+			return new WP_Error(
+				'collection_facets_failed',
+				$error->getMessage(),
+				array( 'status' => 500 )
+			);
+		}
+
+		$values = array();
+
+		foreach ( $counts as $value => $count ) {
+			$values[] = array(
+				'value' => (string) $value,
+				'label' => (string) $value,
+				'count' => (int) $count,
+			);
+		}
+
+		usort(
+			$values,
+			static function ( $left, $right ) {
+				if ( $left['count'] === $right['count'] ) {
+					return strcasecmp( $left['label'], $right['label'] );
+				}
+
+				return $right['count'] <=> $left['count'];
+			}
+		);
+
+		$total = count( $values );
+
+		return new WP_REST_Response(
+			array(
+				'data' => array(
+					'attribute' => $attribute,
+					'values'    => array_slice( $values, 0, $limit ),
+					'total'     => $total,
+					'scanned'   => $scanned,
+					'truncated' => $scanned >= $scan_limit,
+				),
+			),
+			200
+		);
+	}
+
+	/**
+	 * Read every scalar value at a record path.
+	 *
+	 * Record data is nested (arrays of objects, hierarchy objects), so a plain
+	 * array lookup is not enough. Lists are walked item by item and associative
+	 * objects are flattened to their scalar leaves.
+	 *
+	 * @param mixed    $data     Record data.
+	 * @param string[] $segments Remaining path segments.
+	 * @return string[] The scalar values found at the path.
+	 */
+	private static function read_attribute_values( $data, array $segments ): array {
+		if ( empty( $segments ) ) {
+			return self::flatten_scalar_values( $data );
+		}
+
+		if ( ! is_array( $data ) ) {
+			return array();
+		}
+
+		$segment = array_shift( $segments );
+
+		if ( array_key_exists( $segment, $data ) ) {
+			return self::read_attribute_values( $data[ $segment ], $segments );
+		}
+
+		// A list of records: apply the same segment to every item.
+		if ( self::is_numeric_list( $data ) ) {
+			$values = array();
+
+			foreach ( $data as $item ) {
+				$values = array_merge(
+					$values,
+					self::read_attribute_values( $item, array_merge( array( $segment ), $segments ) )
+				);
+			}
+
+			return $values;
+		}
+
+		return array();
+	}
+
+	/**
+	 * Flatten a value to the scalar strings it contains.
+	 *
+	 * @param mixed $value Any record value.
+	 * @return string[]
+	 */
+	private static function flatten_scalar_values( $value ): array {
+		if ( is_scalar( $value ) ) {
+			$value = (string) $value;
+
+			return '' === $value ? array() : array( $value );
+		}
+
+		if ( ! is_array( $value ) ) {
+			return array();
+		}
+
+		$values = array();
+
+		foreach ( $value as $item ) {
+			$values = array_merge( $values, self::flatten_scalar_values( $item ) );
+		}
+
+		return $values;
+	}
+
+	/**
+	 * Whether an array is a list (sequential numeric keys).
+	 *
+	 * @param array $value The array to check.
+	 * @return bool
+	 */
+	private static function is_numeric_list( array $value ): bool {
+		if ( array() === $value ) {
+			return true;
+		}
+
+		return array_keys( $value ) === range( 0, count( $value ) - 1 );
+	}
+
+	/**
 	 * Report whether a collection's data has been synced to the search
 	 * backend(s).
 	 */

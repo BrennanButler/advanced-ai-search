@@ -33,7 +33,13 @@ export const attachWidgets = ( root: Element, search: Search ) => {
 		const nodes = root.querySelectorAll( widget.widgetClass );
 
 		nodes.forEach( ( node ) => {
-			search.addWidgets( [ widget.widgetFunc( node, search ) ] );
+			const instance = widget.widgetFunc( node, search );
+
+			// A widget can decline to attach when its block is not configured
+			// yet, for example a menu without a facet attribute.
+			if ( instance ) {
+				search.addWidgets( [ instance ] );
+			}
 		} );
 	} );
 };

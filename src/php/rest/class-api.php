@@ -117,6 +117,40 @@ class Api {
 
 		register_rest_route(
 			'intelligent-search/v1',
+			'/collections/facets',
+			array(
+				'methods'             => WP_REST_Server::READABLE,
+				'callback'            => array( Collection_Controller::class, 'facets' ),
+				'permission_callback' => $manage_options,
+				'args'                => array(
+					'collection_id' => array(
+						'required' => true,
+						'type'     => 'integer',
+					),
+					'attribute'     => array(
+						'required' => true,
+						'type'     => 'string',
+					),
+					'limit'         => array(
+						'required' => false,
+						'type'     => 'integer',
+						'default'  => 10,
+						'minimum'  => 1,
+						'maximum'  => 100,
+					),
+					'scan'          => array(
+						'required' => false,
+						'type'     => 'integer',
+						'default'  => 300,
+						'minimum'  => 1,
+						'maximum'  => 1000,
+					),
+				),
+			)
+		);
+
+		register_rest_route(
+			'intelligent-search/v1',
 			'/collections/sample',
 			array(
 				'methods'             => WP_REST_Server::READABLE,

@@ -123,6 +123,57 @@ class Collection_Controller {
 	}
 
 	/**
+	 * Return one sample record for a collection.
+	 *
+	 * Used by the block editor so record blocks can preview real data using the
+	 * same record builder as the sync/index path.
+	 */
+	public static function sample( WP_REST_Request $request ) {
+		$collection_id = (int) $request->get_param( 'collection_id' );
+
+		global $wpdb;
+		$repository = new WP_Collection_Repository( $wpdb );
+		$collection = $repository->get_collection( $collection_id );
+
+		if ( ! $collection ) {
+			return new WP_Error(
+				'collection_not_found',
+				'The collection could not be found.',
+				array( 'status' => 404 )
+			);
+		}
+
+		try {
+			$records = $collection->get_type()->fetch_records(
+				$collection->get_settings(),
+				1,
+				1
+			);
+		} catch ( \Throwable $error ) {
+			return new WP_Error(
+				'collection_sample_failed',
+				$error->getMessage(),
+				array( 'status' => 500 )
+			);
+		}
+
+		$record = $records[0] ?? null;
+		$data   = is_object( $record ) && method_exists( $record, 'get_data' )
+			? $record->get_data()
+			: null;
+
+		return new WP_REST_Response(
+			array(
+				'data' => array(
+					'record'         => $data,
+					'block_mappings' => Collection_Service::get_block_mappings( $collection->get_type() ),
+				),
+			),
+			200
+		);
+	}
+
+	/**
 	 * Report whether a collection's data has been synced to the search
 	 * backend(s).
 	 */

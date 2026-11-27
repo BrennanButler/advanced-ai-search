@@ -29,4 +29,11 @@ interface Optional_Field_Provider_Integration_Interface extends Field_Provider_I
     public function get_data_source_key(): string;
 
     public function get_data_for_record( WP_Post $post ): array;
+
+    /**
+     * Map this integration's record fields to editor blocks.
+     *
+     * @return array<string, array{label:string, block:string, field:string, icon?:string}>
+     */
+    public function get_block_mappings(): array;
 }

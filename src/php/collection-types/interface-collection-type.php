@@ -35,6 +35,19 @@ interface Collection_Type_Interface {
 	 */
 	public function get_record_schema(): Record_Schema;
 
+	/**
+	 * Map record field paths to the blocks that render them.
+	 *
+	 * Each entry is keyed by a stable field key and contains:
+	 * - label: Human-readable field label.
+	 * - block: Block name to insert for this field.
+	 * - field: Record data path used by the block.
+	 * - icon:  Optional dashicon name for the block variation.
+	 *
+	 * @return array<string, array{label:string, block:string, field:string, icon?:string}>
+	 */
+	public function get_block_mappings(): array;
+
 	public function get_searchable_attributes(): array;
 
 	public function get_attributes_for_faceting(): array;

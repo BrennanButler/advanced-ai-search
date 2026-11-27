@@ -48,6 +48,37 @@ class Product_Collection_Type extends Abstract_Collection_Type {
 		);
 	}
 
+	/**
+	 * Product fields mapped to editor blocks.
+	 *
+	 * @return array<string, array{label:string, block:string, field:string, icon?:string}>
+	 */
+	public function get_block_mappings(): array {
+		return array_merge(
+			$this->get_common_block_mappings(),
+			array(
+				'price'         => array(
+					'label' => 'Price',
+					'block' => 'intelligent-search/record-text',
+					'field' => 'woo_pricing_service.price',
+					'icon'  => 'cart',
+				),
+				'regular_price' => array(
+					'label' => 'Regular price',
+					'block' => 'intelligent-search/record-text',
+					'field' => 'woo_pricing_service.regular_price',
+					'icon'  => 'cart',
+				),
+				'sale_price'    => array(
+					'label' => 'Sale price',
+					'block' => 'intelligent-search/record-text',
+					'field' => 'woo_pricing_service.sale_price',
+					'icon'  => 'cart',
+				),
+			)
+		);
+	}
+
 	public function get_settings_schema(): array {
 		return array();
 	}

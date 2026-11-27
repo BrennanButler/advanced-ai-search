@@ -25,5 +25,8 @@
         "file:./style-index.css"
     ],
     "render": "file:./render.php",
-    "attributes": {}
+    "attributes": {},
+    "usesContext": [
+        "intelligent-search/collection-id"
+    ]
 }

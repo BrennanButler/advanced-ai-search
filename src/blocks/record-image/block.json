@@ -24,10 +24,15 @@
         },
         "figCaption": {
             "type": "string"
+        },
+        "fieldLabel": {
+            "type": "string",
+            "default": "Image"
         }
     },
     "usesContext": [
-        "intelligent-search/collection-id"
+        "intelligent-search/collection-id",
+        "intelligent-search/record"
     ],
     "supports": {
         "spacing": {

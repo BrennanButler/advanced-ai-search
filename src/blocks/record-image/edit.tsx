@@ -1,11 +1,8 @@
 import {
-	InspectorControls,
 	RichText,
 	useBlockProps,
 	useInnerBlocksProps,
 } from '@wordpress/block-editor';
-
-import { PanelBody, TextControl } from '@wordpress/components';
 
 import type { BlockEditProps } from '@wordpress/blocks';
 
@@ -16,12 +13,35 @@ interface Attributes extends Record< string, unknown > {
 	field?: string;
 }
 
+interface RecordImageContext {
+	'intelligent-search/record'?: Record< string, unknown >;
+}
+
+type RecordImageEditProps = BlockEditProps< Attributes > & {
+	context?: RecordImageContext;
+};
+
 const BLOCK_TEMPLATE = [ [ 'core/paragraph' ] ] as [ string ][];
+
+const readPath = ( value: unknown, path?: string ): unknown => {
+	if ( ! path ) {
+		return undefined;
+	}
+
+	return path.split( '.' ).reduce< unknown >( ( current, key ) => {
+		if ( current && 'object' === typeof current ) {
+			return ( current as Record< string, unknown > )[ key ];
+		}
+
+		return undefined;
+	}, value );
+};
 
 const Edit = ( {
 	attributes: { figCaption, field },
 	setAttributes,
-}: BlockEditProps< Attributes > ) => {
+	context,
+}: RecordImageEditProps ) => {
 	const blockProps = useBlockProps();
 	const innerBlocksProps = useInnerBlocksProps(
 		{
@@ -30,23 +50,25 @@ const Edit = ( {
 		},
 		{ template: BLOCK_TEMPLATE }
 	);
+	const imageUrl = readPath(
+		context?.[ 'intelligent-search/record' ],
+		field
+	);
 
 	return (
-		<>
-			<InspectorControls>
-				<PanelBody title="Field">
-					<TextControl
-						label="Image field path"
-						help="The record image field to display, e.g. thumbnail_service.large."
-						value={ field ?? '' }
-						onChange={ ( value ) =>
-							setAttributes( { field: value } )
-						}
+		<div { ...blockProps }>
+			<figure className="wp-block-intelligent-search-record-image__figure">
+				{ imageUrl ? (
+					<img
+						src={ String( imageUrl ) }
+						alt=""
+						style={ {
+							maxWidth: '100%',
+							height: 'auto',
+							display: 'block',
+						} }
 					/>
-				</PanelBody>
-			</InspectorControls>
-			<div { ...blockProps }>
-				<figure className="wp-block-intelligent-search-record-image__figure">
+				) : (
 					<div
 						className="wp-block-intelligent-search-record-image__placeholder"
 						style={ {
@@ -59,23 +81,23 @@ const Edit = ( {
 							fontSize: '12px',
 						} }
 					>
-						{ field || 'Record image' }
+						Record image
 					</div>
-					<figcaption>
-						<RichText
-							tagName="span"
-							value={ figCaption ?? '' }
-							onChange={ ( value ) =>
-								setAttributes( { figCaption: value } )
-							}
-							placeholder="Image caption"
-						/>
-					</figcaption>
-				</figure>
+				) }
+				<figcaption>
+					<RichText
+						tagName="span"
+						value={ figCaption ?? '' }
+						onChange={ ( value ) =>
+							setAttributes( { figCaption: value } )
+						}
+						placeholder="Image caption"
+					/>
+				</figcaption>
+			</figure>
 
-				<div { ...innerBlocksProps } />
-			</div>
-		</>
+			<div { ...innerBlocksProps } />
+		</div>
 	);
 };
 

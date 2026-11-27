@@ -75,6 +75,46 @@ abstract class Abstract_Collection_Type implements Collection_Type_Interface {
 	}
 
 	/**
+	 * Block mappings shared by the built-in post-backed collection types.
+	 *
+	 * @return array<string, array{label:string, block:string, field:string, icon?:string}>
+	 */
+	protected function get_common_block_mappings(): array {
+		return array(
+			'title'   => array(
+				'label' => 'Title',
+				'block' => 'intelligent-search/record-text',
+				'field' => 'post_data_service.post_title',
+				'icon'  => 'text',
+			),
+			'excerpt' => array(
+				'label' => 'Excerpt',
+				'block' => 'intelligent-search/record-text',
+				'field' => 'post_data_service.excerpt',
+				'icon'  => 'text',
+			),
+			'author'  => array(
+				'label' => 'Author',
+				'block' => 'intelligent-search/record-text',
+				'field' => 'post_data_service.post_author_name',
+				'icon'  => 'admin-users',
+			),
+			'date'    => array(
+				'label' => 'Published date',
+				'block' => 'intelligent-search/record-text',
+				'field' => 'post_data_service.post_date',
+				'icon'  => 'calendar',
+			),
+			'image'   => array(
+				'label' => 'Image',
+				'block' => 'intelligent-search/record-image',
+				'field' => 'thumbnail_service.large',
+				'icon'  => 'format-image',
+			),
+		);
+	}
+
+	/**
 	 * The post type to query for a settings payload.
 	 *
 	 * Types that index a fixed post type (such as products) override this.

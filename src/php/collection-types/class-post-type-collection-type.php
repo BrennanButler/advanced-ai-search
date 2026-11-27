@@ -44,6 +44,15 @@ class Post_Type_Collection_Type extends Abstract_Collection_Type {
 		);
 	}
 
+	/**
+	 * Default blocks and field paths for post records.
+	 *
+	 * @return array<string, array{label:string, block:string, field:string, icon?:string}>
+	 */
+	public function get_block_mappings(): array {
+		return $this->get_common_block_mappings();
+	}
+
 	public function get_settings_schema(): array {
 		$registered_post_types = get_post_types( array(), 'objects' );
 

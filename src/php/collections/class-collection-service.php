@@ -142,6 +142,32 @@ class Collection_Service {
 	}
 
 	/**
+	 * Collect the block mappings for a collection type.
+	 *
+	 * Optional integrations can contribute mappings for their own fields.
+	 *
+	 * @param Collection_Type_Interface $type The collection type.
+	 * @return array<string, array{label:string, block:string, field:string, icon?:string}>
+	 */
+	public static function get_block_mappings( Collection_Type_Interface $type ): array {
+		$mappings = $type->get_block_mappings();
+
+		$integration_manager = IntelligentSearch::get_instance()->get_integration_manager();
+
+		foreach ( $integration_manager->get_optional_field_providers( $type->get_type_id() ) as $provider ) {
+			$mappings = array_merge( $mappings, (array) $provider->get_block_mappings() );
+		}
+
+		/**
+		 * Filter the block mappings for a collection type.
+		 *
+		 * @param array                     $mappings The field-to-block mappings.
+		 * @param Collection_Type_Interface $type     The collection type.
+		 */
+		return apply_filters( 'intelligent_search_block_mappings', $mappings, $type );
+	}
+
+	/**
 	 * Normalize and validate settings against the collection type's schema.
 	 *
 	 * Shared by collection creation and preview so both accept the same input.

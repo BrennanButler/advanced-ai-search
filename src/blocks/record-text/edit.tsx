@@ -1,9 +1,4 @@
-import {
-	InspectorControls,
-	useBlockProps,
-} from '@wordpress/block-editor';
-
-import { PanelBody, TextControl } from '@wordpress/components';
+import { useBlockProps } from '@wordpress/block-editor';
 
 import type { BlockEditProps } from '@wordpress/blocks';
 
@@ -13,29 +8,45 @@ interface Attributes extends Record< string, unknown > {
 	field?: string;
 }
 
+interface RecordTextContext {
+	'intelligent-search/record'?: Record< string, unknown >;
+}
+
+type RecordTextEditProps = BlockEditProps< Attributes > & {
+	context?: RecordTextContext;
+};
+
+const readPath = ( value: unknown, path?: string ): unknown => {
+	if ( ! path ) {
+		return undefined;
+	}
+
+	return path.split( '.' ).reduce< unknown >( ( current, key ) => {
+		if ( current && 'object' === typeof current ) {
+			return ( current as Record< string, unknown > )[ key ];
+		}
+
+		return undefined;
+	}, value );
+};
+
 const Edit = ( {
-	setAttributes,
 	attributes: { field },
-}: BlockEditProps< Attributes > ) => {
-	return (
-		<>
-			<InspectorControls>
-				<PanelBody title="Field">
-					<TextControl
-						label="Field path"
-						help="The record field to display, e.g. post_data_service.post_title."
-						value={ field ?? '' }
-						onChange={ ( value ) =>
-							setAttributes( { field: value } )
-						}
-					/>
-				</PanelBody>
-			</InspectorControls>
-			<div { ...useBlockProps() }>
-				{ field ? `{{${ field }}}` : 'Select a field to display.' }
-			</div>
-		</>
+	context,
+}: RecordTextEditProps ) => {
+	const recordValue = readPath(
+		context?.[ 'intelligent-search/record' ],
+		field
 	);
+	const preview = field
+		? undefined !== recordValue &&
+		  null !== recordValue &&
+		  '' !== recordValue
+			? String( recordValue )
+			: '—'
+		: 'Choose a record field variation.';
+
+	return <div { ...useBlockProps() }>{ preview }</div>;
 };
 
 export default Edit;

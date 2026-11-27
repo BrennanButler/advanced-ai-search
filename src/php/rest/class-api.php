@@ -117,6 +117,22 @@ class Api {
 
 		register_rest_route(
 			'intelligent-search/v1',
+			'/collections/sample',
+			array(
+				'methods'             => WP_REST_Server::READABLE,
+				'callback'            => array( Collection_Controller::class, 'sample' ),
+				'permission_callback' => $manage_options,
+				'args'                => array(
+					'collection_id' => array(
+						'required' => true,
+						'type'     => 'integer',
+					),
+				),
+			)
+		);
+
+		register_rest_route(
+			'intelligent-search/v1',
 			'/collections/preview',
 			array(
 				'methods'             => WP_REST_Server::CREATABLE,

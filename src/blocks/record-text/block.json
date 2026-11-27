@@ -21,14 +21,18 @@
         "field": {
             "type": "string",
             "default": "post_data_service.post_title"
+        },
+        "fieldLabel": {
+            "type": "string",
+            "default": "Title"
         }
     },
     "usesContext": [
-        "intelligent-search/collection-id"
+        "intelligent-search/collection-id",
+        "intelligent-search/record"
     ],
     "supports": {
-        "align": true,
-        "__experimentalLabel": "title"
+        "align": true
     },
     "editorScript": "file:./index.ts",
     "editorStyle": "file:./index.css",

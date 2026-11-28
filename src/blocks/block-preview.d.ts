@@ -1,5 +1,5 @@
-import type { Block } from '@wordpress/blocks';
-import type { HTMLAttributes, ReactNode } from 'react';
+import type { Block, BlockVariation } from '@wordpress/blocks';
+import type { HTMLAttributes, ReactElement, ReactNode } from 'react';
 
 declare module '@wordpress/block-editor' {
 	export interface UseBlockPreviewOptions {
@@ -15,4 +15,17 @@ declare module '@wordpress/block-editor' {
 	export function __experimentalUseBlockPreview(
 		options: UseBlockPreviewOptions
 	): BlockPreviewProps;
+
+	export interface BlockVariationPickerProps {
+		variations: BlockVariation[];
+		onSelect: ( variation?: BlockVariation ) => void;
+		icon?: string;
+		label?: string;
+		instructions?: string;
+		allowSkip?: boolean;
+	}
+
+	export function __experimentalBlockVariationPicker(
+		props: BlockVariationPickerProps
+	): ReactElement;
 }

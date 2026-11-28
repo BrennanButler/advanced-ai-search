@@ -106,6 +106,150 @@ if ( ! function_exists( 'intelligent_search_render_inner_blocks' ) ) {
 	}
 }
 
+if ( ! function_exists( 'intelligent_search_find_inner_block' ) ) {
+	/**
+	 * Find the first descendant block with a given name.
+	 *
+	 * @param WP_Block $block The block to search.
+	 * @param string   $name  The block name to find.
+	 * @return WP_Block|null
+	 */
+	function intelligent_search_find_inner_block( $block, $name ) {
+		if ( ! $block instanceof WP_Block ) {
+			return null;
+		}
+
+		foreach ( $block->inner_blocks as $inner_block ) {
+			if ( $name === $inner_block->name ) {
+				return $inner_block;
+			}
+
+			$found = intelligent_search_find_inner_block( $inner_block, $name );
+
+			if ( $found ) {
+				return $found;
+			}
+		}
+
+		return null;
+	}
+}
+
+if ( ! function_exists( 'intelligent_search_get_template_value' ) ) {
+	/**
+	 * Read a dot-separated value from a record template context.
+	 *
+	 * @param mixed  $data The template data.
+	 * @param string $path The dot-separated path.
+	 * @return mixed The value, or null when it does not exist.
+	 */
+	function intelligent_search_get_template_value( $data, $path ) {
+		$segments = explode( '.', (string) $path );
+		$value    = $data;
+
+		foreach ( $segments as $segment ) {
+			if ( ! is_array( $value ) || ! array_key_exists( $segment, $value ) ) {
+				return null;
+			}
+
+			$value = $value[ $segment ];
+		}
+
+		return $value;
+	}
+}
+
+if ( ! function_exists( 'intelligent_search_is_truthy_template_value' ) ) {
+	/**
+	 * Whether a value should render a Mustache section.
+	 *
+	 * @param mixed $value The value to check.
+	 * @return bool
+	 */
+	function intelligent_search_is_truthy_template_value( $value ) {
+		if ( null === $value || false === $value ) {
+			return false;
+		}
+
+		if ( is_string( $value ) ) {
+			return '' !== $value;
+		}
+
+		if ( is_array( $value ) ) {
+			return ! empty( $value );
+		}
+
+		if ( is_numeric( $value ) ) {
+			return 0 !== (int) $value;
+		}
+
+		return true;
+	}
+}
+
+if ( ! function_exists( 'intelligent_search_render_template' ) ) {
+	/**
+	 * Render the Mustache subset used by record block templates.
+	 *
+	 * Supports variables, triple-brace variables, sections and inverted
+	 * sections. This is used to server-render the first page of results for
+	 * infinite hits so crawlers and no-JavaScript visitors see real records.
+	 *
+	 * @param string $template The record template.
+	 * @param array  $data     The record data.
+	 * @return string
+	 */
+	function intelligent_search_render_template( $template, $data ) {
+		$section_pattern = '/\{\{([#^])\s*([A-Za-z0-9_.\-]+)\s*\}\}(.*?)\{\{\/\s*\2\s*\}\}/s';
+
+		while ( preg_match( $section_pattern, $template, $matches, PREG_OFFSET_CAPTURE ) ) {
+			$whole     = $matches[0][0];
+			$offset    = (int) $matches[0][1];
+			$kind      = $matches[1][0];
+			$path      = $matches[2][0];
+			$inner     = $matches[3][0];
+			$value     = intelligent_search_get_template_value( $data, $path );
+			$is_truthy = intelligent_search_is_truthy_template_value( $value );
+			$rendered  = '';
+
+			if ( '^' === $kind ) {
+				$rendered = $is_truthy ? '' : intelligent_search_render_template( $inner, $data );
+			} elseif ( $is_truthy ) {
+				if ( is_array( $value ) && isset( $value[0] ) ) {
+					foreach ( $value as $item ) {
+						$item_data = is_array( $item ) ? array_replace( $data, $item ) : $data;
+						$rendered .= intelligent_search_render_template( $inner, $item_data );
+					}
+				} else {
+					$rendered = intelligent_search_render_template( $inner, $data );
+				}
+			}
+
+			$template = substr_replace( $template, $rendered, $offset, strlen( $whole ) );
+		}
+
+		$template = preg_replace_callback(
+			'/\{\{\{\s*([A-Za-z0-9_.\-]+)\s*\}\}\}/',
+			static function ( $matches ) use ( $data ) {
+				$value = intelligent_search_get_template_value( $data, $matches[1] );
+
+				return is_scalar( $value ) ? (string) $value : '';
+			},
+			$template
+		);
+
+		return preg_replace_callback(
+			'/\{\{\s*([A-Za-z0-9_.\-]+)\s*\}\}/',
+			static function ( $matches ) use ( $data ) {
+				$value = intelligent_search_get_template_value( $data, $matches[1] );
+
+				return is_scalar( $value ) ? esc_html( (string) $value ) : '';
+			},
+			$template
+		);
+	}
+}
+
 if ( ! function_exists( 'intelligent_search_get_block_gap_css_value' ) ) {
 	/**
 	 * Resolve a block's spacing.blockGap value to a CSS value.

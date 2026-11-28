@@ -6,7 +6,8 @@
     "category": "text",
     "parent": [
         "intelligent-search/hits",
-        "intelligent-search/infinite-hits"
+        "intelligent-search/infinite-hits",
+        "intelligent-search/hit-template"
     ],
     "icon": "format-image",
     "description": "Displays the image for a record.",

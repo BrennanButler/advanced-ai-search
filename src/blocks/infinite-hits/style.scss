@@ -1,3 +1,47 @@
-.hi {
-    color:red;
+.wp-block-intelligent-search-infinite-hits {
+	.ais-InfiniteHits-list {
+		display: flex;
+		flex-direction: column;
+		gap: var(--intelligent-search-infinite-hits-gap, 1rem);
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.ais-InfiniteHits-item {
+		margin: 0;
+	}
+
+	// The visible trigger is either the editable core/button or the
+	// intersection sentinel. Keep the internal widget button for pagination
+	// state, but never show it.
+	.ais-InfiniteHits-loadMore {
+		display: none;
+	}
+
+	&__load-more {
+		margin-top: 1rem;
+	}
+
+	&__load-more .wp-block-button__link:disabled {
+		opacity: 0.45;
+		cursor: not-allowed;
+	}
+
+	&__sentinel {
+		width: 100%;
+		height: 1px;
+		pointer-events: none;
+	}
+
+	&__seo-link {
+		display: block;
+		color: inherit;
+		text-decoration: none;
+	}
+
+	&__seo-link:hover,
+	&__seo-link:focus {
+		text-decoration: underline;
+	}
 }

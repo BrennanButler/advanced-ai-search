@@ -1,0 +1,38 @@
+{
+    "$schema": "https://schemas.wp.org/trunk/block.json",
+    "apiVersion": 3,
+    "name": "intelligent-search/hits-controls",
+    "title": "Hits controls",
+    "category": "text",
+    "icon": "button",
+    "description": "Lays out result controls such as load more, pagination and previous/next buttons.",
+    "keywords": [
+        "search",
+        "results",
+        "controls",
+        "pagination"
+    ],
+    "version": "1.0.2",
+    "textdomain": "intelligent-search",
+    "attributes": {
+        "justification": {
+            "type": "string",
+            "default": "flex-start"
+        },
+        "lock": {
+            "type": "object"
+        }
+    },
+    "supports": {
+        "align": true,
+        "spacing": {
+            "margin": true,
+            "padding": true
+        }
+    },
+    "editorScript": "file:./index.ts",
+    "editorStyle": "file:./index.css",
+    "style": [
+        "file:./style-index.css"
+    ]
+}

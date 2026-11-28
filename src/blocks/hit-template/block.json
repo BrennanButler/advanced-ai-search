@@ -1,0 +1,31 @@
+{
+    "$schema": "https://schemas.wp.org/trunk/block.json",
+    "apiVersion": 3,
+    "name": "intelligent-search/hit-template",
+    "title": "Result template",
+    "category": "text",
+    "icon": "list-view",
+    "description": "Defines the markup used for each search result.",
+    "keywords": [
+        "search",
+        "result",
+        "template"
+    ],
+    "version": "1.0.1",
+    "textdomain": "intelligent-search",
+    "attributes": {
+        "lock": {
+            "type": "object"
+        }
+    },
+    "usesContext": [
+        "intelligent-search/collection-id"
+    ],
+    "supports": {
+        "inserter": false,
+        "html": false,
+        "reusable": false
+    },
+    "editorScript": "file:./index.ts",
+    "editorStyle": "file:./index.css"
+}

@@ -5,19 +5,37 @@
     "title": "Range input",
     "category": "text",
     "icon": "star",
-    "description": "Filters records by a numeric range using inputs.",
+    "description": "Filters records by a numeric range using min and max inputs.",
     "keywords": [
         "search",
         "filter",
-        "range"
+        "range",
+        "numeric"
     ],
-    "version": "1.0.3",
+    "version": "1.0.4",
     "textdomain": "intelligent-search",
     "attributes": {
-        "message": {
+        "attribute": {
             "type": "string",
-            "source": "html",
-            "selector": ".message"
+            "default": ""
+        },
+        "min": {
+            "type": "number"
+        },
+        "max": {
+            "type": "number"
+        },
+        "precision": {
+            "type": "number",
+            "default": 0
+        },
+        "separatorText": {
+            "type": "string",
+            "default": "to"
+        },
+        "submitText": {
+            "type": "string",
+            "default": "Go"
         }
     },
     "usesContext": [

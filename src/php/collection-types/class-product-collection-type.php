@@ -40,7 +40,7 @@ class Product_Collection_Type extends Abstract_Collection_Type {
 					new Field_Definition( 'post_data_service.comment_status', 'Comment status', 'string', false, true, false ),
 					new Field_Definition( 'categories_service.hierarchy', 'Categories', 'array', false, true, false ),
 					new Field_Definition( 'tags_service.name', 'Tags', 'array', false, true, false ),
-					new Field_Definition( 'reading_time_service.value', 'Reading time', 'number', false, false, true ),
+					new Field_Definition( 'reading_time_service.value', 'Reading time', 'number', false, true, true ),
 					new Field_Definition( 'woo_pricing_service.price', 'Price', 'number', false, true, true ),
 					new Field_Definition( 'woo_pricing_service.regular_price', 'Regular price', 'number', false, false, false ),
 					new Field_Definition( 'woo_pricing_service.sale_price', 'Sale price', 'number', false, false, false ),

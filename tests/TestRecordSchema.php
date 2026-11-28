@@ -23,6 +23,7 @@ class TestRecordSchema extends \WP_UnitTestCase {
 		$facets = $type->get_attributes_for_faceting();
 		$this->assertContains( 'categories_service.hierarchy', $facets );
 		$this->assertContains( 'tags_service.name', $facets );
+		$this->assertContains( 'reading_time_service.value', $facets );
 		$this->assertNotContains( 'post_data_service.post_title', $facets );
 	}
 

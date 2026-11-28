@@ -133,10 +133,19 @@ const infiniteHitsWidget = ( node: HTMLElement, search: Search ) => {
 		return false;
 	}
 
+	const itemTemplate = template.innerHTML;
+
+	// Remove the server-rendered fallback before InstantSearch renders into the
+	// same container, otherwise both lists remain in the DOM.
+	template.remove();
+	node.querySelectorAll( '[data-seo-results]' ).forEach( ( element ) =>
+		element.remove()
+	);
+
 	const widget = infiniteHits( {
 		container: node,
 		templates: {
-			item: template.innerHTML,
+			item: itemTemplate,
 		},
 	} );
 

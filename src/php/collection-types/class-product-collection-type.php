@@ -7,6 +7,7 @@
 
 namespace IntelligentSearch\CollectionTypes;
 
+use IntelligentSearch\Collections\Collection_Interface;
 use IntelligentSearch\Records\Field_Definition;
 use IntelligentSearch\Records\Product_Record_Builder;
 use IntelligentSearch\Records\Record_Schema;
@@ -81,6 +82,47 @@ class Product_Collection_Type extends Abstract_Collection_Type {
 				),
 			)
 		);
+	}
+
+	/**
+	 * Register WooCommerce product update hooks.
+	 *
+	 * Product data can change without a normal post save (price, stock, etc.),
+	 * so WooCommerce's product events are the source of truth here.
+	 *
+	 * @param Collection_Interface $collection The saved collection.
+	 * @param callable             $sync       function(int $object_id): void
+	 * @param callable             $remove     function(int $object_id): void
+	 */
+	public function register_update_hooks( Collection_Interface $collection, callable $sync, callable $remove ): void {
+		add_action(
+			'woocommerce_new_product',
+			static function ( $product_id ) use ( $sync ): void {
+				$sync( (int) $product_id );
+			},
+			10,
+			1
+		);
+
+		add_action(
+			'woocommerce_update_product',
+			static function ( $product_id ) use ( $sync ): void {
+				$sync( (int) $product_id );
+			},
+			10,
+			1
+		);
+
+		add_action(
+			'woocommerce_delete_product',
+			static function ( $product_id ) use ( $remove ): void {
+				$remove( (int) $product_id );
+			},
+			10,
+			1
+		);
+
+		$this->register_post_removal_hooks( 'product', $sync, $remove );
 	}
 
 	public function get_settings_schema(): array {

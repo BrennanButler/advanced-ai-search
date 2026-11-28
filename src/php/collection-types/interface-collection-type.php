@@ -12,6 +12,8 @@
 
 namespace IntelligentSearch\CollectionTypes;
 
+use IntelligentSearch\Collections\Collection_Interface;
+use IntelligentSearch\Records\Record_Builder_Interface;
 use IntelligentSearch\Records\Record_Schema;
 
 interface Collection_Type_Interface {
@@ -53,6 +55,39 @@ interface Collection_Type_Interface {
 	public function get_attributes_for_faceting(): array;
 
 	public function get_ranking(): array;
+
+	/**
+	 * Build one record for a source object ID.
+	 *
+	 * Returns null when the object no longer belongs in this collection, for
+	 * example because it was deleted or is no longer published.
+	 *
+	 * @param array $settings  The collection settings.
+	 * @param int   $object_id The source object ID.
+	 * @return Record_Builder_Interface|null
+	 */
+	public function build_record( array $settings, int $object_id ): ?Record_Builder_Interface;
+
+	/**
+	 * Resolve the search index object ID for a source object ID.
+	 *
+	 * @param array $settings  The collection settings.
+	 * @param int   $object_id The source object ID.
+	 * @return string
+	 */
+	public function get_object_id( array $settings, int $object_id ): string;
+
+	/**
+	 * Register WordPress hooks that keep a saved collection in sync.
+	 *
+	 * Collection types own the definition of what "changed" means for their
+	 * source content. The callbacks update or remove one record in Algolia.
+	 *
+	 * @param Collection_Interface $collection The saved collection.
+	 * @param callable             $sync       function(int $object_id): void
+	 * @param callable             $remove     function(int $object_id): void
+	 */
+	public function register_update_hooks( Collection_Interface $collection, callable $sync, callable $remove ): void;
 
 	/**
 	 * Fetch records for a given settings payload and page.

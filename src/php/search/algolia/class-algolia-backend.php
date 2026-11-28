@@ -80,8 +80,10 @@ class Algolia_Backend {
 	 * @param array         $records          Record documents, each with an objectID key.
 	 * @param callable|null $on_record_saved  Optional callback run after each record is
 	 *                                        stored, e.g. to report progress.
+	 * @param bool          $wait             Whether to wait for each Algolia task. Incremental
+	 *                                        single-record updates can skip the wait.
 	 */
-	public function save_records( string $index_name, array $records, ?callable $on_record_saved = null ): void {
+	public function save_records( string $index_name, array $records, ?callable $on_record_saved = null, bool $wait = true ): void {
 		foreach ( $records as $record ) {
 			if ( ! is_array( $record ) || empty( $record['objectID'] ) ) {
 				continue;
@@ -93,7 +95,7 @@ class Algolia_Backend {
 				$record
 			);
 
-			if ( isset( $response['taskID'] ) ) {
+			if ( $wait && isset( $response['taskID'] ) ) {
 				$this->client->waitForTask( $index_name, $response['taskID'] );
 			}
 
@@ -107,8 +109,9 @@ class Algolia_Backend {
 	 * Delete records from an index by object ID.
 	 *
 	 * @param array $object_ids The object IDs to delete.
+	 * @param bool  $wait       Whether to wait for the Algolia task.
 	 */
-	public function delete_records( string $index_name, array $object_ids ): void {
+	public function delete_records( string $index_name, array $object_ids, bool $wait = true ): void {
 		if ( empty( $object_ids ) ) {
 			return;
 		}
@@ -130,7 +133,7 @@ class Algolia_Backend {
 			)
 		);
 
-		if ( isset( $response['taskID'] ) ) {
+		if ( $wait && isset( $response['taskID'] ) ) {
 			$this->client->waitForTask( $index_name, $response['taskID'] );
 		}
 	}

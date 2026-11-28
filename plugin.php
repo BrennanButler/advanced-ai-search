@@ -22,6 +22,7 @@ define('PLUGIN_ABSPATH', __FILE__);
 
 use IntelligentSearch\Rest\Api;
 use IntelligentSearch\Integrations\Integration_Manager;
+use IntelligentSearch\Search\Collection_Updater;
 
 use IntelligentSearch\Collections\Storage\WP_Collection_Repository;
 
@@ -98,6 +99,8 @@ add_action('plugins_loaded', function () {
 
 	$intelligent_search = IntelligentSearch::get_instance();
 	$intelligent_search->init();
+
+	Collection_Updater::register();
 
 	Api::setup();
 }, 1);

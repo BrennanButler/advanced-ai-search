@@ -7,7 +7,9 @@
 
 namespace IntelligentSearch\CollectionTypes;
 
+use IntelligentSearch\Collections\Collection_Interface;
 use IntelligentSearch\Records\Field_Definition;
+use IntelligentSearch\Records\Record_Builder_Interface;
 use IntelligentSearch\Records\Record_Schema;
 
 /**
@@ -73,6 +75,141 @@ abstract class Abstract_Collection_Type implements Collection_Type_Interface {
 
 	public function get_attributes_for_faceting(): array {
 		return $this->get_record_schema()->get_facet_paths();
+	}
+
+	/**
+	 * Build a single record for a post-backed collection.
+	 *
+	 * @param array $settings  The collection settings.
+	 * @param int   $object_id The post ID.
+	 * @return Record_Builder_Interface|null
+	 */
+	public function build_record( array $settings, int $object_id ): ?Record_Builder_Interface {
+		$post      = get_post( $object_id );
+		$post_type = $this->get_post_type_for_settings( $settings );
+
+		if (
+			! $post instanceof \WP_Post ||
+			$post->post_type !== $post_type ||
+			'publish' !== $post->post_status
+		) {
+			return null;
+		}
+
+		$record_class          = $this->get_record_class();
+		$optional_data_sources = isset( $settings['optional_data_sources'] )
+			? (array) $settings['optional_data_sources']
+			: array();
+
+		return new $record_class(
+			array(
+				'post'                  => $post,
+				'post_type'             => $post_type,
+				'prefix'                => $this->get_record_prefix(),
+				'type_id'               => $this->get_type_id(),
+				'optional_data_sources' => $optional_data_sources,
+			)
+		);
+	}
+
+	/**
+	 * Resolve the search object ID for a post ID.
+	 *
+	 * @param array $settings  The collection settings.
+	 * @param int   $object_id The post ID.
+	 * @return string
+	 */
+	public function get_object_id( array $settings, int $object_id ): string {
+		$post_type = $this->get_post_type_for_settings( $settings );
+		$prefix    = $this->get_record_prefix();
+
+		return (string) apply_filters(
+			"intelligent_search_posttype_record_{$post_type}_objectid",
+			$prefix ? "{$prefix}{$object_id}" : "{$post_type}_{$object_id}",
+			array( $post_type, $object_id )
+		);
+	}
+
+	/**
+	 * Register hooks that keep a post-backed collection in sync.
+	 *
+	 * @param Collection_Interface $collection The saved collection.
+	 * @param callable             $sync       function(int $object_id): void
+	 * @param callable             $remove     function(int $object_id): void
+	 */
+	public function register_update_hooks( Collection_Interface $collection, callable $sync, callable $remove ): void {
+		$post_type = $this->get_post_type_for_settings( $collection->get_settings() );
+
+		add_action(
+			'wp_after_insert_post',
+			static function ( $post_id, $post = null ) use ( $post_type, $sync ): void {
+				if ( wp_is_post_autosave( $post_id ) || wp_is_post_revision( $post_id ) ) {
+					return;
+				}
+
+				if ( ! $post instanceof \WP_Post ) {
+					$post = get_post( $post_id );
+				}
+
+				if ( ! $post instanceof \WP_Post || $post->post_type !== $post_type ) {
+					return;
+				}
+
+				$sync( (int) $post_id );
+			},
+			10,
+			2
+		);
+
+		$this->register_post_removal_hooks( $post_type, $sync, $remove );
+	}
+
+	/**
+	 * Register deletion and trash hooks for a post type.
+	 *
+	 * @param string   $post_type The post type.
+	 * @param callable $sync      function(int $object_id): void
+	 * @param callable $remove    function(int $object_id): void
+	 */
+	protected function register_post_removal_hooks( string $post_type, callable $sync, callable $remove ): void {
+		add_action(
+			'deleted_post',
+			static function ( $post_id, $post = null ) use ( $post_type, $remove ): void {
+				if ( $post instanceof \WP_Post && $post->post_type !== $post_type ) {
+					return;
+				}
+
+				$remove( (int) $post_id );
+			},
+			10,
+			2
+		);
+
+		add_action(
+			'trashed_post',
+			static function ( $post_id ) use ( $post_type, $remove ): void {
+				$post = get_post( $post_id );
+
+				if ( $post instanceof \WP_Post && $post->post_type === $post_type ) {
+					$remove( (int) $post_id );
+				}
+			},
+			10,
+			1
+		);
+
+		add_action(
+			'untrashed_post',
+			static function ( $post_id ) use ( $post_type, $sync ): void {
+				$post = get_post( $post_id );
+
+				if ( $post instanceof \WP_Post && $post->post_type === $post_type ) {
+					$sync( (int) $post_id );
+				}
+			},
+			10,
+			1
+		);
 	}
 
 	/**

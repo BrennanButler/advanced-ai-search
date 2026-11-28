@@ -10,7 +10,9 @@ latest WordPress APIs (blocks, DataViews/DataForm, script modules).
   table via `WP_Collection_Repository`.
 - **Collection type** (`src/php/collection-types`): reusable behavior for a kind of
   content — `Post_Type_Collection_Type` and `Product_Collection_Type`. Each type
-  supplies a settings schema and a `fetch_records()` implementation.
+  supplies a settings schema, a `fetch_records()` implementation and the
+  `register_update_hooks()` definition that keeps its Algolia index in sync when
+  source content changes.
 - **Record builder** (`src/php/records`): turns a single source object (a post or
   product) into a record document via instance-local field providers.
 - **Field provider** (`src/php/integrations` + `src/php/records/data-source`): a

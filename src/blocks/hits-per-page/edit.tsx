@@ -5,9 +5,16 @@ import {
 
 import {
 	Button,
+	Notice,
 	PanelBody,
 	RadioControl,
+	SelectControl,
 	TextControl,
+	__experimentalDivider as Divider,
+	__experimentalHStack as HStack,
+	__experimentalHeading as Heading,
+	__experimentalNumberControl as NumberControl,
+	__experimentalVStack as VStack,
 } from '@wordpress/components';
 
 import { useMemo, useState } from '@wordpress/element';
@@ -20,8 +27,6 @@ import {
 	normaliseHitsPerPageItems,
 } from './hits-per-page-items';
 import type { HitsPerPageItem } from './hits-per-page-items';
-
-import './index.scss';
 
 interface Attributes extends Record< string, unknown > {
 	items?: unknown;
@@ -136,56 +141,50 @@ const Edit = ( {
 	const renderPreview = () => {
 		if ( ! items.length ) {
 			return (
-				<p className="wp-block-intelligent-search-hits-per-page__state">
+				<Notice status="info" isDismissible={ false }>
 					Add at least one page size.
-				</p>
+				</Notice>
 			);
 		}
 
 		if ( ! runtimeItems.length ) {
 			return (
-				<p className="wp-block-intelligent-search-hits-per-page__state">
+				<Notice status="warning" isDismissible={ false }>
 					Add a valid page size greater than zero.
-				</p>
+				</Notice>
 			);
 		}
 
 		return (
-			<div className="ais-HitsPerPage">
-				<select
-					className="ais-HitsPerPage-select"
-					value={ previewValue }
-					aria-label="Results per page"
-					onChange={ ( event ) =>
-						setSelectedValue( event.target.value )
-					}
-				>
-					{ runtimeItems.map( ( item ) => (
-						<option key={ item.value } value={ item.value }>
-							{ item.label }
-						</option>
-					) ) }
-				</select>
-			</div>
+			<SelectControl
+				label="Results per page"
+				value={ previewValue }
+				options={ runtimeItems.map( ( item ) => ( {
+					label: item.label,
+					value: String( item.value ),
+				} ) ) }
+				onChange={ setSelectedValue }
+				__next40pxDefaultSize
+			/>
 		);
 	};
 
 	return (
 		<>
 			<InspectorControls>
-				<PanelBody title="Hits per page settings">
-					<div className="wp-block-intelligent-search-hits-per-page__options">
-						<p className="wp-block-intelligent-search-hits-per-page__options-title">
-							Page sizes
-						</p>
+				<PanelBody title="Page sizes">
+					<VStack spacing={ 4 }>
 						{ items.map( ( item, index ) => (
-							<div
-								key={ index }
-								className="wp-block-intelligent-search-hits-per-page__option"
-							>
-								<div className="wp-block-intelligent-search-hits-per-page__option-header">
-									<strong>Option { index + 1 }</strong>
+							<VStack key={ index } spacing={ 2 }>
+								<HStack
+									justify="space-between"
+									alignment="center"
+								>
+									<Heading level={ 6 }>
+										Option { index + 1 }
+									</Heading>
 									<Button
+										size="small"
 										isDestructive
 										icon="trash"
 										label="Remove option"
@@ -195,7 +194,7 @@ const Edit = ( {
 											handleRemoveItem( index )
 										}
 									/>
-								</div>
+								</HStack>
 								<TextControl
 									label="Label"
 									value={ item.label ?? '' }
@@ -209,26 +208,27 @@ const Edit = ( {
 										} )
 									}
 								/>
-								<TextControl
+								<NumberControl
 									label="Hits per page"
-									type="number"
-									value={
-										undefined === item.value
-											? ''
-											: String( item.value )
-									}
 									min={ 1 }
+									value={ item.value ?? '' }
 									onChange={ ( value ) =>
 										handleItemChange( index, {
 											value:
-												'' === value.trim()
+												undefined === value ||
+												'' === value
 													? undefined
 													: Number( value ),
 										} )
 									}
 								/>
-							</div>
+							</VStack>
 						) ) }
+					</VStack>
+
+					<Divider />
+
+					<VStack spacing={ 3 }>
 						{ items.length > 1 && (
 							<RadioControl
 								label="Default option"
@@ -243,6 +243,7 @@ const Edit = ( {
 								onChange={ handleDefaultChange }
 							/>
 						) }
+
 						<Button
 							variant="secondary"
 							icon="plus"
@@ -250,17 +251,18 @@ const Edit = ( {
 						>
 							Add option
 						</Button>
+
 						{ hasInvalidValues && (
-							<p className="wp-block-intelligent-search-hits-per-page__hint">
+							<Notice status="warning" isDismissible={ false }>
 								Page sizes must be greater than zero.
-							</p>
+							</Notice>
 						) }
 						{ hasDuplicates && (
-							<p className="wp-block-intelligent-search-hits-per-page__hint">
+							<Notice status="warning" isDismissible={ false }>
 								Page sizes should be unique.
-							</p>
+							</Notice>
 						) }
-					</div>
+					</VStack>
 				</PanelBody>
 			</InspectorControls>
 

@@ -9,15 +9,43 @@
     "keywords": [
         "search",
         "filter",
-        "refinements"
+        "refinements",
+        "facet"
     ],
-    "version": "1.0.3",
+    "version": "1.0.4",
     "textdomain": "intelligent-search",
     "attributes": {
-        "message": {
+        "attribute": {
             "type": "string",
-            "source": "html",
-            "selector": ".message"
+            "default": ""
+        },
+        "limit": {
+            "type": "number",
+            "default": 10
+        },
+        "showMore": {
+            "type": "boolean",
+            "default": false
+        },
+        "showMoreLimit": {
+            "type": "number",
+            "default": 20
+        },
+        "searchable": {
+            "type": "boolean",
+            "default": false
+        },
+        "searchablePlaceholder": {
+            "type": "string",
+            "default": "Search..."
+        },
+        "sortBy": {
+            "type": "string",
+            "default": "count"
+        },
+        "operator": {
+            "type": "string",
+            "default": "or"
         }
     },
     "usesContext": [

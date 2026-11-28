@@ -5,19 +5,30 @@
     "title": "Toggle refinement",
     "category": "text",
     "icon": "star",
-    "description": "Toggles a refinement on or off.",
+    "description": "Toggles a single refinement on or off.",
     "keywords": [
         "search",
         "filter",
         "toggle"
     ],
-    "version": "1.0.3",
+    "version": "1.0.4",
     "textdomain": "intelligent-search",
     "attributes": {
-        "message": {
+        "attribute": {
             "type": "string",
-            "source": "html",
-            "selector": ".message"
+            "default": ""
+        },
+        "on": {
+            "type": "string",
+            "default": ""
+        },
+        "off": {
+            "type": "string",
+            "default": ""
+        },
+        "label": {
+            "type": "string",
+            "default": ""
         }
     },
     "usesContext": [

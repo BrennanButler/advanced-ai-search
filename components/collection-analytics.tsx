@@ -6,8 +6,6 @@ import {
 	CardBody,
 	CardHeader,
 	Notice,
-	SelectControl,
-	Spinner,
 	__experimentalGrid as Grid,
 	__experimentalHStack as HStack,
 	__experimentalHeading as Heading,
@@ -16,6 +14,8 @@ import {
 } from '@wordpress/components';
 
 import { useCallback, useEffect, useState } from '@wordpress/element';
+
+import { SelectControl, Skeleton } from '@wordpress/ui';
 
 interface TopSearch {
 	search: string;
@@ -65,6 +65,44 @@ const formatPercent = ( value: number ): string =>
 
 const formatSearch = ( value: string ): string =>
 	'' === value.trim() ? '(empty search)' : value;
+
+const PERIOD_ITEMS = [
+	{ label: '7 days', value: '7' },
+	{ label: '28 days', value: '28' },
+	{ label: '90 days', value: '90' },
+];
+
+const MetricSkeleton = () => (
+	<Card>
+		<CardBody>
+			<Skeleton style={ { height: 12, width: '45%' } } />
+			<Skeleton
+				style={ { height: 28, width: '65%', marginTop: '8px' } }
+			/>
+		</CardBody>
+	</Card>
+);
+
+const ListSkeleton = () => (
+	<Card>
+		<CardHeader>
+			<Skeleton style={ { height: 18, width: '40%' } } />
+		</CardHeader>
+		<CardBody>
+			<VStack spacing={ 2 }>
+				{ [ 0, 1, 2, 3, 4 ].map( ( index ) => (
+					<Skeleton
+						key={ index }
+						style={ {
+							height: 14,
+							width: `${ 90 - index * 8 }%`,
+						} }
+					/>
+				) ) }
+			</VStack>
+		</CardBody>
+	</Card>
+);
 
 const MetricCard = ( {
 	label,
@@ -169,6 +207,10 @@ export const CollectionAnalytics = ( {
 	}, [ loadAnalytics ] );
 
 	const notice = errorMessage || ( data && ! data.available ? data.error : '' );
+	const periodValue = 28 === days ? '28' : 90 === days ? '90' : '7';
+	const selectedPeriod =
+		PERIOD_ITEMS.find( ( item ) => item.value === periodValue ) ??
+		PERIOD_ITEMS[ 0 ];
 
 	return (
 		<section
@@ -177,50 +219,40 @@ export const CollectionAnalytics = ( {
 			<VStack spacing={ 3 }>
 				<HStack
 					justify="space-between"
-					alignment="flex-end"
+					alignment="center"
 					spacing={ 3 }
 				>
-					<VStack spacing={ 1 }>
-						<Heading
-							level={ 2 }
-							id={ `collection-analytics-${ collectionId }` }
-							style={ { margin: 0 } }
-						>
-							Analytics
-						</Heading>
-						{ data?.period && (
-							<Text variant="muted" size="small">
-								{ data.period.start } to { data.period.end }
-							</Text>
-						) }
-					</VStack>
+					<Heading
+						level={ 2 }
+						id={ `collection-analytics-${ collectionId }` }
+						style={ { margin: 0 } }
+					>
+						Analytics
+					</Heading>
 					<SelectControl
 						label="Time period"
 						hideLabelFromVision
-						value={
-							28 === days ? '28' : 90 === days ? '90' : '7'
+						size="compact"
+						value={ selectedPeriod }
+						items={ PERIOD_ITEMS }
+						onValueChange={ ( item ) =>
+							setDays( Number( item?.value ) || 7 )
 						}
-						options={ [
-							{ label: 'Last 7 days', value: '7' },
-							{ label: 'Last 28 days', value: '28' },
-							{ label: 'Last 90 days', value: '90' },
-						] }
-						onChange={ ( value ) =>
-							setDays( Number( value ) || 7 )
-						}
-						__next40pxDefaultSize
 					/>
 				</HStack>
 
 				{ isLoading && (
-					<Card>
-						<CardBody>
-							<HStack alignment="center" spacing={ 2 }>
-								<Spinner />
-								<Text variant="muted">Loading analytics…</Text>
-							</HStack>
-						</CardBody>
-					</Card>
+					<VStack spacing={ 3 }>
+						<Grid columns={ 2 } gap={ 3 }>
+							{ [ 0, 1, 2, 3 ].map( ( index ) => (
+								<MetricSkeleton key={ index } />
+							) ) }
+						</Grid>
+						<Grid columns={ 2 } gap={ 3 }>
+							<ListSkeleton />
+							<ListSkeleton />
+						</Grid>
+					</VStack>
 				) }
 
 				{ ! isLoading && notice !== '' && (

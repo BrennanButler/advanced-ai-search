@@ -1,7 +1,8 @@
 import { DataForm } from '@wordpress/dataviews';
 import type { Field } from '@wordpress/dataviews';
 import apiFetch from '@wordpress/api-fetch';
-import { Button, Spinner } from '@wordpress/components';
+import { Button } from '@wordpress/components';
+import { Skeleton } from '@wordpress/ui';
 import { useEffect, useState } from '@wordpress/element';
 
 import { AdminPanel, AdminShell } from '../../components/admin-shell';
@@ -150,17 +151,27 @@ export const stage = () => {
 			>
 				<AdminPanel>
 					<div
-						className="intelligent-search-loading"
-						style={ {
-							display: 'flex',
-							alignItems: 'center',
-							justifyContent: 'center',
-							gap: '8px',
-							padding: '48px',
-						} }
+						role="status"
+						aria-label="Loading settings"
+						style={ { padding: '32px', maxWidth: '720px' } }
 					>
-						<Spinner />
-						<span>Loading settings…</span>
+						{ [ 0, 1, 2, 3, 4, 5 ].map( ( index ) => (
+							<div
+								key={ index }
+								style={ { marginBottom: '20px' } }
+							>
+								<Skeleton
+									style={ {
+										height: 12,
+										width: '25%',
+										marginBottom: '8px',
+									} }
+								/>
+								<Skeleton
+									style={ { height: 36, width: '100%' } }
+								/>
+							</div>
+						) ) }
 					</div>
 				</AdminPanel>
 			</AdminShell>

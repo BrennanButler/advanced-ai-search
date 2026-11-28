@@ -7,12 +7,12 @@ import {
 	Dropdown,
 	Icon,
 	SelectControl,
-	Spinner,
 	TextControl,
 	Tooltip,
 } from '@wordpress/components';
 import { useEffect, useId, useMemo, useState } from '@wordpress/element';
 import { check, chevronDown } from '@wordpress/icons';
+import { Skeleton } from '@wordpress/ui';
 import type { KeyboardEvent as ReactKeyboardEvent } from 'react';
 
 import DataPreview from './DataPreview';
@@ -702,17 +702,39 @@ export const NewCollectionWizard = ( {
 	if ( isLoading ) {
 		return (
 			<div
-				className="intelligent-search-loading"
-				style={ {
-					display: 'flex',
-					alignItems: 'center',
-					justifyContent: 'center',
-					gap: '8px',
-					padding: '48px',
-				} }
+				role="status"
+				aria-label="Loading collection types"
+				style={ { padding: '48px 0', maxWidth: '720px' } }
 			>
-				<Spinner />
-				<span>Loading collection types…</span>
+				<Skeleton
+					style={ {
+						height: 20,
+						width: '40%',
+						marginBottom: '12px',
+					} }
+				/>
+				<Skeleton
+					style={ {
+						height: 14,
+						width: '80%',
+						marginBottom: '24px',
+					} }
+				/>
+				<Skeleton
+					style={ {
+						height: 44,
+						width: '100%',
+						marginBottom: '12px',
+					} }
+				/>
+				<Skeleton
+					style={ {
+						height: 44,
+						width: '100%',
+						marginBottom: '12px',
+					} }
+				/>
+				<Skeleton style={ { height: 44, width: '60%' } } />
 			</div>
 		);
 	}

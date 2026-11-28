@@ -1,5 +1,6 @@
-import { Button, FormToggle, Spinner } from '@wordpress/components';
+import { Button, FormToggle } from '@wordpress/components';
 import { useMemo, useState } from '@wordpress/element';
+import { Skeleton } from '@wordpress/ui';
 import type { ReactNode } from 'react';
 
 import { PreviewIcon } from './preview-icons';
@@ -1379,21 +1380,11 @@ const AdvancedRecord = ( { record, index, title }: AdvancedRecordProps ) => {
 };
 
 const LoadingState = () => (
-	<>
-		<div
-			role="status"
-			style={ {
-				display: 'flex',
-				alignItems: 'center',
-				gap: '8px',
-				margin: '16px 0 12px',
-				fontSize: '12.5px',
-				color: MUTED_COLOR,
-			} }
-		>
-			<Spinner />
-			<span>Loading sample records…</span>
-		</div>
+	<div
+		role="status"
+		aria-label="Loading sample records"
+		style={ { margin: '16px 0 12px' } }
+	>
 		{ [ 0, 1 ].map( ( index ) => (
 			<div
 				key={ index }
@@ -1407,38 +1398,35 @@ const LoadingState = () => (
 				} }
 			>
 				<div style={ { display: 'flex', gap: '12px' } }>
-					<div
+					<Skeleton
 						style={ {
 							width: '64px',
 							height: '64px',
 							borderRadius: '8px',
-							background: SUBTLE_SURFACE,
 							flexShrink: 0,
 						} }
 					/>
 					<div style={ { flex: 1 } }>
-						<div
+						<Skeleton
 							style={ {
 								height: '12px',
 								width: '80%',
 								borderRadius: '4px',
-								background: SUBTLE_SURFACE,
 								marginBottom: '10px',
 							} }
 						/>
-						<div
+						<Skeleton
 							style={ {
 								height: '10px',
 								width: '50%',
 								borderRadius: '4px',
-								background: SUBTLE_SURFACE,
 							} }
 						/>
 					</div>
 				</div>
 			</div>
 		) ) }
-	</>
+	</div>
 );
 
 const EmptyState = () => (

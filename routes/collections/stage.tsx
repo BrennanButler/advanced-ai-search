@@ -1,5 +1,19 @@
 import apiFetch from '@wordpress/api-fetch';
-import { Button, Spinner } from '@wordpress/components';
+import {
+	Button,
+	DropdownMenu,
+	Notice,
+	Snackbar,
+} from '@wordpress/components';
+import { chartBar, close, moreVertical, settings } from '@wordpress/icons';
+import {
+	Icon,
+	Progress,
+	Skeleton,
+	Stack,
+	Tabs,
+	Tooltip,
+} from '@wordpress/ui';
 import { DataViews, filterSortAndPaginate } from '@wordpress/dataviews';
 import { useEffect, useMemo, useRef, useState } from '@wordpress/element';
 import type { Field, View } from '@wordpress/dataviews';
@@ -8,7 +22,6 @@ import type { KeyboardEvent as ReactKeyboardEvent } from 'react';
 import { CollectionAnalytics } from '../../components/collection-analytics';
 import SettingsSummary from '../../components/settings-summary';
 import type { CollectionSetting } from '../../components/settings-summary';
-import SyncStatus from '../../components/sync-status';
 import { NewCollectionWizard } from '../../components/new-collection-wizard';
 import {
 	ADMIN_SIDEBAR_MUTED,
@@ -46,6 +59,28 @@ const initialView: View = {
 
 const typeIcon = ( typeId: string ): PreviewIconName =>
 	'product' === typeId ? 'cart' : 'record';
+
+const CollectionsSkeleton = () => (
+	<div role="status" aria-label="Loading collections" style={ { padding: '24px' } }>
+		{ [ 0, 1, 2, 3 ].map( ( index ) => (
+			<div
+				key={ index }
+				style={ {
+					display: 'flex',
+					alignItems: 'center',
+					gap: '24px',
+					padding: '14px 0',
+					borderBottom: '1px solid #f0f0f0',
+				} }
+			>
+				<Skeleton style={ { height: 16, width: '32%' } } />
+				<Skeleton style={ { height: 16, width: '18%' } } />
+				<Skeleton style={ { height: 16, width: '12%' } } />
+				<Skeleton style={ { height: 16, width: '20%' } } />
+			</div>
+		) ) }
+	</div>
+);
 
 const formatCount = ( value?: number | null ): string =>
 	'number' === typeof value
@@ -107,12 +142,20 @@ export const stage = () => {
 	const [ isDetailClosing, setIsDetailClosing ] = useState( false );
 	const closeTimeout = useRef< number | null >( null );
 	const detailPanelRef = useRef< HTMLDivElement >( null );
+	const resyncIntervalRef = useRef< number | null >( null );
 	const lastOpenedIdRef = useRef< number | null >( null );
 	const [ isLoading, setIsLoading ] = useState( true );
 	const [ errorMessage, setErrorMessage ] = useState( '' );
 	const [ view, setView ] = useState< View >( initialView );
 	const [ isCreating, setIsCreating ] = useState( false );
 	const [ reloadToken, setReloadToken ] = useState( 0 );
+	const [ isResyncing, setIsResyncing ] = useState( false );
+	const [ snackbarMessage, setSnackbarMessage ] = useState( '' );
+	const [ syncProgress, setSyncProgress ] = useState< {
+		indexed: number;
+		total: number;
+		phase: string;
+	} | null >( null );
 
 	const selectedCollection =
 		selectedCollectionId !== null
@@ -127,6 +170,10 @@ export const stage = () => {
 			if ( closeTimeout.current !== null ) {
 				window.clearTimeout( closeTimeout.current );
 			}
+
+			if ( resyncIntervalRef.current !== null ) {
+				window.clearInterval( resyncIntervalRef.current );
+			}
 		},
 		[]
 	);
@@ -140,6 +187,8 @@ export const stage = () => {
 		lastOpenedIdRef.current = collectionId;
 		setIsDetailClosing( false );
 		setSelectedCollectionId( collectionId );
+		setSnackbarMessage( '' );
+		setSyncProgress( null );
 	};
 
 	const closeDetail = () => {
@@ -161,6 +210,85 @@ export const stage = () => {
 			setIsDetailClosing( false );
 			closeTimeout.current = null;
 		}, 220 );
+	};
+
+	const handleResync = () => {
+		if ( ! selectedCollection || isResyncing ) {
+			return;
+		}
+
+		const collectionId = selectedCollection.id;
+
+		setIsResyncing( true );
+		setSnackbarMessage( 'Resyncing collection…' );
+		setSyncProgress( { indexed: 0, total: 0, phase: 'preparing' } );
+
+		if ( resyncIntervalRef.current !== null ) {
+			window.clearInterval( resyncIntervalRef.current );
+		}
+
+		const pollProgress = () => {
+			apiFetch< {
+				data?: {
+					sync_progress?: {
+						state?: string;
+						indexed?: number;
+						total?: number;
+						phase?: string;
+					};
+				};
+			} >( {
+				path: `/intelligent-search/v1/collections/index-status?collection_id=${ collectionId }`,
+			} )
+				.then( ( response ) => {
+					const progress = response.data?.sync_progress;
+
+					// Ignore the previous completed run until this request has
+					// actually started a new one.
+					if ( progress && 'running' === progress.state ) {
+						setSyncProgress( {
+							indexed: progress.indexed ?? 0,
+							total: progress.total ?? 0,
+							phase: progress.phase ?? '',
+						} );
+					}
+				} )
+				.catch( () => {
+					// Progress polling is best-effort; the sync request itself
+					// reports success or failure.
+				} );
+		};
+
+		pollProgress();
+		resyncIntervalRef.current = window.setInterval( pollProgress, 1200 );
+
+		apiFetch< { data?: { indexed?: number } } >( {
+			path: '/intelligent-search/v1/collections/sync',
+			method: 'POST',
+			data: { collection_id: collectionId },
+		} )
+			.then( ( response ) => {
+				const indexed = response.data?.indexed ?? 0;
+
+				setSnackbarMessage( `Resynced ${ indexed } records.` );
+				setReloadToken( ( token ) => token + 1 );
+			} )
+			.catch( ( error: unknown ) => {
+				setSnackbarMessage(
+					error instanceof Error
+						? error.message
+						: 'Unable to resync the collection.'
+				);
+			} )
+			.finally( () => {
+				if ( resyncIntervalRef.current !== null ) {
+					window.clearInterval( resyncIntervalRef.current );
+					resyncIntervalRef.current = null;
+				}
+
+				setIsResyncing( false );
+				setSyncProgress( null );
+			} );
 	};
 
 	const selectType = ( typeId: string | null ) => {
@@ -393,6 +521,40 @@ export const stage = () => {
 		  ) ?? null
 		: null;
 
+	const syncPhase = syncProgress?.phase ?? '';
+	const syncIsIndeterminate =
+		! syncProgress ||
+		'indexing' !== syncPhase ||
+		syncProgress.total <= 0;
+	const syncPercent = syncIsIndeterminate
+		? null
+		: Math.min(
+				100,
+				Math.floor(
+					( syncProgress.indexed / syncProgress.total ) * 100
+				)
+		  );
+	const syncLabel = ( () => {
+		if ( ! syncProgress ) {
+			return 'Resyncing';
+		}
+
+		switch ( syncProgress.phase ) {
+			case 'preparing':
+				return 'Preparing index';
+			case 'swapping':
+				return 'Swapping index';
+			case 'indexing':
+				return syncProgress.total > 0
+					? `Indexing ${ formatCount(
+							syncProgress.indexed
+					  ) } / ${ formatCount( syncProgress.total ) }`
+					: 'Indexing records';
+			default:
+				return 'Resyncing';
+		}
+	} )();
+
 	const secondaryNav = (
 		<>
 			<button
@@ -573,22 +735,7 @@ export const stage = () => {
 							) }
 
 							{ isLoading ? (
-								<div
-									role="status"
-									aria-live="polite"
-									style={ {
-										display: 'flex',
-										alignItems: 'center',
-										justifyContent: 'center',
-										gap: '8px',
-										padding: '48px 24px',
-										color: '#646970',
-										fontSize: '13px',
-									} }
-								>
-									<Spinner />
-									<span>Loading collections…</span>
-								</div>
+								<CollectionsSkeleton />
 							) : (
 								<DataViews
 									data={ data }
@@ -660,63 +807,186 @@ export const stage = () => {
 										>
 											{ selectedCollection.name }
 										</h2>
-										<span
-											style={ {
-												display: 'inline-flex',
-												alignItems: 'center',
-												marginTop: '8px',
-												padding: '2px 10px',
-												borderRadius: '999px',
-												fontSize: '12px',
-												fontWeight: 500,
-												background:
-													'rgba( var( --wp-admin-theme-color--rgb, 34, 113, 177 ), 0.08 )',
-												color: 'var( --wp-admin-theme-color-darker-20, #0a4b78 )',
-												border:
-													'1px solid rgba( var( --wp-admin-theme-color--rgb, 34, 113, 177 ), 0.35 )',
-											} }
-										>
-											{ selectedCollection.type_label }
-										</span>
 									</div>
-									<Button
-										variant="tertiary"
-										onClick={ closeDetail }
+									<div
+										style={ {
+											display: 'flex',
+											alignItems: 'center',
+											gap: '8px',
+										} }
 									>
-										Close
-									</Button>
+										{ isResyncing && (
+											<Progress.Root
+												value={ syncPercent }
+												aria-label="Resync progress"
+												style={ {
+													width: '160px',
+												} }
+											>
+												<Stack
+													justify="space-between"
+													gap="sm"
+												>
+													<Progress.Label>
+														{ syncLabel }
+													</Progress.Label>
+													<Progress.Value />
+												</Stack>
+												<Progress.Track>
+													<Progress.Indicator />
+												</Progress.Track>
+											</Progress.Root>
+										) }
+										<DropdownMenu
+											icon={ moreVertical }
+											label="Collection actions"
+											toggleProps={ {
+												size: 'small',
+												iconSize: 16,
+											} }
+											controls={ [
+												{
+													title: isResyncing
+														? 'Resyncing collection…'
+														: 'Resync collection',
+													onClick: handleResync,
+													isDisabled: isResyncing,
+												},
+											] }
+										/>
+										<Button
+											variant="tertiary"
+											size="small"
+											icon={ close }
+											iconSize={ 16 }
+											label="Close"
+											showTooltip
+											onClick={ closeDetail }
+										/>
+									</div>
 								</div>
 
-								<div
+								<Tabs.Root
+									key={ selectedCollection.id }
+									defaultValue="overview"
 									style={ {
 										display: 'flex',
 										flexDirection: 'column',
-										gap: '28px',
 										flex: 1,
-										overflowY: 'auto',
-										padding: '24px 32px',
+										minHeight: 0,
 									} }
 								>
-									<SyncStatus
-										collectionId={ selectedCollection.id }
-									/>
-									<CollectionAnalytics
-										collectionId={ selectedCollection.id }
-									/>
-									<SettingsSummary
-										headingId={ `collection-settings-${ selectedCollection.id }` }
-										settings={
-											selectedCollection.settings ?? {}
-										}
-										schema={
-											selectedCollectionType?.settings_schema ??
-											[]
-										}
-									/>
-								</div>
+									<Tooltip.Provider>
+										<Tabs.List
+											variant="minimal"
+											style={ {
+												display: 'flex',
+												width: '100%',
+												boxSizing: 'border-box',
+												justifyContent: 'center',
+												padding: '0 32px',
+												borderBottom:
+													'1px solid #f0f0f0',
+											} }
+										>
+											<Tooltip.Root>
+												<Tooltip.Trigger
+													render={
+														<Tabs.Tab value="overview" />
+													}
+												>
+													<Icon
+														icon={ chartBar }
+														size={ 18 }
+													/>
+													<span>Overview</span>
+												</Tooltip.Trigger>
+												<Tooltip.Popup>
+													Overview
+												</Tooltip.Popup>
+											</Tooltip.Root>
+
+											<Tooltip.Root>
+												<Tooltip.Trigger
+													render={
+														<Tabs.Tab value="settings" />
+													}
+												>
+													<Icon
+														icon={ settings }
+														size={ 18 }
+													/>
+													<span>Settings</span>
+												</Tooltip.Trigger>
+												<Tooltip.Popup>
+													Settings
+												</Tooltip.Popup>
+											</Tooltip.Root>
+										</Tabs.List>
+									</Tooltip.Provider>
+
+									<Tabs.Panel
+										value="overview"
+										style={ {
+											flex: 1,
+											overflowY: 'auto',
+											padding: '24px 32px',
+										} }
+									>
+										<CollectionAnalytics
+											collectionId={
+												selectedCollection.id
+											}
+										/>
+									</Tabs.Panel>
+
+									<Tabs.Panel
+										value="settings"
+										style={ {
+											flex: 1,
+											overflowY: 'auto',
+											padding: '24px 32px',
+										} }
+									>
+										<SettingsSummary
+											headingId={ `collection-settings-${ selectedCollection.id }` }
+											settings={
+												selectedCollection.settings ??
+												{}
+											}
+											schema={
+												selectedCollectionType?.settings_schema ??
+												[]
+											}
+										/>
+									</Tabs.Panel>
+								</Tabs.Root>
+
 							</>
 						) }
 					</div>
+
+					{ snackbarMessage !== '' && (
+						<div
+							style={ {
+								position: 'fixed',
+								left: '24px',
+								bottom: '24px',
+								zIndex: 100000,
+								maxWidth: '420px',
+							} }
+						>
+							<Snackbar
+								politeness="polite"
+								explicitDismiss
+								onRemove={ () =>
+									setSnackbarMessage( '' )
+								}
+							>
+								{ snackbarMessage }
+							</Snackbar>
+						</div>
+					) }
 				</>
 			) }
 		</AdminShell>

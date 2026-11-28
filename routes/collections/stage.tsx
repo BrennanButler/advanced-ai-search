@@ -20,6 +20,7 @@ import type { Field, View } from '@wordpress/dataviews';
 import type { KeyboardEvent as ReactKeyboardEvent } from 'react';
 
 import { CollectionAnalytics } from '../../components/collection-analytics';
+import { CollectionSearchPreview } from '../../components/collection-search-preview';
 import SettingsSummary from '../../components/settings-summary';
 import type { CollectionSetting } from '../../components/settings-summary';
 import { NewCollectionWizard } from '../../components/new-collection-wizard';
@@ -933,11 +934,24 @@ export const stage = () => {
 											padding: '24px 32px',
 										} }
 									>
-										<CollectionAnalytics
-											collectionId={
-												selectedCollection.id
-											}
-										/>
+										<div
+											style={ {
+												display: 'flex',
+												flexDirection: 'column',
+												gap: '32px',
+											} }
+										>
+											<CollectionAnalytics
+												collectionId={
+													selectedCollection.id
+												}
+											/>
+											<CollectionSearchPreview
+												collectionId={
+													selectedCollection.id
+												}
+											/>
+										</div>
 									</Tabs.Panel>
 
 									<Tabs.Panel

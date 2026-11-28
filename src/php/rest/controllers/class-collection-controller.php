@@ -743,6 +743,46 @@ class Collection_Controller {
 	}
 
 	/**
+	 * Return the public search configuration for a collection preview.
+	 */
+	public static function search_config( WP_REST_Request $request ) {
+		$collection_id = (int) $request->get_param( 'collection_id' );
+
+		global $wpdb;
+		$repository = new WP_Collection_Repository( $wpdb );
+		$collection = $repository->get_collection( $collection_id );
+
+		if ( ! $collection ) {
+			return new WP_Error(
+				'collection_not_found',
+				'The collection could not be found.',
+				array( 'status' => 404 )
+			);
+		}
+
+		$application_id = (string) get_option( 'algolia-application-id', '' );
+		$search_key     = (string) get_option( 'algolia-search-key', '' );
+		$index_name     = intelligent_search_collection_index_name( $collection->get_name() );
+
+		$available = '' !== $application_id && '' !== $search_key && '' !== $index_name;
+
+		return new WP_REST_Response(
+			array(
+				'data' => array(
+					'available'      => $available,
+					'application_id' => $application_id,
+					'search_key'     => $search_key,
+					'index_name'     => $index_name,
+					'error'          => $available
+						? ''
+						: 'Add an Algolia application ID and search-only API key in Settings to preview search.',
+				),
+			),
+			200
+		);
+	}
+
+	/**
 	 * Sync (index) a collection's records to the configured search provider.
 	 */
 	public static function sync( WP_REST_Request $request ) {

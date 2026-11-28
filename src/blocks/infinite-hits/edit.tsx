@@ -102,63 +102,9 @@ const Edit = ( { clientId }: InfiniteHitsEditProps ) => {
 		className: 'wp-block-intelligent-search-infinite-hits__content',
 	} );
 
-	const directHitTemplate = innerBlocks.find(
-		( block ) => block.name === HIT_TEMPLATE_BLOCK
-	);
-	const hitTemplate =
-		directHitTemplate ?? findBlock( innerBlocks, HIT_TEMPLATE_BLOCK );
-	const directButton = innerBlocks.find(
-		( block ) => block.name === BUTTON_BLOCK
-	);
+	const hitTemplate = findBlock( innerBlocks, HIT_TEMPLATE_BLOCK );
 	const controlsBlock = findBlock( innerBlocks, HITS_CONTROLS_BLOCK );
-	const hasButton = Boolean( controlsBlock || directButton );
-
-	// Migrate older structures: move a direct legacy button into Hits controls,
-	// and wrap direct result blocks in a template block when none exists.
-	useEffect( () => {
-		if ( innerBlocks.length === 0 ) {
-			return;
-		}
-
-		if ( hitTemplate ) {
-			if ( ! directButton ) {
-				return;
-			}
-
-			replaceInnerBlocks(
-				clientId,
-				innerBlocks.map( ( block ) =>
-					block.clientId === directButton.clientId
-						? createBlock( HITS_CONTROLS_BLOCK, {}, [ block ] )
-						: block
-				),
-				false
-			);
-			return;
-		}
-
-		const controls = innerBlocks.filter(
-			( block ) => block.name === HITS_CONTROLS_BLOCK
-		);
-		const templateBlocks = innerBlocks.filter(
-			( block ) =>
-				block.name !== HITS_CONTROLS_BLOCK &&
-				block.name !== BUTTON_BLOCK
-		);
-
-		if ( ! templateBlocks.length ) {
-			return;
-		}
-
-		replaceInnerBlocks(
-			clientId,
-			[
-				createBlock( HIT_TEMPLATE_BLOCK, {}, templateBlocks ),
-				...controls,
-			],
-			false
-		);
-	}, [ hitTemplate, directButton, innerBlocks, clientId, replaceInnerBlocks ] );
+	const hasButton = Boolean( controlsBlock );
 
 	// Structure blocks can be moved but not removed. WordPress blocks
 	// cross-parent moves when a block is remove-locked, so unlock only while
@@ -235,15 +181,8 @@ const Edit = ( { clientId }: InfiniteHitsEditProps ) => {
 			return;
 		}
 
-		if ( ! showButton && hasButton ) {
-			const blocksToRemove = [
-				controlsBlock?.clientId,
-				directButton?.clientId,
-			].filter( ( id ): id is string => Boolean( id ) );
-
-			if ( blocksToRemove.length ) {
-				removeBlocks( blocksToRemove );
-			}
+		if ( ! showButton && controlsBlock ) {
+			removeBlocks( [ controlsBlock.clientId ] );
 		}
 	};
 

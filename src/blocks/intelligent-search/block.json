@@ -22,7 +22,10 @@
         "intelligent-search/collection-id": "collectionId"
     },
     "supports": {
-        "align": true
+        "align": true,
+        "layout": {
+            "allowSizingOnChildren": true
+        }
     },
     "render": "file:./render.php",
     "editorScript": "file:./index.ts",

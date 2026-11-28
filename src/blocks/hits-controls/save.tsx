@@ -3,16 +3,8 @@ import {
 	useInnerBlocksProps,
 } from '@wordpress/block-editor';
 
-import type { BlockSaveProps } from '@wordpress/blocks';
-
-interface Attributes extends Record< string, unknown > {
-	justification?: string;
-}
-
-const Save = ( { attributes }: BlockSaveProps< Attributes > ) => {
-	const blockProps = useBlockProps.save( {
-		style: { justifyContent: attributes.justification ?? 'flex-start' },
-	} );
+const Save = () => {
+	const blockProps = useBlockProps.save();
 	const innerBlocksProps = useInnerBlocksProps.save( blockProps );
 
 	return <div { ...innerBlocksProps } />;

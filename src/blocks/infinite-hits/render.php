@@ -5,36 +5,11 @@ $collection_id  = isset( $block->context['intelligent-search/collection-id'] )
 $block_gap      = intelligent_search_get_block_gap_css_value( $attributes );
 $hit_template   = intelligent_search_find_inner_block( $block, 'intelligent-search/hit-template' );
 $controls_block = intelligent_search_find_inner_block( $block, 'intelligent-search/hits-controls' );
-$legacy_button  = null;
-
-foreach ( $block->inner_blocks as $inner_block ) {
-	if ( 'core/button' === $inner_block->name ) {
-		$legacy_button = $inner_block;
-		break;
-	}
-}
-
-if ( $hit_template ) {
-	$template = intelligent_search_render_inner_blocks( $hit_template );
-} else {
-	$template = '';
-
-	foreach ( $block->inner_blocks as $inner_block ) {
-		if (
-			'core/button' === $inner_block->name ||
-			'intelligent-search/hits-controls' === $inner_block->name
-		) {
-			continue;
-		}
-
-		$template .= $inner_block->render();
-	}
-}
-
-$button_html = $controls_block
-	? $controls_block->render()
-	: ( $legacy_button ? $legacy_button->render() : '' );
-$has_button  = '' !== trim( $button_html );
+$template       = $hit_template
+	? intelligent_search_render_inner_blocks( $hit_template )
+	: '';
+$button_html    = $controls_block ? $controls_block->render() : '';
+$has_button     = '' !== trim( $button_html );
 
 $wrapper_attributes = get_block_wrapper_attributes(
 	array_merge(
@@ -143,62 +118,39 @@ $replace_structure_blocks = static function ( $pre_render, $parsed_block ) use (
 	return $pre_render;
 };
 
-if ( $hit_template ) {
-	add_filter( 'pre_render_block', $replace_structure_blocks, 10, 2 );
+add_filter( 'pre_render_block', $replace_structure_blocks, 10, 2 );
 
-	$content = '';
+$content = '';
 
-	foreach ( $block->inner_blocks as $inner_block ) {
-		if (
-			'intelligent-search/hit-template' === $inner_block->name &&
-			! $results_rendered
-		) {
-			$content .= $results_html;
+foreach ( $block->inner_blocks as $inner_block ) {
+	if (
+		'intelligent-search/hit-template' === $inner_block->name &&
+		! $results_rendered
+	) {
+		$content .= $results_html;
 
-			if ( ! $has_button ) {
-				$content .= $sentinel_html;
-			}
-
-			$results_rendered = true;
-			continue;
+		if ( ! $has_button ) {
+			$content .= $sentinel_html;
 		}
 
-		if (
-			'intelligent-search/hits-controls' === $inner_block->name &&
-			! $controls_rendered &&
-			'' !== $controls_html
-		) {
-			$content .= $controls_html;
-			$controls_rendered = true;
-			continue;
-		}
-
-		if (
-			! $controls_block &&
-			'core/button' === $inner_block->name &&
-			! $controls_rendered
-		) {
-			$content .= $controls_html;
-			$controls_rendered = true;
-			continue;
-		}
-
-		$content .= $inner_block->render();
+		$results_rendered = true;
+		continue;
 	}
 
-	remove_filter( 'pre_render_block', $replace_structure_blocks, 10 );
-
-	if ( ! $results_rendered ) {
-		$content = $results_html . ( $has_button ? '' : $sentinel_html ) . $content;
-	}
-
-	if ( '' !== $controls_html && ! $controls_rendered ) {
+	if (
+		'intelligent-search/hits-controls' === $inner_block->name &&
+		! $controls_rendered &&
+		'' !== $controls_html
+	) {
 		$content .= $controls_html;
+		$controls_rendered = true;
+		continue;
 	}
-} else {
-	// Legacy structure without a result-template block.
-	$content = $results_html . ( $has_button ? $controls_html : $sentinel_html );
+
+	$content .= $inner_block->render();
 }
+
+remove_filter( 'pre_render_block', $replace_structure_blocks, 10 );
 ?>
 <div <?php echo $wrapper_attributes; ?>>
 	<?php if ( $json_items ) : ?>

@@ -3,7 +3,6 @@ import {
 	useInnerBlocksProps,
 } from '@wordpress/block-editor';
 
-import { createBlock } from '@wordpress/blocks';
 import type { Block } from '@wordpress/blocks';
 
 import { useDispatch, useSelect } from '@wordpress/data';
@@ -35,22 +34,6 @@ interface BlockEditorStore {
 	getBlocks( clientId?: string ): Block[];
 }
 
-const findBlock = ( blocks: Block[], name: string ): Block | undefined => {
-	for ( const block of blocks ) {
-		if ( block.name === name ) {
-			return block;
-		}
-
-		const found = findBlock( block.innerBlocks, name );
-
-		if ( found ) {
-			return found;
-		}
-	}
-
-	return undefined;
-};
-
 const forEachBlock = (
 	blocks: Block[],
 	callback: ( block: Block ) => void
@@ -79,9 +62,7 @@ const Edit = ( { clientId }: HitsEditProps ) => {
 		},
 		[]
 	);
-	const { replaceInnerBlocks, updateBlockAttributes } = useDispatch(
-		'core/block-editor'
-	);
+	const { updateBlockAttributes } = useDispatch( 'core/block-editor' );
 
 	const blockProps = useBlockProps();
 	const innerBlocksProps = useInnerBlocksProps(
@@ -90,81 +71,6 @@ const Edit = ( { clientId }: HitsEditProps ) => {
 		},
 		{ template: DEFAULT_TEMPLATE }
 	);
-
-	const hitTemplate = findBlock( innerBlocks, HIT_TEMPLATE_BLOCK );
-	const controlsBlock = findBlock( innerBlocks, HITS_CONTROLS_BLOCK );
-
-	// Build the structure for blocks saved before the template/controls split.
-	useEffect( () => {
-		if ( innerBlocks.length === 0 ) {
-			return;
-		}
-
-		if ( hitTemplate && controlsBlock ) {
-			return;
-		}
-
-		if ( hitTemplate ) {
-			let controlsAdded = false;
-			const nextBlocks: Block[] = [];
-
-			innerBlocks.forEach( ( block ) => {
-				if ( block.name === PAGINATION_BLOCK && ! controlsAdded ) {
-					nextBlocks.push(
-						createBlock( HITS_CONTROLS_BLOCK, {}, [ block ] )
-					);
-					controlsAdded = true;
-					return;
-				}
-
-				nextBlocks.push( block );
-			} );
-
-			if ( ! controlsAdded ) {
-				nextBlocks.push(
-					createBlock( HITS_CONTROLS_BLOCK, {}, [
-						createBlock( PAGINATION_BLOCK ),
-					] )
-				);
-			}
-
-			replaceInnerBlocks( clientId, nextBlocks, false );
-			return;
-		}
-
-		const directPagination = innerBlocks.find(
-			( block ) => block.name === PAGINATION_BLOCK
-		);
-		const controls = createBlock(
-			HITS_CONTROLS_BLOCK,
-			{},
-			directPagination
-				? [ directPagination ]
-				: [ createBlock( PAGINATION_BLOCK ) ]
-		);
-
-		const templateBlocks = innerBlocks.filter(
-			( block ) =>
-				block.name !== HITS_CONTROLS_BLOCK &&
-				block.name !== PAGINATION_BLOCK
-		);
-
-		if ( ! templateBlocks.length ) {
-			return;
-		}
-
-		replaceInnerBlocks(
-			clientId,
-			[ createBlock( HIT_TEMPLATE_BLOCK, {}, templateBlocks ), controls ],
-			false
-		);
-	}, [
-		hitTemplate,
-		controlsBlock,
-		innerBlocks,
-		clientId,
-		replaceInnerBlocks,
-	] );
 
 	// Structure blocks can be moved but not removed. WordPress blocks
 	// cross-parent moves when a block is remove-locked, so unlock only while

@@ -7,7 +7,7 @@ $hit_template   = intelligent_search_find_inner_block( $block, 'intelligent-sear
 $controls_block = intelligent_search_find_inner_block( $block, 'intelligent-search/hits-controls' );
 $template       = $hit_template
 	? intelligent_search_render_inner_blocks( $hit_template )
-	: intelligent_search_render_inner_blocks( $block );
+	: '';
 $results_html   = '<div class="wp-block-intelligent-search-hits__results">'
 	. '<template class="hit-template">' . $template . '</template>'
 	. '</div>';
@@ -48,46 +48,34 @@ $replace_structure_blocks = static function ( $pre_render, $parsed_block ) use (
 	return $pre_render;
 };
 
-if ( $hit_template ) {
-	add_filter( 'pre_render_block', $replace_structure_blocks, 10, 2 );
+add_filter( 'pre_render_block', $replace_structure_blocks, 10, 2 );
 
-	$content = '';
+$content = '';
 
-	foreach ( $block->inner_blocks as $inner_block ) {
-		if (
-			'intelligent-search/hit-template' === $inner_block->name &&
-			! $results_rendered
-		) {
-			$content .= $results_html;
-			$results_rendered = true;
-			continue;
-		}
-
-		if (
-			'intelligent-search/hits-controls' === $inner_block->name &&
-			! $controls_rendered &&
-			'' !== $controls_html
-		) {
-			$content .= $controls_html;
-			$controls_rendered = true;
-			continue;
-		}
-
-		$content .= $inner_block->render();
+foreach ( $block->inner_blocks as $inner_block ) {
+	if (
+		'intelligent-search/hit-template' === $inner_block->name &&
+		! $results_rendered
+	) {
+		$content .= $results_html;
+		$results_rendered = true;
+		continue;
 	}
 
-	remove_filter( 'pre_render_block', $replace_structure_blocks, 10 );
-
-	if ( ! $results_rendered ) {
-		$content = $results_html . $content;
-	}
-
-	if ( '' !== $controls_html && ! $controls_rendered ) {
+	if (
+		'intelligent-search/hits-controls' === $inner_block->name &&
+		! $controls_rendered &&
+		'' !== $controls_html
+	) {
 		$content .= $controls_html;
+		$controls_rendered = true;
+		continue;
 	}
-} else {
-	$content = $results_html . $controls_html;
+
+	$content .= $inner_block->render();
 }
+
+remove_filter( 'pre_render_block', $replace_structure_blocks, 10 );
 ?>
 <div <?php echo $wrapper_attributes; ?>>
 	<?php echo $content; ?>

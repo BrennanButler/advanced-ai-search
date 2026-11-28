@@ -10,7 +10,5 @@ $collection_id      = isset( $block->context['intelligent-search/collection-id']
 	: '';
 ?>
 <div <?php echo $wrapper_attributes; ?> data-collection-id="<?php echo esc_attr( $collection_id ); ?>">
-	<div class="wp-block-intelligent-search-clear-refinements__content">
-		<?php echo intelligent_search_render_inner_blocks( $block ); ?>
-	</div>
+	<?php echo intelligent_search_render_inner_blocks( $block ); ?>
 </div>

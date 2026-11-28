@@ -31,17 +31,11 @@ const Edit = ( {
 	setAttributes,
 }: ClearRefinementsEditProps ) => {
 	const blockProps = useBlockProps();
-	const innerBlocksProps = useInnerBlocksProps(
-		{
-			className:
-				'wp-block-intelligent-search-clear-refinements__content',
-		},
-		{
-			allowedBlocks: [ 'core/button' ],
-			template: BUTTON_TEMPLATE,
-			templateLock: 'all',
-		}
-	);
+	const innerBlocksProps = useInnerBlocksProps( blockProps, {
+		allowedBlocks: [ 'core/button' ],
+		template: BUTTON_TEMPLATE,
+		templateLock: 'all',
+	} );
 
 	return (
 		<>
@@ -62,9 +56,7 @@ const Edit = ( {
 				</PanelBody>
 			</InspectorControls>
 
-			<div { ...blockProps }>
-				<div { ...innerBlocksProps } />
-			</div>
+			<div { ...innerBlocksProps } />
 		</>
 	);
 };

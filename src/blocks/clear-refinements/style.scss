@@ -1,4 +1,7 @@
 .wp-block-intelligent-search-clear-refinements {
+	display: flex;
+	align-items: center;
+
 	.wp-block-button__link:disabled,
 	.wp-block-button__link[aria-disabled="true"],
 	.wp-block-button__link.is-disabled {

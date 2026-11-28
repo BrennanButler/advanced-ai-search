@@ -23,7 +23,14 @@
         "intelligent-search/collection-id"
     ],
     "supports": {
-        "align": true
+        "align": true,
+        "layout": {
+            "allowSwitching": false,
+            "allowInheriting": false,
+            "default": {
+                "type": "flex"
+            }
+        }
     },
     "editorScript": "file:./index.ts",
     "viewScript": [

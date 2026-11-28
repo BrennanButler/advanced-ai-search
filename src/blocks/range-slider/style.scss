@@ -1,3 +1,87 @@
-.hi {
-    color:red;
+.wp-block-intelligent-search-range-slider {
+	.ais-RangeSlider {
+		padding: 1.5rem 0 0.5rem;
+	}
+
+	.rheostat {
+		position: relative;
+		height: 32px;
+	}
+
+	.rheostat-background {
+		position: absolute;
+		top: 50%;
+		left: 0;
+		right: 0;
+		height: 4px;
+		transform: translateY(-50%);
+		border-radius: 2px;
+		background: rgba(0, 0, 0, 0.15);
+	}
+
+	.rheostat-progress {
+		position: absolute;
+		top: 50%;
+		height: 4px;
+		transform: translateY(-50%);
+		border-radius: 2px;
+		background: currentColor;
+	}
+
+	.rheostat-handle {
+		position: absolute;
+		top: 50%;
+		width: 16px;
+		height: 16px;
+		margin-left: -8px;
+		transform: translateY(-50%);
+		box-sizing: border-box;
+		border: 1px solid currentColor;
+		border-radius: 50%;
+		background: #fff;
+		cursor: pointer;
+	}
+
+	.rheostat-tooltip {
+		position: absolute;
+		bottom: 100%;
+		left: 50%;
+		transform: translateX(-50%);
+		padding: 0 0.15em;
+		white-space: nowrap;
+		font-size: 12px;
+		line-height: 1.4;
+	}
+
+	.rheostat-marker {
+		position: absolute;
+		top: 50%;
+		width: 1px;
+		height: 8px;
+		transform: translateY(-50%);
+		background: currentColor;
+		opacity: 0.35;
+	}
+
+	.rheostat-marker-large {
+		height: 12px;
+		opacity: 0.6;
+	}
+
+	.rheostat-value {
+		position: absolute;
+		top: 100%;
+		left: 50%;
+		transform: translateX(-50%);
+		white-space: nowrap;
+		font-size: 10px;
+	}
+
+	&__values {
+		display: flex;
+		justify-content: space-between;
+		gap: 1rem;
+		margin-top: 1.25rem;
+		font-size: 12px;
+	}
 }

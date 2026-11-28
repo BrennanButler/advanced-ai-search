@@ -9,15 +9,38 @@
     "keywords": [
         "search",
         "filter",
-        "range"
+        "range",
+        "numeric",
+        "slider"
     ],
-    "version": "1.0.3",
+    "version": "1.0.4",
     "textdomain": "intelligent-search",
     "attributes": {
-        "message": {
+        "attribute": {
             "type": "string",
-            "source": "html",
-            "selector": ".message"
+            "default": ""
+        },
+        "min": {
+            "type": "number"
+        },
+        "max": {
+            "type": "number"
+        },
+        "precision": {
+            "type": "number",
+            "default": 0
+        },
+        "step": {
+            "type": "number",
+            "default": 1
+        },
+        "pips": {
+            "type": "boolean",
+            "default": true
+        },
+        "tooltips": {
+            "type": "boolean",
+            "default": true
         }
     },
     "usesContext": [

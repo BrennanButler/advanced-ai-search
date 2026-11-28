@@ -1,194 +1,67 @@
 import {
-	BlockContextProvider,
-	__experimentalUseBlockPreview as useBlockPreview,
 	useBlockProps,
 	useInnerBlocksProps,
 } from '@wordpress/block-editor';
 
+import { createBlock } from '@wordpress/blocks';
 import type { Block } from '@wordpress/blocks';
 
-import apiFetch from '@wordpress/api-fetch';
+import { useDispatch, useSelect } from '@wordpress/data';
 
-import { useSelect } from '@wordpress/data';
-
-import { memo, useEffect, useState } from '@wordpress/element';
-
-import type { CSSProperties, KeyboardEvent } from 'react';
+import { useEffect } from '@wordpress/element';
 
 import type { BlockEditProps } from '@wordpress/blocks';
 
 import './index.scss';
 
-const RECORD_TEMPLATE = [ [ 'intelligent-search/record-text' ] ] as [ string ][];
+const HIT_TEMPLATE_BLOCK = 'intelligent-search/hit-template';
+const HITS_CONTROLS_BLOCK = 'intelligent-search/hits-controls';
+const PAGINATION_BLOCK = 'intelligent-search/pagination';
 
-/**
- * Maximum number of results previewed in the editor. More records may exist in
- * the collection, but rendering all of them would make the editor heavy.
- */
-const PREVIEW_LIMIT = 5;
+type BlockTemplate = [ string, Record< string, unknown >?, BlockTemplate[]? ];
 
-interface HitsContext {
-	'intelligent-search/collection-id'?: string;
-}
+const DEFAULT_TEMPLATE: BlockTemplate[] = [
+	[
+		HIT_TEMPLATE_BLOCK,
+		{},
+		[ [ 'intelligent-search/record-text' ] ],
+	],
+	[ HITS_CONTROLS_BLOCK, {}, [ [ PAGINATION_BLOCK ] ] ],
+];
 
-type BlockGapValue = string | { top?: string; left?: string };
-
-interface HitsAttributes extends Record< string, unknown > {
-	style?: {
-		spacing?: {
-			blockGap?: BlockGapValue;
-		};
-	};
-}
-
-type HitsEditProps = BlockEditProps< HitsAttributes > & {
-	context?: HitsContext;
-};
-
-type RecordData = Record< string, unknown >;
-
-const getSpacingPresetCssVar = ( value?: string ): string | undefined => {
-	if ( ! value ) {
-		return undefined;
-	}
-
-	const presetPrefix = 'var:preset|spacing|';
-
-	if ( value.startsWith( presetPrefix ) ) {
-		return `var(--wp--preset--spacing--${ value.slice(
-			presetPrefix.length
-		) })`;
-	}
-
-	return value;
-};
-
-const getGapStyle = ( blockGap?: BlockGapValue ): CSSProperties | undefined => {
-	if ( ! blockGap ) {
-		return undefined;
-	}
-
-	if ( 'string' === typeof blockGap ) {
-		const gap = getSpacingPresetCssVar( blockGap );
-
-		return gap ? { gap } : undefined;
-	}
-
-	const rowGap = getSpacingPresetCssVar( blockGap.top );
-	const columnGap = getSpacingPresetCssVar( blockGap.left );
-
-	if ( ! rowGap && ! columnGap ) {
-		return undefined;
-	}
-
-	return { rowGap, columnGap };
-};
-
-interface SampleResponse {
-	data?: {
-		record?: RecordData | null;
-		records?: RecordData[];
-	};
-}
+type HitsEditProps = BlockEditProps< Record< string, unknown > >;
 
 interface BlockEditorStore {
 	getBlocks( clientId?: string ): Block[];
 }
 
-interface ResultPreviewProps {
-	blocks: Block[];
-	index: number;
-	isHidden: boolean;
-	onSelect: ( index: number ) => void;
-}
-
-/**
- * A read-only rendering of the result template for one record.
- *
- * This mirrors the core/query post template: the preview renders the same
- * blocks as the editable template, but inside a disabled block editor that
- * inherits the record context from the surrounding BlockContextProvider.
- */
-const ResultPreview = memo(
-	( { blocks, index, isHidden, onSelect }: ResultPreviewProps ) => {
-		const previewProps = useBlockPreview( {
-			blocks,
-			props: {
-				className: 'wp-block-intelligent-search-hits__result',
-			},
-		} );
-
-		const handleSelect = () => onSelect( index );
-
-		const handleKeyDown = ( event: KeyboardEvent< HTMLDivElement > ) => {
-			if ( 'Enter' === event.key || ' ' === event.key ) {
-				event.preventDefault();
-				handleSelect();
-			}
-		};
-
-		return (
-			<div
-				{ ...previewProps }
-				role="button"
-				tabIndex={ 0 }
-				aria-label="Edit the result template with this record"
-				onClick={ handleSelect }
-				onKeyDown={ handleKeyDown }
-				style={ { display: isHidden ? 'none' : undefined } }
-			/>
-		);
-	}
-);
-
-const Edit = ( { attributes, clientId, context }: HitsEditProps ) => {
-	const collectionId = context?.[ 'intelligent-search/collection-id' ];
-	const [ records, setRecords ] = useState< RecordData[] >( [] );
-	const [ isLoading, setIsLoading ] = useState( false );
-	const [ activeIndex, setActiveIndex ] = useState( 0 );
-
-	useEffect( () => {
-		setActiveIndex( 0 );
-
-		if ( ! collectionId ) {
-			setRecords( [] );
-			setIsLoading( false );
-			return;
+const findBlock = ( blocks: Block[], name: string ): Block | undefined => {
+	for ( const block of blocks ) {
+		if ( block.name === name ) {
+			return block;
 		}
 
-		let isMounted = true;
-		setRecords( [] );
-		setIsLoading( true );
+		const found = findBlock( block.innerBlocks, name );
 
-		apiFetch< SampleResponse >( {
-			path: `/intelligent-search/v1/collections/sample?collection_id=${ encodeURIComponent(
-				collectionId
-			) }&per_page=${ PREVIEW_LIMIT }`,
-		} )
-			.then( ( response ) => {
-				if ( ! isMounted ) {
-					return;
-				}
+		if ( found ) {
+			return found;
+		}
+	}
 
-				const nextRecords =
-					response.data?.records ??
-					( response.data?.record ? [ response.data.record ] : [] );
+	return undefined;
+};
 
-				setRecords( nextRecords );
-				setIsLoading( false );
-			} )
-			.catch( () => {
-				if ( isMounted ) {
-					setRecords( [] );
-					setIsLoading( false );
-				}
-			} );
+const forEachBlock = (
+	blocks: Block[],
+	callback: ( block: Block ) => void
+) => {
+	blocks.forEach( ( block ) => {
+		callback( block );
+		forEachBlock( block.innerBlocks, callback );
+	} );
+};
 
-		return () => {
-			isMounted = false;
-		};
-	}, [ collectionId ] );
-
+const Edit = ( { clientId }: HitsEditProps ) => {
 	const innerBlocks = useSelect(
 		( select ) =>
 			(
@@ -196,50 +69,135 @@ const Edit = ( { attributes, clientId, context }: HitsEditProps ) => {
 			 ).getBlocks( clientId ),
 		[ clientId ]
 	);
+	const draggedClientIds = useSelect(
+		( select ) => {
+			const store = select( 'core/block-editor' ) as unknown as {
+				getDraggedBlockClientIds?: () => string[];
+			};
+
+			return store.getDraggedBlockClientIds?.() ?? [];
+		},
+		[]
+	);
+	const { replaceInnerBlocks, updateBlockAttributes } = useDispatch(
+		'core/block-editor'
+	);
 
 	const blockProps = useBlockProps();
 	const innerBlocksProps = useInnerBlocksProps(
 		{
-			className:
-				'wp-block-intelligent-search-hits__result wp-block-intelligent-search-hits__result--active',
+			className: 'wp-block-intelligent-search-hits__content',
 		},
-		{ template: RECORD_TEMPLATE }
+		{ template: DEFAULT_TEMPLATE }
 	);
 
-	const shown = records.length;
-	const gapStyle = getGapStyle( attributes.style?.spacing?.blockGap );
+	const hitTemplate = findBlock( innerBlocks, HIT_TEMPLATE_BLOCK );
+	const controlsBlock = findBlock( innerBlocks, HITS_CONTROLS_BLOCK );
+
+	// Build the structure for blocks saved before the template/controls split.
+	useEffect( () => {
+		if ( innerBlocks.length === 0 ) {
+			return;
+		}
+
+		if ( hitTemplate && controlsBlock ) {
+			return;
+		}
+
+		if ( hitTemplate ) {
+			let controlsAdded = false;
+			const nextBlocks: Block[] = [];
+
+			innerBlocks.forEach( ( block ) => {
+				if ( block.name === PAGINATION_BLOCK && ! controlsAdded ) {
+					nextBlocks.push(
+						createBlock( HITS_CONTROLS_BLOCK, {}, [ block ] )
+					);
+					controlsAdded = true;
+					return;
+				}
+
+				nextBlocks.push( block );
+			} );
+
+			if ( ! controlsAdded ) {
+				nextBlocks.push(
+					createBlock( HITS_CONTROLS_BLOCK, {}, [
+						createBlock( PAGINATION_BLOCK ),
+					] )
+				);
+			}
+
+			replaceInnerBlocks( clientId, nextBlocks, false );
+			return;
+		}
+
+		const directPagination = innerBlocks.find(
+			( block ) => block.name === PAGINATION_BLOCK
+		);
+		const controls = createBlock(
+			HITS_CONTROLS_BLOCK,
+			{},
+			directPagination
+				? [ directPagination ]
+				: [ createBlock( PAGINATION_BLOCK ) ]
+		);
+
+		const templateBlocks = innerBlocks.filter(
+			( block ) =>
+				block.name !== HITS_CONTROLS_BLOCK &&
+				block.name !== PAGINATION_BLOCK
+		);
+
+		if ( ! templateBlocks.length ) {
+			return;
+		}
+
+		replaceInnerBlocks(
+			clientId,
+			[ createBlock( HIT_TEMPLATE_BLOCK, {}, templateBlocks ), controls ],
+			false
+		);
+	}, [
+		hitTemplate,
+		controlsBlock,
+		innerBlocks,
+		clientId,
+		replaceInnerBlocks,
+	] );
+
+	// Structure blocks can be moved but not removed. WordPress blocks
+	// cross-parent moves when a block is remove-locked, so unlock only while
+	// the block is actively being dragged, then restore the lock on drop.
+	useEffect( () => {
+		forEachBlock( innerBlocks, ( block ) => {
+			if (
+				block.name !== HIT_TEMPLATE_BLOCK &&
+				block.name !== HITS_CONTROLS_BLOCK
+			) {
+				return;
+			}
+
+			const lock = ( block.attributes.lock ?? {} ) as Record<
+				string,
+				unknown
+			>;
+			const isDragging = draggedClientIds.includes( block.clientId );
+			const shouldRemoveLock = ! isDragging;
+
+			if ( shouldRemoveLock === lock.remove ) {
+				return;
+			}
+
+			updateBlockAttributes( block.clientId, {
+				lock: { ...lock, remove: shouldRemoveLock },
+			} );
+		} );
+	}, [ innerBlocks, draggedClientIds, updateBlockAttributes ] );
 
 	return (
 		<div { ...blockProps }>
-			<div
-				className="wp-block-intelligent-search-hits__results"
-				style={ gapStyle }
-			>
-				{ records.map( ( record, index ) => {
-					const isActive = index === activeIndex;
-
-					return (
-						<BlockContextProvider
-							key={ index }
-							value={ { 'intelligent-search/record': record } }
-						>
-							{ isActive && <div { ...innerBlocksProps } /> }
-							<ResultPreview
-								blocks={ innerBlocks }
-								index={ index }
-								isHidden={ isActive }
-								onSelect={ setActiveIndex }
-							/>
-						</BlockContextProvider>
-					);
-				} ) }
-			</div>
-
-			{ ! isLoading && collectionId && shown === 0 && (
-				<div className="wp-block-intelligent-search-hits__preview-note">
-					No records found in this collection yet.
-				</div>
-			) }
+			<div { ...innerBlocksProps } />
 		</div>
 	);
 };

@@ -97,7 +97,7 @@ foreach ( $seo_records as $index => $record ) {
 }
 
 $results_html = '<div class="wp-block-intelligent-search-infinite-hits__results" data-collection-id="' . esc_attr( $collection_id ) . '">'
-	. '<script type="text/template" class="hit-template">' . $template . '</script>'
+	. '<template class="hit-template">' . $template . '</template>'
 	. ( '' !== $seo_items ? '<ol class="ais-InfiniteHits-list" data-seo-results="1">' . $seo_items . '</ol>' : '' )
 	. '</div>';
 
@@ -149,6 +149,30 @@ if ( $hit_template ) {
 	$content = '';
 
 	foreach ( $block->inner_blocks as $inner_block ) {
+		if (
+			'intelligent-search/hit-template' === $inner_block->name &&
+			! $results_rendered
+		) {
+			$content .= $results_html;
+
+			if ( ! $has_button ) {
+				$content .= $sentinel_html;
+			}
+
+			$results_rendered = true;
+			continue;
+		}
+
+		if (
+			'intelligent-search/hits-controls' === $inner_block->name &&
+			! $controls_rendered &&
+			'' !== $controls_html
+		) {
+			$content .= $controls_html;
+			$controls_rendered = true;
+			continue;
+		}
+
 		if (
 			! $controls_block &&
 			'core/button' === $inner_block->name &&

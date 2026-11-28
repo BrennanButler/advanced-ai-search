@@ -1,10 +1,11 @@
-import { hits } from "instantsearch.js/es/widgets";
+import { hits } from 'instantsearch.js/es/widgets';
 
-import { registerSearchWidget } from "../../frontend/search-widgets";
-import type { Search } from "../../frontend/search-widgets";
-
+import { registerSearchWidget } from '../../frontend/search-widgets';
+import type { Search } from '../../frontend/search-widgets';
 
 const hitsWidget = ( node: HTMLElement, search: Search ) => {
+	void search;
+
 	const template = node.querySelector( '.hit-template' );
 
 	if ( ! template ) {
@@ -17,10 +18,10 @@ const hitsWidget = ( node: HTMLElement, search: Search ) => {
 			item: template.innerHTML,
 		},
 	} );
-}
+};
 
-registerSearchWidget({
+registerSearchWidget( {
 	name: 'Hits',
-	widgetClass: '.wp-block-intelligent-search-hits',
+	widgetClass: '.wp-block-intelligent-search-hits__results',
 	widgetFunc: hitsWidget,
-});
+} );

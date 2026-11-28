@@ -11,7 +11,7 @@
         "results",
         "hits"
     ],
-    "version": "1.0.3",
+    "version": "1.0.4",
     "textdomain": "intelligent-search",
     "supports": {
         "align": true,

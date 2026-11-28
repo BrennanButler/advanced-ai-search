@@ -1,13 +1,16 @@
 import {
+	InnerBlocks,
 	useBlockProps,
-	useInnerBlocksProps,
 } from '@wordpress/block-editor';
 
 const Save = () => {
 	const blockProps = useBlockProps.save();
-	const innerBlocksProps = useInnerBlocksProps.save( blockProps );
 
-	return <div { ...innerBlocksProps } />;
+	return (
+		<template { ...blockProps }>
+			<InnerBlocks.Content />
+		</template>
+	);
 };
 
 export default Save;

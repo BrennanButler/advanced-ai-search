@@ -10,13 +10,32 @@
         "search",
         "pagination"
     ],
-    "version": "1.0.3",
+    "version": "1.0.4",
     "textdomain": "intelligent-search",
     "attributes": {
-        "message": {
-            "type": "string",
-            "source": "html",
-            "selector": ".message"
+        "showFirst": {
+            "type": "boolean",
+            "default": true
+        },
+        "showLast": {
+            "type": "boolean",
+            "default": true
+        },
+        "showPrevious": {
+            "type": "boolean",
+            "default": true
+        },
+        "showNext": {
+            "type": "boolean",
+            "default": true
+        },
+        "padding": {
+            "type": "number",
+            "default": 3
+        },
+        "scrollToTop": {
+            "type": "boolean",
+            "default": true
         }
     },
     "usesContext": [

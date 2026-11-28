@@ -1,10 +1,11 @@
 import apiFetch from '@wordpress/api-fetch';
-import { Button } from '@wordpress/components';
+import { Button, Spinner } from '@wordpress/components';
 import { DataViews, filterSortAndPaginate } from '@wordpress/dataviews';
 import { useEffect, useMemo, useRef, useState } from '@wordpress/element';
 import type { Field, View } from '@wordpress/dataviews';
 import type { KeyboardEvent as ReactKeyboardEvent } from 'react';
 
+import { CollectionAnalytics } from '../../components/collection-analytics';
 import SettingsSummary from '../../components/settings-summary';
 import type { CollectionSetting } from '../../components/settings-summary';
 import SyncStatus from '../../components/sync-status';
@@ -25,6 +26,8 @@ interface Collection {
 	type_id: string;
 	type_label: string;
 	settings?: Record< string, unknown >;
+	record_count?: number | null;
+	last_synced_at?: string | null;
 }
 
 interface CollectionType {
@@ -35,7 +38,7 @@ interface CollectionType {
 
 const initialView: View = {
 	type: 'table',
-	fields: [ 'name', 'type_label' ],
+	fields: [ 'name', 'type_label', 'record_count', 'last_synced_at' ],
 	page: 1,
 	perPage: 10,
 	sort: { field: 'name', direction: 'asc' },
@@ -43,6 +46,28 @@ const initialView: View = {
 
 const typeIcon = ( typeId: string ): PreviewIconName =>
 	'product' === typeId ? 'cart' : 'record';
+
+const formatCount = ( value?: number | null ): string =>
+	'number' === typeof value
+		? new Intl.NumberFormat().format( value )
+		: '—';
+
+const formatDateTime = ( value?: string | null ): string => {
+	if ( ! value ) {
+		return 'Never';
+	}
+
+	const date = new Date( value );
+
+	if ( Number.isNaN( date.getTime() ) ) {
+		return '—';
+	}
+
+	return new Intl.DateTimeFormat( undefined, {
+		dateStyle: 'medium',
+		timeStyle: 'short',
+	} ).format( date );
+};
 
 const readTypeFromUrl = (): string | null => {
 	if ( 'undefined' === typeof window ) {
@@ -249,6 +274,24 @@ export const stage = () => {
 				enableSorting: true,
 				enableGlobalSearch: true,
 			},
+			{
+				id: 'record_count',
+				label: 'Records',
+				type: 'integer',
+				enableSorting: true,
+				render: ( { item } ) => formatCount( item.record_count ),
+			},
+			{
+				id: 'last_synced_at',
+				label: 'Last sync',
+				type: 'datetime',
+				enableSorting: true,
+				render: ( { item } ) => (
+					<time dateTime={ item.last_synced_at ?? undefined }>
+						{ formatDateTime( item.last_synced_at ) }
+					</time>
+				),
+			},
 		],
 		[ selectedCollectionId, detailIsOpen ]
 	);
@@ -256,24 +299,41 @@ export const stage = () => {
 	useEffect( () => {
 		let isMounted = true;
 
-		Promise.all( [
-			apiFetch< { data?: Collection[] } >( {
-				path: '/intelligent-search/v1/collections/',
-			} ),
-			apiFetch< { data?: CollectionType[] } | CollectionType[] >( {
-				path: '/intelligent-search/v1/collection-types',
-			} ),
-		] )
-			.then( ( [ collectionsResponse, typesResponse ] ) => {
+		setIsLoading( true );
+		setErrorMessage( '' );
+
+		apiFetch< { data?: Collection[] } >( {
+			path: '/intelligent-search/v1/collections/',
+		} )
+			.then( ( response ) => {
+				if ( isMounted ) {
+					setCollections( response.data ?? [] );
+				}
+			} )
+			.catch( () => {
+				if ( isMounted ) {
+					setErrorMessage( 'Unable to load data collections.' );
+				}
+			} )
+			.finally( () => {
+				if ( isMounted ) {
+					setIsLoading( false );
+				}
+			} );
+
+		// Types are only needed for the sidebar and settings schema, so the
+		// table can render as soon as the collections request finishes.
+		apiFetch< { data?: CollectionType[] } | CollectionType[] >( {
+			path: '/intelligent-search/v1/collection-types',
+		} )
+			.then( ( response ) => {
 				if ( ! isMounted ) {
 					return;
 				}
 
-				setCollections( collectionsResponse.data ?? [] );
-
-				const typeList = Array.isArray( typesResponse )
-					? typesResponse
-					: typesResponse?.data ?? [];
+				const typeList = Array.isArray( response )
+					? response
+					: response?.data ?? [];
 				setCollectionTypes( typeList );
 
 				// Restore and validate the type filter stored in the URL.
@@ -292,12 +352,7 @@ export const stage = () => {
 			} )
 			.catch( () => {
 				if ( isMounted ) {
-					setErrorMessage( 'Unable to load data collections.' );
-				}
-			} )
-			.finally( () => {
-				if ( isMounted ) {
-					setIsLoading( false );
+					setCollectionTypes( [] );
 				}
 			} );
 
@@ -517,23 +572,41 @@ export const stage = () => {
 								</div>
 							) }
 
-							<DataViews
-								data={ data }
-								fields={ fields }
-								view={ view }
-								onChangeView={ setView }
-								getItemId={ ( item ) =>
-									String( item.id )
-								}
-								paginationInfo={ paginationInfo }
-								defaultLayouts={ {
-									table: {
-										layout: { density: 'balanced' },
-									},
-								} }
-								search
-								isLoading={ isLoading }
-							/>
+							{ isLoading ? (
+								<div
+									role="status"
+									aria-live="polite"
+									style={ {
+										display: 'flex',
+										alignItems: 'center',
+										justifyContent: 'center',
+										gap: '8px',
+										padding: '48px 24px',
+										color: '#646970',
+										fontSize: '13px',
+									} }
+								>
+									<Spinner />
+									<span>Loading collections…</span>
+								</div>
+							) : (
+								<DataViews
+									data={ data }
+									fields={ fields }
+									view={ view }
+									onChangeView={ setView }
+									getItemId={ ( item ) =>
+										String( item.id )
+									}
+									paginationInfo={ paginationInfo }
+									defaultLayouts={ {
+										table: {
+											layout: { density: 'balanced' },
+										},
+									} }
+									search
+								/>
+							) }
 						</div>
 					</div>
 
@@ -625,6 +698,9 @@ export const stage = () => {
 									} }
 								>
 									<SyncStatus
+										collectionId={ selectedCollection.id }
+									/>
+									<CollectionAnalytics
 										collectionId={ selectedCollection.id }
 									/>
 									<SettingsSummary

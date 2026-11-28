@@ -138,19 +138,21 @@ class Sync_Progress {
 	 * @param int    $total         The number of records expected.
 	 */
 	public static function start( int $collection_id, string $index_name, int $total ): void {
-		$now = time();
+		$now      = time();
+		$previous = self::get( $collection_id );
 
 		self::save(
 			$collection_id,
 			array_merge(
 				self::defaults(),
 				array(
-					'state'      => 'running',
-					'phase'      => 'preparing',
-					'index_name' => $index_name,
-					'total'      => max( 0, $total ),
-					'started_at' => $now,
-					'updated_at' => $now,
+					'state'        => 'running',
+					'phase'        => 'preparing',
+					'index_name'   => $index_name,
+					'total'        => max( 0, $total ),
+					'started_at'   => $now,
+					'updated_at'   => $now,
+					'completed_at' => (int) ( $previous['completed_at'] ?? 0 ),
 				)
 			)
 		);

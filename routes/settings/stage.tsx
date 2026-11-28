@@ -10,6 +10,8 @@ interface SettingsData {
 	application_id: string;
 	search_key: string;
 	write_key: string;
+	analytics_key: string;
+	analytics_region: string;
 }
 
 // WordPress admin/component design tokens.
@@ -37,6 +39,20 @@ const fields: Field< SettingsData >[] = [
 		description:
 			'Secret admin key used to index collections and check sync status. Never exposed to visitors.',
 	},
+	{
+		id: 'analytics_key',
+		type: 'password',
+		label: 'Analytics API key',
+		description:
+			'Secret key with the analytics ACL used to show collection analytics. Falls back to the write key when empty.',
+	},
+	{
+		id: 'analytics_region',
+		type: 'text',
+		label: 'Analytics region',
+		description: 'Use “us” or “de”. Leave empty for the default US endpoint.',
+		placeholder: 'us',
+	},
 ];
 
 const form = {
@@ -48,6 +64,8 @@ const EMPTY_SETTINGS: SettingsData = {
 	application_id: '',
 	search_key: '',
 	write_key: '',
+	analytics_key: '',
+	analytics_region: '',
 };
 
 interface Notice {

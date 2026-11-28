@@ -46,6 +46,22 @@ class TestSyncProgress extends \WP_UnitTestCase {
 		$this->assertFalse( Sync_Progress::is_running( $progress ) );
 	}
 
+	public function test_start_preserves_last_completed_sync_date() {
+		Sync_Progress::start( self::COLLECTION_ID, 'intelligent-search-test', 10 );
+		Sync_Progress::finish( self::COLLECTION_ID, 10 );
+
+		$completed_at = Sync_Progress::get( self::COLLECTION_ID )['completed_at'];
+
+		$this->assertGreaterThan( 0, $completed_at );
+
+		Sync_Progress::start( self::COLLECTION_ID, 'intelligent-search-test', 10 );
+
+		$this->assertSame(
+			$completed_at,
+			Sync_Progress::get( self::COLLECTION_ID )['completed_at']
+		);
+	}
+
 	public function test_reporter_reports_start_and_final_record() {
 		$reporter = Sync_Progress::reporter( self::COLLECTION_ID, 'intelligent-search-test' );
 

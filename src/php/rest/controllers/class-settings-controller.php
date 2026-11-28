@@ -22,9 +22,11 @@ class Settings_Controller {
 	 * Map of API field names to stored option names.
 	 */
 	const OPTION_MAP = array(
-		'application_id' => 'algolia-application-id',
-		'search_key'     => 'algolia-search-key',
-		'write_key'      => 'algolia-write-key',
+		'application_id'   => 'algolia-application-id',
+		'search_key'       => 'algolia-search-key',
+		'write_key'        => 'algolia-write-key',
+		'analytics_key'    => 'algolia-analytics-key',
+		'analytics_region' => 'algolia-analytics-region',
 	);
 
 	/**

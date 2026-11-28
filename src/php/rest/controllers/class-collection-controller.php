@@ -4,6 +4,7 @@ namespace IntelligentSearch\Rest\Controllers;
 
 use IntelligentSearch\Collections\Collection_Service;
 use IntelligentSearch\Collections\Storage\WP_Collection_Repository;
+use IntelligentSearch\Search\Algolia\Algolia_Analytics;
 use IntelligentSearch\Search\Algolia\Algolia_Backend;
 use IntelligentSearch\Search\Collection_Indexer;
 use IntelligentSearch\Search\Sync_Progress;
@@ -21,6 +22,16 @@ class Collection_Controller {
 
 		$collections = array_map(
 			static function ( $collection ) {
+				$progress = Sync_Progress::get( (int) $collection->get_id() );
+
+				try {
+					$record_count = (int) $collection->get_type()->get_record_count(
+						$collection->get_settings()
+					);
+				} catch ( \Throwable $error ) {
+					$record_count = null;
+				}
+
 				return array(
 					'id'                   => $collection->get_id(),
 					'name'                 => $collection->get_name(),
@@ -28,6 +39,10 @@ class Collection_Controller {
 					'type_label'           => $collection->get_type()->get_label(),
 					'settings'             => $collection->get_settings(),
 					'enabled_provider_ids' => $collection->get_enabled_provider_ids(),
+					'record_count'         => $record_count,
+					'last_synced_at'       => ! empty( $progress['completed_at'] )
+						? gmdate( 'c', (int) $progress['completed_at'] )
+						: null,
 				);
 			},
 			$repository->get_all_collections()
@@ -682,6 +697,47 @@ class Collection_Controller {
 
 		return new WP_REST_Response(
 			array( 'data' => self::build_index_status( $collection ) ),
+			200
+		);
+	}
+
+	/**
+	 * Return Algolia analytics for a collection.
+	 */
+	public static function analytics( WP_REST_Request $request ) {
+		$collection_id = (int) $request->get_param( 'collection_id' );
+		$days          = (int) $request->get_param( 'days' );
+		$days          = max( 1, min( 365, $days > 0 ? $days : 7 ) );
+
+		global $wpdb;
+		$repository = new WP_Collection_Repository( $wpdb );
+		$collection = $repository->get_collection( $collection_id );
+
+		if ( ! $collection ) {
+			return new WP_Error(
+				'collection_not_found',
+				'The collection could not be found.',
+				array( 'status' => 404 )
+			);
+		}
+
+		$analytics = Algolia_Analytics::from_options();
+
+		if ( null === $analytics ) {
+			return new WP_REST_Response(
+				array(
+					'data' => Algolia_Analytics::unavailable(
+						'Add an Analytics API key in Settings to show analytics.'
+					),
+				),
+				200
+			);
+		}
+
+		$index_name = intelligent_search_collection_index_name( $collection->get_name() );
+
+		return new WP_REST_Response(
+			array( 'data' => $analytics->get_collection_summary( $index_name, $days ) ),
 			200
 		);
 	}

@@ -35,6 +35,7 @@
     "dependencies": {
         "@wordpress/dataviews": "^22.0.0",
         "algoliasearch": "^5.46.1",
-        "instantsearch.js": "^4.85.2"
+        "instantsearch.js": "^4.85.2",
+        "wordpress-wizard": "file:../WordPress/packages/wordpress-wizard"
     }
 }

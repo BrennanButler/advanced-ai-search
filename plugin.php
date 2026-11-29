@@ -119,7 +119,47 @@ register_activation_hook(__FILE__, function () {
 	
 	$collection_storage = new WP_Collection_Repository($wpdb);
 	$collection_storage->setup_storage();
+
+	if ( ! get_option( 'intelligent-search-setup-completed' ) ) {
+		update_option( 'intelligent-search-activation-redirect', '1' );
+	}
 });
+
+/**
+ * Send administrators to the first-run setup wizard after activation.
+ *
+ * The activation hook only records a flag; redirecting from admin_init avoids
+ * sending headers during the activation request itself.
+ */
+function maybe_redirect_to_setup() {
+	if ( ! get_option( 'intelligent-search-activation-redirect' ) ) {
+		return;
+	}
+
+	if (
+		! current_user_can( 'manage_options' ) ||
+		wp_doing_ajax() ||
+		wp_doing_cron() ||
+		is_network_admin() ||
+		( defined( 'REST_REQUEST' ) && REST_REQUEST )
+	) {
+		return;
+	}
+
+	delete_option( 'intelligent-search-activation-redirect' );
+
+	if ( get_option( 'intelligent-search-setup-completed' ) ) {
+		return;
+	}
+
+	wp_safe_redirect(
+		admin_url(
+			'admin.php?page=intelligent-search-wp-admin&p=' . rawurlencode( '/setup' )
+		)
+	);
+	exit;
+}
+add_action( 'admin_init', __NAMESPACE__ . '\\maybe_redirect_to_setup' );
 
 
 function intelligent_search_register_blocks()
@@ -169,6 +209,18 @@ function register_admin_menu() {
 		'Dashboard',
 		'manage_options',
 		'intelligent-search-wp-admin'
+	);
+
+	add_submenu_page(
+		'intelligent-search-wp-admin',
+		'Setup',
+		'Setup',
+		'manage_options',
+		'intelligent-search-setup',
+		function () {
+			wp_safe_redirect( admin_url( 'admin.php?page=intelligent-search-wp-admin&p=' . rawurlencode( '/setup' ) ) );
+			exit;
+		}
 	);
 
 	add_submenu_page(

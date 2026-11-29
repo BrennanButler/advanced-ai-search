@@ -30,7 +30,7 @@ interface CollectionTypeOption {
 	label: string;
 }
 
-interface CollectionWizardValues {
+export interface CollectionWizardValues {
 	name: string;
 	type_id: string;
 	settings: Record< string, string >;
@@ -47,7 +47,7 @@ interface CollectionTypeSetting {
 	options?: CollectionTypeOption[];
 }
 
-interface CollectionType {
+export interface CollectionType {
 	type_id: string;
 	label: string;
 	description: string;
@@ -99,7 +99,7 @@ const DETAILS_FORM = {
 	fields: [ 'name' ],
 };
 
-const buildDefaultSettings = (
+export const buildDefaultSettings = (
 	collectionType?: CollectionType | null
 ): Record< string, string > => {
 	const settings: Record< string, string > = {};
@@ -134,7 +134,7 @@ const getCollectionType = (
 ): CollectionType | null =>
 	types.find( ( type ) => type.type_id === typeId ) ?? types[ 0 ] ?? null;
 
-const getErrorText = ( error: unknown, fallback: string ): string => {
+export const getErrorText = ( error: unknown, fallback: string ): string => {
 	if ( typeof error === 'string' && error !== '' ) {
 		return error;
 	}
@@ -152,6 +152,26 @@ const getErrorText = ( error: unknown, fallback: string ): string => {
 	}
 
 	return fallback;
+};
+
+/**
+ * Create a collection through the plugin REST API.
+ *
+ * Shared by the standalone collection wizard and the setup wizard.
+ */
+export const createCollection = async (
+	values: CollectionWizardValues
+): Promise< void > => {
+	await apiFetch( {
+		path: '/intelligent-search/v1/collections/',
+		method: 'POST',
+		data: {
+			name: values.name.trim(),
+			type_id: values.type_id,
+			settings: values.settings,
+			optional_data_sources: values.optional_data_sources,
+		},
+	} );
 };
 
 const CAPABILITY_DESCRIPTIONS: Record< string, string > = {
@@ -376,10 +396,14 @@ const CollectionTypeSelect = ( {
 	);
 };
 
-const CollectionTypesSkeleton = () => (
+export const CollectionTypesSkeleton = ( {
+	label = 'Loading collection types',
+}: {
+	label?: string;
+} = {} ) => (
 	<div
 		role="status"
-		aria-label="Loading collection types"
+		aria-label={ label }
 		style={ { padding: '24px 0' } }
 	>
 		<Skeleton
@@ -503,10 +527,12 @@ const CollectionPreviewStep = ( {
 	);
 };
 
-const detailsStep = (): WizardStep< CollectionWizardValues > => (
+export const detailsStep = < TValues extends CollectionWizardValues >(
+	options: { title?: string } = {}
+): WizardStep< TValues > => (
 	{
 		id: 'details',
-		title: 'Create a data collection',
+		title: options.title ?? 'Create a data collection',
 		description: 'Start by giving it a memorable name.',
 		validate: ( values ) =>
 			values.name.trim()
@@ -527,9 +553,9 @@ const detailsStep = (): WizardStep< CollectionWizardValues > => (
 	}
 );
 
-const typeStep = (
+export const typeStep = < TValues extends CollectionWizardValues >(
 	types: CollectionType[]
-): WizardStep< CollectionWizardValues > => (
+): WizardStep< TValues > => (
 	{
 		id: 'collection-type',
 		title: 'Choose a collection type',
@@ -554,7 +580,7 @@ const typeStep = (
 
 			return null;
 		},
-		content: ( { values, setValue, setValues } ) => {
+		content: ( { values, setValue } ) => {
 			const selectedType = getCollectionType(
 				types,
 				values.type_id
@@ -568,14 +594,12 @@ const typeStep = (
 				);
 				const nextDefaults = buildDefaultSettings( nextType );
 
-				setValues( {
-					type_id: typeId,
-					settings: {
-						...nextDefaults,
-						...values.settings,
-					},
-					optional_data_sources: [],
+				setValue( 'type_id', typeId );
+				setValue( 'settings', {
+					...nextDefaults,
+					...values.settings,
 				} );
+				setValue( 'optional_data_sources', [] );
 			};
 
 			const handleSettingChange = (
@@ -702,9 +726,9 @@ const typeStep = (
 	}
 );
 
-const fieldsStep = (
+export const fieldsStep = < TValues extends CollectionWizardValues >(
 	types: CollectionType[]
-): WizardStep< CollectionWizardValues > => (
+): WizardStep< TValues > => (
 	{
 		id: 'fields',
 		title: 'Choose record fields',
@@ -935,9 +959,9 @@ const fieldsStep = (
 	}
 );
 
-const previewStep = (
+export const previewStep = < TValues extends CollectionWizardValues >(
 	types: CollectionType[]
-): WizardStep< CollectionWizardValues > => (
+): WizardStep< TValues > => (
 	{
 		id: 'preview',
 		title: 'Preview the data',
@@ -1017,26 +1041,16 @@ export const NewCollectionWizard = ( {
 	// The collection flow lives here; each step is built by its own factory.
 	const steps = useMemo< Array< WizardStep< CollectionWizardValues > > >(
 		() => [
-			detailsStep(),
-			typeStep( collectionTypes ),
-			fieldsStep( collectionTypes ),
-			previewStep( collectionTypes ),
+			detailsStep< CollectionWizardValues >(),
+			typeStep< CollectionWizardValues >( collectionTypes ),
+			fieldsStep< CollectionWizardValues >( collectionTypes ),
+			previewStep< CollectionWizardValues >( collectionTypes ),
 		],
 		[ collectionTypes ]
 	);
 
 	const handleSubmit = async ( values: CollectionWizardValues ) => {
-		await apiFetch( {
-			path: '/intelligent-search/v1/collections/',
-			method: 'POST',
-			data: {
-				name: values.name.trim(),
-				type_id: values.type_id,
-				settings: values.settings,
-				optional_data_sources: values.optional_data_sources,
-			},
-		} );
-
+		await createCollection( values );
 		onCreated();
 	};
 

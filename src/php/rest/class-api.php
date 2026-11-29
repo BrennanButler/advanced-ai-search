@@ -10,6 +10,7 @@ namespace IntelligentSearch\Rest;
 use IntelligentSearch\Rest\Controllers\Collection_Type_Controller;
 use IntelligentSearch\Rest\Controllers\Collection_Controller;
 use IntelligentSearch\Rest\Controllers\Settings_Controller;
+use IntelligentSearch\Rest\Controllers\Setup_Controller;
 use WP_REST_Server;
 
 class Api {
@@ -151,6 +152,16 @@ class Api {
 					'callback'            => array( Settings_Controller::class, 'save_settings' ),
 					'permission_callback' => $manage_options,
 				),
+			)
+		);
+
+		register_rest_route(
+			'intelligent-search/v1',
+			'/setup/complete',
+			array(
+				'methods'             => WP_REST_Server::CREATABLE,
+				'callback'            => array( Setup_Controller::class, 'complete' ),
+				'permission_callback' => $manage_options,
 			)
 		);
 

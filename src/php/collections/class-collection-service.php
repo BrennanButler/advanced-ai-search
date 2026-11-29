@@ -209,6 +209,30 @@ class Collection_Service {
 			$validated_settings[ $key ] = $value;
 		}
 
+		$search_config_defaults = array(
+			'searchable_attributes' => $type->get_searchable_attributes(),
+			'facet_attributes'      => $type->get_attributes_for_faceting(),
+			'ranking'               => $type->get_ranking(),
+		);
+
+		foreach ( $search_config_defaults as $key => $default_value ) {
+			$value = array_key_exists( $key, $settings ) && is_array( $settings[ $key ] )
+				? $settings[ $key ]
+				: $default_value;
+
+			$validated_settings[ $key ] = array_values(
+				array_filter(
+					array_map(
+						static function ( $item ) {
+							return sanitize_text_field( (string) $item );
+						},
+						$value
+					),
+					'strlen'
+				)
+			);
+		}
+
 		$integration_manager = IntelligentSearch::get_instance()->get_integration_manager();
 		$available_providers = $integration_manager->get_optional_field_providers( $type->get_type_id() );
 		$available_slugs     = array_map(

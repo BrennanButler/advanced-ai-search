@@ -20,6 +20,7 @@ import type { Field, View } from '@wordpress/dataviews';
 import type { KeyboardEvent as ReactKeyboardEvent } from 'react';
 
 import { CollectionAnalytics } from '../../components/collection-analytics';
+import { CollectionConfiguration } from '../../components/collection-configuration';
 import { CollectionSearchPreview } from '../../components/collection-search-preview';
 import SettingsSummary from '../../components/settings-summary';
 import type { CollectionSetting } from '../../components/settings-summary';
@@ -39,15 +40,34 @@ interface Collection {
 	name: string;
 	type_id: string;
 	type_label: string;
+	index_name?: string;
 	settings?: Record< string, unknown >;
+	enabled_provider_ids?: string[];
 	record_count?: number | null;
 	last_synced_at?: string | null;
+}
+
+interface CollectionTypeField {
+	path: string;
+	label: string;
+	type: string;
+	searchable?: boolean;
+	filterable?: boolean;
+	sortable?: boolean;
+}
+
+interface CollectionTypeProvider {
+	id: string;
+	label: string;
 }
 
 interface CollectionType {
 	type_id: string;
 	label: string;
 	settings_schema?: CollectionSetting[];
+	record_schema?: CollectionTypeField[];
+	ranking?: string[];
+	optional_providers?: CollectionTypeProvider[];
 }
 
 const initialView: View = {
@@ -962,17 +982,41 @@ export const stage = () => {
 											padding: '24px 32px',
 										} }
 									>
-										<SettingsSummary
-											headingId={ `collection-settings-${ selectedCollection.id }` }
-											settings={
-												selectedCollection.settings ??
-												{}
-											}
-											schema={
-												selectedCollectionType?.settings_schema ??
-												[]
-											}
-										/>
+										<div
+											style={ {
+												display: 'flex',
+												flexDirection: 'column',
+												gap: '32px',
+											} }
+										>
+											<CollectionConfiguration
+												key={
+													selectedCollection.id
+												}
+												collection={
+													selectedCollection
+												}
+												type={ selectedCollectionType }
+												onSaved={ () =>
+													setReloadToken(
+														( token ) =>
+															token + 1
+													)
+												}
+											/>
+											<SettingsSummary
+												title="Collection settings"
+												headingId={ `collection-settings-${ selectedCollection.id }` }
+												settings={
+													selectedCollection.settings ??
+													{}
+												}
+												schema={
+													selectedCollectionType?.settings_schema ??
+													[]
+												}
+											/>
+										</div>
 									</Tabs.Panel>
 								</Tabs.Root>
 

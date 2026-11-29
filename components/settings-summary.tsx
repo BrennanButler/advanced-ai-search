@@ -103,6 +103,17 @@ interface ResolvedSetting {
 }
 
 /**
+ * Settings owned by the dedicated search configuration editor in the Settings
+ * tab. They are intentionally left out of the generic summary so the raw
+ * attribute lists don't duplicate the editor or stretch the panel.
+ */
+const SEARCH_CONFIG_KEYS = new Set( [
+	'searchable_attributes',
+	'facet_attributes',
+	'ranking',
+] );
+
+/**
  * Resolve a friendly, icon-labelled row for each setting.
  *
  * Settings present in the schema are labelled by the schema; a select setting's
@@ -119,7 +130,7 @@ const resolveSettings = (
 
 	for ( const setting of schema ) {
 		const key = setting.key;
-		if ( ! key || consumed.has( key ) ) {
+		if ( ! key || consumed.has( key ) || SEARCH_CONFIG_KEYS.has( key ) ) {
 			continue;
 		}
 		consumed.add( key );
@@ -150,7 +161,7 @@ const resolveSettings = (
 
 	// Surface any stored settings that the schema does not describe.
 	for ( const [ key, rawValue ] of Object.entries( settings ) ) {
-		if ( consumed.has( key ) ) {
+		if ( consumed.has( key ) || SEARCH_CONFIG_KEYS.has( key ) ) {
 			continue;
 		}
 		const value = valueToText( rawValue );
@@ -179,7 +190,7 @@ export const SettingsSummary = ( {
 	);
 
 	return (
-		<section aria-labelledby={ headingId }>
+		<section aria-labelledby={ headingId } style={ { minWidth: 0 } }>
 			<h3
 				id={ headingId }
 				style={ {
@@ -204,6 +215,7 @@ export const SettingsSummary = ( {
 				style={ {
 					display: 'flex',
 					flexDirection: 'column',
+					minWidth: 0,
 					border: `1px solid ${ BORDER_COLOR }`,
 					borderRadius: '8px',
 					background: SURFACE_COLOR,
@@ -229,6 +241,7 @@ export const SettingsSummary = ( {
 								display: 'flex',
 								alignItems: 'center',
 								gap: '10px',
+								minWidth: 0,
 								padding: '10px 14px',
 								borderTop:
 									index === 0

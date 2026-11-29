@@ -131,7 +131,7 @@ class Product_Collection_Type extends Abstract_Collection_Type {
 
 	public function get_ranking(): array {
 		return array(
-			'desc(post_date)',
+			'desc(post_data_service.post_date)',
 			'typo',
 			'geo',
 			'words',
@@ -139,7 +139,7 @@ class Product_Collection_Type extends Abstract_Collection_Type {
 			'proximity',
 			'attribute',
 			'exact',
-			'desc(popularity)',
+			'desc(woo_popular_product_service.count)',
 		);
 	}
 

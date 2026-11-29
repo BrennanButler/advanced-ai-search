@@ -69,6 +69,34 @@ class Api {
 
 		register_rest_route(
 			'intelligent-search/v1',
+			'/collections/(?P<collection_id>\d+)/search-config',
+			array(
+				'methods'             => WP_REST_Server::CREATABLE,
+				'callback'            => array( Collection_Controller::class, 'update_search_config' ),
+				'permission_callback' => $manage_options,
+				'args'                => array(
+					'collection_id'        => array(
+						'required' => true,
+						'type'     => 'integer',
+					),
+					'searchable_attributes' => array(
+						'required' => false,
+						'type'     => 'array',
+					),
+					'facet_attributes'      => array(
+						'required' => false,
+						'type'     => 'array',
+					),
+					'ranking'               => array(
+						'required' => false,
+						'type'     => 'array',
+					),
+				),
+			)
+		);
+
+		register_rest_route(
+			'intelligent-search/v1',
 			'/collections/index-status',
 			array(
 				'methods'             => WP_REST_Server::READABLE,

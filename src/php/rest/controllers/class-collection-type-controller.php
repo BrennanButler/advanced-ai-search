@@ -23,6 +23,7 @@ class Collection_Type_Controller {
 					'long_description'   => $type->get_long_description(),
 					'settings_schema'    => $type->get_settings_schema(),
 					'record_schema'      => $type->get_record_schema()->to_array(),
+					'ranking'            => $type->get_ranking(),
 					'block_mappings'     => Collection_Service::get_block_mappings( $type ),
 					'optional_providers' => array_map(
 						static function ( $provider ) use ( $integration_manager ) {

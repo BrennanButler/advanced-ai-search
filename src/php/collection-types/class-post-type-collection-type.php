@@ -90,7 +90,7 @@ class Post_Type_Collection_Type extends Abstract_Collection_Type {
 
 	public function get_ranking(): array {
 		return array(
-			'desc(post_date)',
+			'desc(post_data_service.post_date)',
 			'typo',
 			'geo',
 			'words',

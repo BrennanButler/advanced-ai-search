@@ -68,10 +68,19 @@ class Algolia_Backend {
 	/**
 	 * Apply settings to an index.
 	 *
+	 * @param string $index_name The index to configure.
+	 * @param array  $settings   The Algolia index settings.
+	 * @param bool   $wait       Whether to wait for the settings task to finish.
 	 * @return array The Algolia settings response.
 	 */
-	public function set_index_settings( string $index_name, array $settings ): array {
-		return $this->client->setSettings( $index_name, $settings );
+	public function set_index_settings( string $index_name, array $settings, bool $wait = false ): array {
+		$response = $this->client->setSettings( $index_name, $settings );
+
+		if ( $wait && isset( $response['taskID'] ) ) {
+			$this->client->waitForTask( $index_name, $response['taskID'] );
+		}
+
+		return $response;
 	}
 
 	/**

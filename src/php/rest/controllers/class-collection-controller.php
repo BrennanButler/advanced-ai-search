@@ -37,6 +37,7 @@ class Collection_Controller {
 					'name'                 => $collection->get_name(),
 					'type_id'              => $collection->get_type_id(),
 					'type_label'           => $collection->get_type()->get_label(),
+					'index_name'           => intelligent_search_collection_index_name( $collection->get_name() ),
 					'settings'             => $collection->get_settings(),
 					'enabled_provider_ids' => $collection->get_enabled_provider_ids(),
 					'record_count'         => $record_count,
@@ -776,6 +777,121 @@ class Collection_Controller {
 					'error'          => $available
 						? ''
 						: 'Add an Algolia application ID and search-only API key in Settings to preview search.',
+				),
+			),
+			200
+		);
+	}
+
+	/**
+	 * Save a collection's search configuration and apply it to its index.
+	 *
+	 * Searchable attributes, facet attributes and ranking are stored in the
+	 * collection settings. When Algolia credentials are configured and the index
+	 * exists, the settings are pushed to the index immediately; no reindex is
+	 * needed because they only affect index configuration, not record contents.
+	 */
+	public static function update_search_config( WP_REST_Request $request ) {
+		$collection_id = (int) $request->get_param( 'collection_id' );
+
+		global $wpdb;
+		$repository = new WP_Collection_Repository( $wpdb );
+		$collection = $repository->get_collection( $collection_id );
+
+		if ( ! $collection ) {
+			return new WP_Error(
+				'collection_not_found',
+				'The collection could not be found.',
+				array( 'status' => 404 )
+			);
+		}
+
+		$settings = $collection->get_settings();
+
+		foreach ( array( 'searchable_attributes', 'facet_attributes', 'ranking' ) as $key ) {
+			$value = $request->get_param( $key );
+
+			if ( null === $value ) {
+				continue;
+			}
+
+			if ( ! is_array( $value ) ) {
+				return new WP_Error(
+					'invalid_search_config',
+					'Search configuration values must be lists.',
+					array( 'status' => 400 )
+				);
+			}
+
+			$settings[ $key ] = array_values(
+				array_filter(
+					array_map(
+						static function ( $item ) {
+							return sanitize_text_field( (string) $item );
+						},
+						$value
+					),
+					'strlen'
+				)
+			);
+		}
+
+		try {
+			Collection_Service::update(
+				$collection_id,
+				$collection->get_name(),
+				$settings,
+				$collection->get_enabled_provider_ids()
+			);
+		} catch ( \InvalidArgumentException $exception ) {
+			return new WP_REST_Response(
+				array(
+					'code'    => 'invalid_collection_input',
+					'message' => $exception->getMessage(),
+				),
+				400
+			);
+		}
+
+		// Re-read so the response reflects the normalized settings.
+		$collection = $repository->get_collection( $collection_id );
+		$index_name = intelligent_search_collection_index_name( $collection->get_name() );
+
+		$applied = false;
+		$message = '';
+
+		$application_id = (string) get_option( 'algolia-application-id', '' );
+		$write_key      = (string) get_option( 'algolia-write-key', '' );
+
+		if ( '' === $application_id || '' === $write_key ) {
+			$message = 'Search configuration saved. Add your Algolia credentials, then resync the collection to apply it.';
+		} else {
+			try {
+				$backend = Algolia_Backend::from_options();
+
+				if ( ! $backend->index_exists( $index_name ) ) {
+					$message = 'Search configuration saved. The index does not exist yet; run a resync to build it with these settings.';
+				} else {
+					$backend->set_index_settings(
+						$index_name,
+						Collection_Indexer::get_search_settings( $collection ),
+						true
+					);
+					$applied = true;
+					$message = 'Search configuration saved and applied to the index.';
+				}
+			} catch ( \Throwable $error ) {
+				$message = 'Search configuration saved, but the index settings could not be applied: ' . $error->getMessage();
+			}
+		}
+
+		return new WP_REST_Response(
+			array(
+				'data' => array(
+					'id'       => $collection_id,
+					'settings' => $collection->get_settings(),
+					'applied'  => $applied,
+					'message'  => $message,
 				),
 			),
 			200

@@ -37,6 +37,34 @@ class Collection_Indexer {
 	}
 
 	/**
+	 * Resolve a collection's Algolia index settings.
+	 *
+	 * Collection settings override the collection type defaults, so admins can
+	 * tune searchable fields, facets and ranking per collection.
+	 *
+	 * @return array{searchableAttributes: array, attributesForFaceting: array, ranking: array}
+	 */
+	public static function get_search_settings( Collection_Interface $collection ): array {
+		$type     = $collection->get_type();
+		$settings = $collection->get_settings();
+
+		return array(
+			'searchableAttributes'  => self::get_setting( $settings, 'searchable_attributes', $type->get_searchable_attributes() ),
+			'attributesForFaceting' => self::get_setting( $settings, 'facet_attributes', $type->get_attributes_for_faceting() ),
+			'ranking'               => self::get_setting( $settings, 'ranking', $type->get_ranking() ),
+		);
+	}
+
+	/**
+	 * Read an array setting, falling back to its type default.
+	 */
+	private static function get_setting( array $settings, string $key, array $default ): array {
+		return isset( $settings[ $key ] ) && is_array( $settings[ $key ] )
+			? array_values( $settings[ $key ] )
+			: $default;
+	}
+
+	/**
 	 * Reindex a collection into the given remote index name.
 	 *
 	 * Callers decide the target: a temporary index for a live swap, or the live
@@ -62,14 +90,11 @@ class Collection_Indexer {
 			$on_progress( 'indexing', 0, $total );
 		}
 
-		// Compile search settings from the record schema.
+		// Compile search settings from the collection, falling back to the
+		// collection type's defaults when a collection has no override.
 		$this->backend->set_index_settings(
 			$index_name,
-			array(
-				'searchableAttributes'  => $type->get_searchable_attributes(),
-				'attributesForFaceting' => $type->get_attributes_for_faceting(),
-				'ranking'               => $type->get_ranking(),
-			)
+			self::get_search_settings( $collection )
 		);
 
 		$indexed    = 0;

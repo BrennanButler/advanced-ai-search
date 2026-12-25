@@ -2,13 +2,13 @@
 /**
  * Category Data Source.
  *
- * @package IntelligentSearch\Records\DataSource
+ * @package Scovello\Records\DataSource
  */
 
-namespace IntelligentSearch\Records\DataSource;
+namespace Scovello\Records\DataSource;
 
-use IntelligentSearch\Integrations\Field_Provider_Registry;
-use IntelligentSearch\Records\DataSource\Data_Source_Interface;
+use Scovello\Integrations\Field_Provider_Registry;
+use Scovello\Records\DataSource\Data_Source_Interface;
 
 use Exception;
 use WP_Term;
@@ -101,7 +101,7 @@ class Product_Category_Data_Source implements Data_Source_Interface {
 		 * @since 1.0.0
 		 */
 		return apply_filters(
-			'intelligent_search_product_category_tree_hierarchy_str',
+			'scovello_product_category_tree_hierarchy_str',
 			$hierarchy_str . ' > ' . $term->name,
 			$hierarchy_str,
 			$term
@@ -164,7 +164,7 @@ class Product_Category_Data_Source implements Data_Source_Interface {
 		 * @since 1.0.0
 		 */
 		return apply_filters(
-			'intelligent_search_product_category_hierarchy',
+			'scovello_product_category_hierarchy',
 			$tree,
 			$categories
 		);
@@ -172,7 +172,7 @@ class Product_Category_Data_Source implements Data_Source_Interface {
 }
 
 add_action(
-	'intelligent_search_register_field_providers',
+	'scovello_register_field_providers',
 	function ( Field_Provider_Registry $field_provider_registry ) {
 
 		$field_provider_registry->register(

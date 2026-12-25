@@ -41,7 +41,7 @@ const Edit = ( {
 		<>
 			<InspectorControls>
 				<PanelBody title="Clear refinements settings">
-					<p className="wp-block-intelligent-search-clear-refinements__hint">
+					<p className="wp-block-scovello-clear-refinements__hint">
 						Choose the button style and edit its label through the
 						inner button block.
 					</p>

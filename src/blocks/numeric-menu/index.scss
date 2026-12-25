@@ -1,4 +1,4 @@
-.wp-block-intelligent-search-numeric-menu__state {
+.wp-block-scovello-numeric-menu__state {
 	display: flex;
 	align-items: center;
 	gap: 8px;
@@ -10,18 +10,18 @@
 	font-size: 13px;
 }
 
-.wp-block-intelligent-search-numeric-menu__hint {
+.wp-block-scovello-numeric-menu__hint {
 	color: #757575;
 	font-size: 12px;
 }
 
-.wp-block-intelligent-search-numeric-menu__ranges {
+.wp-block-scovello-numeric-menu__ranges {
 	margin-top: 16px;
 	padding-top: 12px;
 	border-top: 1px solid #dcdcde;
 }
 
-.wp-block-intelligent-search-numeric-menu__ranges-title {
+.wp-block-scovello-numeric-menu__ranges-title {
 	margin: 0 0 8px;
 	font-size: 11px;
 	font-weight: 600;
@@ -30,7 +30,7 @@
 	color: #646970;
 }
 
-.wp-block-intelligent-search-numeric-menu__range {
+.wp-block-scovello-numeric-menu__range {
 	margin-bottom: 8px;
 	padding: 8px;
 	border: 1px solid #dcdcde;
@@ -38,7 +38,7 @@
 	background: #fff;
 }
 
-.wp-block-intelligent-search-numeric-menu__range-header {
+.wp-block-scovello-numeric-menu__range-header {
 	display: flex;
 	align-items: center;
 	justify-content: space-between;
@@ -46,13 +46,13 @@
 	font-size: 12px;
 }
 
-.wp-block-intelligent-search-numeric-menu__bounds {
+.wp-block-scovello-numeric-menu__bounds {
 	display: grid;
 	grid-template-columns: 1fr 1fr;
 	gap: 8px;
 }
 
-.wp-block-intelligent-search-numeric-menu {
+.wp-block-scovello-numeric-menu {
 	.ais-NumericMenu-list {
 		margin: 0;
 		padding: 0;

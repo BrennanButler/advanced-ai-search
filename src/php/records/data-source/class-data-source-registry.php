@@ -2,12 +2,12 @@
 /**
  * Service container used for registering attribute retrieval services for records.
  *
- * @package IntelligentSearch\Records\DataSource
+ * @package Scovello\Records\DataSource
  */
 
-namespace IntelligentSearch\Records\DataSource;
+namespace Scovello\Records\DataSource;
 
-use IntelligentSearch\Integrations\Field_Provider_Registry;
+use Scovello\Integrations\Field_Provider_Registry;
 
 use Exception;
 

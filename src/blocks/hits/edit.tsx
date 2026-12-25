@@ -13,9 +13,9 @@ import type { BlockEditProps } from '@wordpress/blocks';
 
 import './index.scss';
 
-const HIT_TEMPLATE_BLOCK = 'intelligent-search/hit-template';
-const HITS_CONTROLS_BLOCK = 'intelligent-search/hits-controls';
-const PAGINATION_BLOCK = 'intelligent-search/pagination';
+const HIT_TEMPLATE_BLOCK = 'scovello/hit-template';
+const HITS_CONTROLS_BLOCK = 'scovello/hits-controls';
+const PAGINATION_BLOCK = 'scovello/pagination';
 
 type BlockTemplate = [ string, Record< string, unknown >?, BlockTemplate[]? ];
 
@@ -23,7 +23,7 @@ const DEFAULT_TEMPLATE: BlockTemplate[] = [
 	[
 		HIT_TEMPLATE_BLOCK,
 		{},
-		[ [ 'intelligent-search/record-text' ] ],
+		[ [ 'scovello/record-text' ] ],
 	],
 	[ HITS_CONTROLS_BLOCK, {}, [ [ PAGINATION_BLOCK ] ] ],
 ];
@@ -67,7 +67,7 @@ const Edit = ( { clientId }: HitsEditProps ) => {
 	const blockProps = useBlockProps();
 	const innerBlocksProps = useInnerBlocksProps(
 		{
-			className: 'wp-block-intelligent-search-hits__content',
+			className: 'wp-block-scovello-hits__content',
 		},
 		{ template: DEFAULT_TEMPLATE }
 	);

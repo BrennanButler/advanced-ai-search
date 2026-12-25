@@ -3,10 +3,10 @@
  * Record schema tests (acceptance #4).
  */
 
-namespace IntelligentSearch\Tests;
+namespace Scovello\Tests;
 
-use IntelligentSearch\CollectionTypes\Post_Type_Collection_Type;
-use IntelligentSearch\CollectionTypes\Product_Collection_Type;
+use Scovello\CollectionTypes\Post_Type_Collection_Type;
+use Scovello\CollectionTypes\Product_Collection_Type;
 
 class TestRecordSchema extends \WP_UnitTestCase {
 
@@ -89,14 +89,14 @@ class TestRecordSchema extends \WP_UnitTestCase {
 			return $prefixes;
 		};
 
-		add_filter( 'intelligent_search_excluded_image_size_prefixes', $filter, 10, 2 );
+		add_filter( 'scovello_excluded_image_size_prefixes', $filter, 10, 2 );
 
 		$filtered_paths = array_column(
 			( new Post_Type_Collection_Type() )->get_record_schema()->to_array(),
 			'path'
 		);
 
-		remove_filter( 'intelligent_search_excluded_image_size_prefixes', $filter, 10 );
+		remove_filter( 'scovello_excluded_image_size_prefixes', $filter, 10 );
 		remove_image_size( $size );
 
 		$this->assertNotContains( 'thumbnail_service.' . $size, $filtered_paths );

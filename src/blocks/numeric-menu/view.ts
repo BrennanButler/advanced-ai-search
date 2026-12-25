@@ -41,6 +41,6 @@ const numericMenuWidget = ( node: HTMLElement, search: Search ) => {
 
 registerSearchWidget( {
 	name: 'Numeric menu',
-	widgetClass: '.wp-block-intelligent-search-numeric-menu',
+	widgetClass: '.wp-block-scovello-numeric-menu',
 	widgetFunc: numericMenuWidget,
 } );

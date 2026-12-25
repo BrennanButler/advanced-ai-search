@@ -18,9 +18,9 @@ import type { BlockEditProps } from '@wordpress/blocks';
 
 import './index.scss';
 
-const BLOCK_NAME = 'intelligent-search/infinite-hits';
-const HIT_TEMPLATE_BLOCK = 'intelligent-search/hit-template';
-const HITS_CONTROLS_BLOCK = 'intelligent-search/hits-controls';
+const BLOCK_NAME = 'scovello/infinite-hits';
+const HIT_TEMPLATE_BLOCK = 'scovello/hit-template';
+const HITS_CONTROLS_BLOCK = 'scovello/hits-controls';
 const BUTTON_BLOCK = 'core/button';
 
 type BlockTemplate = [ string, Record< string, unknown >?, BlockTemplate[]? ];
@@ -29,7 +29,7 @@ const DEFAULT_TEMPLATE: BlockTemplate[] = [
 	[
 		HIT_TEMPLATE_BLOCK,
 		{},
-		[ [ 'intelligent-search/record-text' ] ],
+		[ [ 'scovello/record-text' ] ],
 	],
 ];
 
@@ -99,7 +99,7 @@ const Edit = ( { clientId }: InfiniteHitsEditProps ) => {
 
 	const blockProps = useBlockProps();
 	const innerBlocksProps = useInnerBlocksProps( {
-		className: 'wp-block-intelligent-search-infinite-hits__content',
+		className: 'wp-block-scovello-infinite-hits__content',
 	} );
 
 	const hitTemplate = findBlock( innerBlocks, HIT_TEMPLATE_BLOCK );

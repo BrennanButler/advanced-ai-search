@@ -2,15 +2,15 @@
 /**
  * REST API route registration.
  *
- * @package IntelligentSearch\Rest
+ * @package Scovello\Rest
  */
 
-namespace IntelligentSearch\Rest;
+namespace Scovello\Rest;
 
-use IntelligentSearch\Rest\Controllers\Collection_Type_Controller;
-use IntelligentSearch\Rest\Controllers\Collection_Controller;
-use IntelligentSearch\Rest\Controllers\Settings_Controller;
-use IntelligentSearch\Rest\Controllers\Setup_Controller;
+use Scovello\Rest\Controllers\Collection_Type_Controller;
+use Scovello\Rest\Controllers\Collection_Controller;
+use Scovello\Rest\Controllers\Settings_Controller;
+use Scovello\Rest\Controllers\Setup_Controller;
 use WP_REST_Server;
 
 class Api {
@@ -25,7 +25,7 @@ class Api {
 		};
 
 		register_rest_route(
-			'intelligent-search/v1',
+			'scovello/v1',
 			'/collections',
 			array(
 				array(
@@ -42,7 +42,7 @@ class Api {
 		);
 
 		register_rest_route(
-			'intelligent-search/v1',
+			'scovello/v1',
 			'/collection-types',
 			array(
 				'methods'             => WP_REST_Server::READABLE,
@@ -52,7 +52,7 @@ class Api {
 		);
 
 		register_rest_route(
-			'intelligent-search/v1',
+			'scovello/v1',
 			'/collections/(?P<collection_id>\d+)',
 			array(
 				'methods'             => WP_REST_Server::EDITABLE,
@@ -68,7 +68,7 @@ class Api {
 		);
 
 		register_rest_route(
-			'intelligent-search/v1',
+			'scovello/v1',
 			'/collections/(?P<collection_id>\d+)/search-config',
 			array(
 				'methods'             => WP_REST_Server::CREATABLE,
@@ -96,7 +96,7 @@ class Api {
 		);
 
 		register_rest_route(
-			'intelligent-search/v1',
+			'scovello/v1',
 			'/collections/index-status',
 			array(
 				'methods'             => WP_REST_Server::READABLE,
@@ -112,7 +112,7 @@ class Api {
 		);
 
 		register_rest_route(
-			'intelligent-search/v1',
+			'scovello/v1',
 			'/collections/analytics',
 			array(
 				'methods'             => WP_REST_Server::READABLE,
@@ -135,7 +135,7 @@ class Api {
 		);
 
 		register_rest_route(
-			'intelligent-search/v1',
+			'scovello/v1',
 			'/collections/search-config',
 			array(
 				'methods'             => WP_REST_Server::READABLE,
@@ -151,7 +151,7 @@ class Api {
 		);
 
 		register_rest_route(
-			'intelligent-search/v1',
+			'scovello/v1',
 			'/collections/sync',
 			array(
 				'methods'             => WP_REST_Server::CREATABLE,
@@ -167,7 +167,7 @@ class Api {
 		);
 
 		register_rest_route(
-			'intelligent-search/v1',
+			'scovello/v1',
 			'/settings',
 			array(
 				array(
@@ -184,7 +184,7 @@ class Api {
 		);
 
 		register_rest_route(
-			'intelligent-search/v1',
+			'scovello/v1',
 			'/setup/complete',
 			array(
 				'methods'             => WP_REST_Server::CREATABLE,
@@ -194,7 +194,7 @@ class Api {
 		);
 
 		register_rest_route(
-			'intelligent-search/v1',
+			'scovello/v1',
 			'/collections/facets',
 			array(
 				'methods'             => WP_REST_Server::READABLE,
@@ -228,7 +228,7 @@ class Api {
 		);
 
 		register_rest_route(
-			'intelligent-search/v1',
+			'scovello/v1',
 			'/collections/hierarchy',
 			array(
 				'methods'             => WP_REST_Server::READABLE,
@@ -255,7 +255,7 @@ class Api {
 		);
 
 		register_rest_route(
-			'intelligent-search/v1',
+			'scovello/v1',
 			'/collections/sample',
 			array(
 				'methods'             => WP_REST_Server::READABLE,
@@ -278,7 +278,7 @@ class Api {
 		);
 
 		register_rest_route(
-			'intelligent-search/v1',
+			'scovello/v1',
 			'/collections/preview',
 			array(
 				'methods'             => WP_REST_Server::CREATABLE,

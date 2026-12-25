@@ -2,18 +2,18 @@
 /**
  * Woo Product Record
  *
- * @package IntelligentSearch\Records
+ * @package Scovello\Records
  */
 
-namespace IntelligentSearch\Records;
+namespace Scovello\Records;
 
-use IntelligentSearch\Records\DataSource\Woo_Popular_Product_Data_Source;
-use IntelligentSearch\Records\Post_Record_Builder;
+use Scovello\Records\DataSource\Woo_Popular_Product_Data_Source;
+use Scovello\Records\Post_Record_Builder;
 
-use IntelligentSearch\Records\Record_Builder_Interface;
+use Scovello\Records\Record_Builder_Interface;
 
-use IntelligentSearch\Records\DataSource\Data_Source_Registry;
-use IntelligentSearch\Records\DataSource\Woo_Pricing_Data_Source;
+use Scovello\Records\DataSource\Data_Source_Registry;
+use Scovello\Records\DataSource\Woo_Pricing_Data_Source;
 use WP_Post;
 
 /**

@@ -1,9 +1,9 @@
 <?php
 
-namespace IntelligentSearch\Collections;
+namespace Scovello\Collections;
 
-use IntelligentSearch\CollectionTypes\Collection_Type_Interface;
-use IntelligentSearch\Collections\Collection_Interface;
+use Scovello\CollectionTypes\Collection_Type_Interface;
+use Scovello\Collections\Collection_Interface;
 
 /**
  * A named, persisted search configuration that chooses a collection type and

@@ -1,7 +1,7 @@
 {
     "$schema": "https://schemas.wp.org/trunk/block.json",
     "apiVersion": 3,
-    "name": "intelligent-search/current-refinements",
+    "name": "scovello/current-refinements",
     "title": "Current refinements",
     "category": "text",
     "icon": "star",
@@ -11,7 +11,7 @@
         "refinements"
     ],
     "version": "1.0.4",
-    "textdomain": "intelligent-search",
+    "textdomain": "scovello",
     "attributes": {
         "includeQuery": {
             "type": "boolean",
@@ -19,7 +19,7 @@
         }
     },
     "usesContext": [
-        "intelligent-search/collection-id"
+        "scovello/collection-id"
     ],
     "supports": {
         "align": true

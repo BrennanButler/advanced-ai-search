@@ -6,15 +6,15 @@
  * source content. This class turns those hooks into single-record Algolia
  * upserts and deletes, leaving full rebuilds to the Collection_Indexer.
  *
- * @package IntelligentSearch\Search
+ * @package Scovello\Search
  */
 
-namespace IntelligentSearch\Search;
+namespace Scovello\Search;
 
-use IntelligentSearch\Collections\Collection_Interface;
-use IntelligentSearch\Collections\Storage\WP_Collection_Repository;
-use IntelligentSearch\Logging\Logger;
-use IntelligentSearch\Search\Algolia\Algolia_Backend;
+use Scovello\Collections\Collection_Interface;
+use Scovello\Collections\Storage\WP_Collection_Repository;
+use Scovello\Logging\Logger;
+use Scovello\Search\Algolia\Algolia_Backend;
 
 /**
  * Registers collection update hooks and applies incremental index changes.
@@ -167,7 +167,7 @@ class Collection_Updater {
 	 * @return string
 	 */
 	private static function get_index_name( Collection_Interface $collection ): string {
-		return intelligent_search_collection_index_name( $collection->get_name() );
+		return scovello_collection_index_name( $collection->get_name() );
 	}
 
 	/**

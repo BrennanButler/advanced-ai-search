@@ -2,10 +2,10 @@
 /**
  * Record Service Integration
  *
- * @package IntelligentSearch\Integrations
+ * @package Scovello\Integrations
  */
 
-namespace IntelligentSearch\Integrations;
+namespace Scovello\Integrations;
 
 use WP_Post;
 

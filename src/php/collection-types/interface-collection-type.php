@@ -7,14 +7,14 @@
  * knows how to fetch and build records. It is not a saved collection and not a
  * remote search index.
  *
- * @package IntelligentSearch\CollectionTypes
+ * @package Scovello\CollectionTypes
  */
 
-namespace IntelligentSearch\CollectionTypes;
+namespace Scovello\CollectionTypes;
 
-use IntelligentSearch\Collections\Collection_Interface;
-use IntelligentSearch\Records\Record_Builder_Interface;
-use IntelligentSearch\Records\Record_Schema;
+use Scovello\Collections\Collection_Interface;
+use Scovello\Records\Record_Builder_Interface;
+use Scovello\Records\Record_Schema;
 
 interface Collection_Type_Interface {
 

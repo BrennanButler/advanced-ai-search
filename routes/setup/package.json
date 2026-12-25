@@ -1,6 +1,6 @@
 {
     "route": {
         "path": "/setup",
-        "page": "intelligent-search"
+        "page": "scovello"
     }
 }

@@ -84,7 +84,7 @@ export const stage = () => {
 		let isMounted = true;
 
 		apiFetch< { data?: Partial< SettingsData > } >( {
-			path: '/intelligent-search/v1/settings',
+			path: '/scovello/v1/settings',
 		} )
 			.then( ( response ) => {
 				if ( isMounted ) {
@@ -118,7 +118,7 @@ export const stage = () => {
 		setNotice( null );
 
 		apiFetch< { message?: string } >( {
-			path: '/intelligent-search/v1/settings',
+			path: '/scovello/v1/settings',
 			method: 'POST',
 			data,
 		} )

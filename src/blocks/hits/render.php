@@ -1,18 +1,18 @@
 <?php
-$block_gap      = intelligent_search_get_block_gap_css_value( $attributes );
+$block_gap      = scovello_get_block_gap_css_value( $attributes );
 $wrapper_attributes = get_block_wrapper_attributes(
-	$block_gap ? array( 'style' => '--intelligent-search-hits-gap:' . $block_gap . ';' ) : array()
+	$block_gap ? array( 'style' => '--scovello-hits-gap:' . $block_gap . ';' ) : array()
 );
-$hit_template   = intelligent_search_find_inner_block( $block, 'intelligent-search/hit-template' );
-$controls_block = intelligent_search_find_inner_block( $block, 'intelligent-search/hits-controls' );
+$hit_template   = scovello_find_inner_block( $block, 'scovello/hit-template' );
+$controls_block = scovello_find_inner_block( $block, 'scovello/hits-controls' );
 $template       = $hit_template
-	? intelligent_search_render_inner_blocks( $hit_template )
+	? scovello_render_inner_blocks( $hit_template )
 	: '';
-$results_html   = '<div class="wp-block-intelligent-search-hits__results">'
+$results_html   = '<div class="wp-block-scovello-hits__results">'
 	. '<template class="hit-template">' . $template . '</template>'
 	. '</div>';
 $controls_html  = $controls_block
-	? '<div class="wp-block-intelligent-search-hits__controls">' . $controls_block->render() . '</div>'
+	? '<div class="wp-block-scovello-hits__controls">' . $controls_block->render() . '</div>'
 	: '';
 
 $results_rendered  = false;
@@ -25,7 +25,7 @@ $replace_structure_blocks = static function ( $pre_render, $parsed_block ) use (
 
 	$name = isset( $parsed_block['blockName'] ) ? $parsed_block['blockName'] : '';
 
-	if ( 'intelligent-search/hit-template' === $name ) {
+	if ( 'scovello/hit-template' === $name ) {
 		if ( $results_rendered ) {
 			return '';
 		}
@@ -35,7 +35,7 @@ $replace_structure_blocks = static function ( $pre_render, $parsed_block ) use (
 		return $results_html;
 	}
 
-	if ( 'intelligent-search/hits-controls' === $name ) {
+	if ( 'scovello/hits-controls' === $name ) {
 		if ( $controls_rendered || '' === $controls_html ) {
 			return '';
 		}
@@ -54,7 +54,7 @@ $content = '';
 
 foreach ( $block->inner_blocks as $inner_block ) {
 	if (
-		'intelligent-search/hit-template' === $inner_block->name &&
+		'scovello/hit-template' === $inner_block->name &&
 		! $results_rendered
 	) {
 		$content .= $results_html;
@@ -63,7 +63,7 @@ foreach ( $block->inner_blocks as $inner_block ) {
 	}
 
 	if (
-		'intelligent-search/hits-controls' === $inner_block->name &&
+		'scovello/hits-controls' === $inner_block->name &&
 		! $controls_rendered &&
 		'' !== $controls_html
 	) {

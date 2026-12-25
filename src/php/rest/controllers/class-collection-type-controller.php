@@ -1,9 +1,9 @@
 <?php
 
-namespace IntelligentSearch\Rest\Controllers;
+namespace Scovello\Rest\Controllers;
 
-use IntelligentSearch\IntelligentSearch;
-use IntelligentSearch\Collections\Collection_Service;
+use Scovello\Scovello;
+use Scovello\Collections\Collection_Service;
 use WP_Error;
 use WP_REST_Request;
 use WP_REST_Response;
@@ -11,7 +11,7 @@ use WP_REST_Response;
 class Collection_Type_Controller {
 
 	public static function get_all() {
-		$integration_manager = IntelligentSearch::get_instance()->get_integration_manager();
+		$integration_manager = Scovello::get_instance()->get_integration_manager();
 		$registry            = $integration_manager->get_collection_type_registry();
 
 		$types = array_map(
@@ -52,7 +52,7 @@ class Collection_Type_Controller {
 		$optional_data_sources = $request->get_param( 'optional_data_sources' );
 		$optional_data_sources = is_array( $optional_data_sources ) ? $optional_data_sources : array();
 
-		$integration_manager = IntelligentSearch::get_instance()->get_integration_manager();
+		$integration_manager = Scovello::get_instance()->get_integration_manager();
 		$registry            = $integration_manager->get_collection_type_registry();
 
 		try {

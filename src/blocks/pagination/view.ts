@@ -23,6 +23,6 @@ const paginationWidget = ( node: HTMLElement, search: Search ) => {
 
 registerSearchWidget( {
 	name: 'Pagination',
-	widgetClass: '.wp-block-intelligent-search-pagination',
+	widgetClass: '.wp-block-scovello-pagination',
 	widgetFunc: paginationWidget,
 } );

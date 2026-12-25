@@ -32,7 +32,7 @@ interface Attributes extends Record< string, unknown > {
 }
 
 interface NumericMenuContext {
-	'intelligent-search/collection-id'?: string;
+	'scovello/collection-id'?: string;
 }
 
 type NumericMenuEditProps = BlockEditProps< Attributes > & {
@@ -44,7 +44,7 @@ const Edit = ( {
 	setAttributes,
 	context,
 }: NumericMenuEditProps ) => {
-	const collectionId = context?.[ 'intelligent-search/collection-id' ];
+	const collectionId = context?.[ 'scovello/collection-id' ];
 
 	const { fields, isLoading, errorMessage } =
 		useCollectionFields( collectionId );
@@ -124,7 +124,7 @@ const Edit = ( {
 	const renderPreview = () => {
 		if ( ! collectionId ) {
 			return (
-				<p className="wp-block-intelligent-search-numeric-menu__state">
+				<p className="wp-block-scovello-numeric-menu__state">
 					Select a collection to preview this menu.
 				</p>
 			);
@@ -132,7 +132,7 @@ const Edit = ( {
 
 		if ( ! attribute ) {
 			return (
-				<p className="wp-block-intelligent-search-numeric-menu__state">
+				<p className="wp-block-scovello-numeric-menu__state">
 					Choose a numeric field for this menu.
 				</p>
 			);
@@ -140,7 +140,7 @@ const Edit = ( {
 
 		if ( ! items.length ) {
 			return (
-				<p className="wp-block-intelligent-search-numeric-menu__state">
+				<p className="wp-block-scovello-numeric-menu__state">
 					Add at least one range to this menu.
 				</p>
 			);
@@ -202,7 +202,7 @@ const Edit = ( {
 						}
 					/>
 					{ ! collectionId && (
-						<p className="wp-block-intelligent-search-numeric-menu__hint">
+						<p className="wp-block-scovello-numeric-menu__hint">
 							Choose a collection in the parent search block first.
 						</p>
 					) }
@@ -210,33 +210,33 @@ const Edit = ( {
 						! isLoading &&
 						! availableFields.length &&
 						! errorMessage && (
-							<p className="wp-block-intelligent-search-numeric-menu__hint">
+							<p className="wp-block-scovello-numeric-menu__hint">
 								This collection does not expose any numeric
 								fields.
 							</p>
 						) }
 					{ attribute && ! isLoading && ! selectedField && (
-						<p className="wp-block-intelligent-search-numeric-menu__hint">
+						<p className="wp-block-scovello-numeric-menu__hint">
 							The current field is not a numeric field in this
 							collection.
 						</p>
 					) }
 					{ errorMessage && (
-						<p className="wp-block-intelligent-search-numeric-menu__hint">
+						<p className="wp-block-scovello-numeric-menu__hint">
 							{ errorMessage }
 						</p>
 					) }
 
-					<div className="wp-block-intelligent-search-numeric-menu__ranges">
-						<p className="wp-block-intelligent-search-numeric-menu__ranges-title">
+					<div className="wp-block-scovello-numeric-menu__ranges">
+						<p className="wp-block-scovello-numeric-menu__ranges-title">
 							Ranges
 						</p>
 						{ items.map( ( item, index ) => (
 							<div
 								key={ index }
-								className="wp-block-intelligent-search-numeric-menu__range"
+								className="wp-block-scovello-numeric-menu__range"
 							>
-								<div className="wp-block-intelligent-search-numeric-menu__range-header">
+								<div className="wp-block-scovello-numeric-menu__range-header">
 									<strong>Range { index + 1 }</strong>
 									<Button
 										isDestructive
@@ -261,7 +261,7 @@ const Edit = ( {
 										} )
 									}
 								/>
-								<div className="wp-block-intelligent-search-numeric-menu__bounds">
+								<div className="wp-block-scovello-numeric-menu__bounds">
 									<TextControl
 										label="From"
 										type="number"

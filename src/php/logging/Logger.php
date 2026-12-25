@@ -1,6 +1,6 @@
 <?php
 
-namespace IntelligentSearch\Logging;
+namespace Scovello\Logging;
 
 class Logger {
 

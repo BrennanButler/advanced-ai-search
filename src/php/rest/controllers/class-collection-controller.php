@@ -1,13 +1,13 @@
 <?php
 
-namespace IntelligentSearch\Rest\Controllers;
+namespace Scovello\Rest\Controllers;
 
-use IntelligentSearch\Collections\Collection_Service;
-use IntelligentSearch\Collections\Storage\WP_Collection_Repository;
-use IntelligentSearch\Search\Algolia\Algolia_Analytics;
-use IntelligentSearch\Search\Algolia\Algolia_Backend;
-use IntelligentSearch\Search\Collection_Indexer;
-use IntelligentSearch\Search\Sync_Progress;
+use Scovello\Collections\Collection_Service;
+use Scovello\Collections\Storage\WP_Collection_Repository;
+use Scovello\Search\Algolia\Algolia_Analytics;
+use Scovello\Search\Algolia\Algolia_Backend;
+use Scovello\Search\Collection_Indexer;
+use Scovello\Search\Sync_Progress;
 use Algolia\AlgoliaSearch\Exceptions\NotFoundException;
 use WP_Error;
 use WP_REST_Request;
@@ -37,7 +37,7 @@ class Collection_Controller {
 					'name'                 => $collection->get_name(),
 					'type_id'              => $collection->get_type_id(),
 					'type_label'           => $collection->get_type()->get_label(),
-					'index_name'           => intelligent_search_collection_index_name( $collection->get_name() ),
+					'index_name'           => scovello_collection_index_name( $collection->get_name() ),
 					'settings'             => $collection->get_settings(),
 					'enabled_provider_ids' => $collection->get_enabled_provider_ids(),
 					'record_count'         => $record_count,
@@ -735,7 +735,7 @@ class Collection_Controller {
 			);
 		}
 
-		$index_name = intelligent_search_collection_index_name( $collection->get_name() );
+		$index_name = scovello_collection_index_name( $collection->get_name() );
 
 		return new WP_REST_Response(
 			array( 'data' => $analytics->get_collection_summary( $index_name, $days ) ),
@@ -763,7 +763,7 @@ class Collection_Controller {
 
 		$application_id = (string) get_option( 'algolia-application-id', '' );
 		$search_key     = (string) get_option( 'algolia-search-key', '' );
-		$index_name     = intelligent_search_collection_index_name( $collection->get_name() );
+		$index_name     = scovello_collection_index_name( $collection->get_name() );
 
 		$available = '' !== $application_id && '' !== $search_key && '' !== $index_name;
 
@@ -855,7 +855,7 @@ class Collection_Controller {
 
 		// Re-read so the response reflects the normalized settings.
 		$collection = $repository->get_collection( $collection_id );
-		$index_name = intelligent_search_collection_index_name( $collection->get_name() );
+		$index_name = scovello_collection_index_name( $collection->get_name() );
 
 		$applied = false;
 		$message = '';
@@ -927,7 +927,7 @@ class Collection_Controller {
 			);
 		}
 
-		$index_name      = intelligent_search_collection_index_name( $collection->get_name() );
+		$index_name      = scovello_collection_index_name( $collection->get_name() );
 		$temp_index_name = $index_name . '__tmp';
 
 		$progress = Sync_Progress::get( $collection_id );
@@ -1012,11 +1012,11 @@ class Collection_Controller {
 		 * Custom operators can hook here to mirror the records into their own
 		 * backend.
 		 *
-		 * @param \IntelligentSearch\Collections\Collection_Interface $collection The collection.
+		 * @param \Scovello\Collections\Collection_Interface $collection The collection.
 		 * @param string $index_name The sync target index name.
 		 * @param int    $indexed    The number of records indexed.
 		 */
-		do_action( 'intelligent_search_collection_synced', $collection, $index_name, $indexed );
+		do_action( 'scovello_collection_synced', $collection, $index_name, $indexed );
 
 		return new WP_REST_Response(
 			array(
@@ -1035,14 +1035,14 @@ class Collection_Controller {
 	 *
 	 * Returns one entry per search operator, with Algolia as the built-in one.
 	 * Plugins can append custom operators through the
-	 * `intelligent_search_collection_index_status` filter.
+	 * `scovello_collection_index_status` filter.
 	 *
-	 * @param \IntelligentSearch\Collections\Collection_Interface $collection The collection.
+	 * @param \Scovello\Collections\Collection_Interface $collection The collection.
 	 * @return array The status payload.
 	 */
 	private static function build_index_status( $collection ): array {
 		$collection_id = (int) $collection->get_id();
-		$index_name    = intelligent_search_collection_index_name( $collection->get_name() );
+		$index_name    = scovello_collection_index_name( $collection->get_name() );
 
 		$operators = array(
 			self::algolia_index_status( $index_name ),
@@ -1063,11 +1063,11 @@ class Collection_Controller {
 		 * )
 		 *
 		 * @param array $operators  One status entry per search operator.
-		 * @param \IntelligentSearch\Collections\Collection_Interface $collection The collection.
+		 * @param \Scovello\Collections\Collection_Interface $collection The collection.
 		 * @param string $index_name The collection's Algolia index name.
 		 */
 		$operators = apply_filters(
-			'intelligent_search_collection_index_status',
+			'scovello_collection_index_status',
 			$operators,
 			$collection,
 			$index_name

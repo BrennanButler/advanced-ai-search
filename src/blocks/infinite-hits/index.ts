@@ -10,9 +10,9 @@ import Save from './save';
 import './style.scss';
 
 const HIT_TEMPLATE = [
-	'intelligent-search/hit-template',
+	'scovello/hit-template',
 	{},
-	[ [ 'intelligent-search/record-text' ] ],
+	[ [ 'scovello/record-text' ] ],
 ];
 
 const LOAD_MORE_BUTTON = [
@@ -25,7 +25,7 @@ const LOAD_MORE_BUTTON = [
 ];
 
 const LOAD_MORE_CONTROLS = [
-	'intelligent-search/hits-controls',
+	'scovello/hits-controls',
 	{},
 	[ LOAD_MORE_BUTTON ],
 ];

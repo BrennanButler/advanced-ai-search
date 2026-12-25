@@ -2,14 +2,14 @@
 /**
  * Post data source.
  *
- * @package IntelligentSearch\Records\DataSource
+ * @package Scovello\Records\DataSource
  */
 
-namespace IntelligentSearch\Records\DataSource;
+namespace Scovello\Records\DataSource;
 
-use IntelligentSearch\Records\DataSource\Data_Source_Interface;
+use Scovello\Records\DataSource\Data_Source_Interface;
 
-use IntelligentSearch\Integrations\Field_Provider_Registry;
+use Scovello\Integrations\Field_Provider_Registry;
 
 use WP_Post;
 
@@ -70,7 +70,7 @@ class Post_Data_Source implements Data_Source_Interface {
 		 * @since 1.0.0
 		 */
 		return apply_filters(
-			'intelligent_search_post_data_post_title',
+			'scovello_post_data_post_title',
 			get_the_title( $this->post ),
 			$this->post
 		);
@@ -89,7 +89,7 @@ class Post_Data_Source implements Data_Source_Interface {
 		 * @since 1.0.0
 		 */
 		return apply_filters(
-			'intelligent_search_post_data_post_url',
+			'scovello_post_data_post_url',
 			get_post_permalink( $this->post ),
 			$this->post
 		);
@@ -111,7 +111,7 @@ class Post_Data_Source implements Data_Source_Interface {
 		 * @since 1.0.0
 		 */
 		return (string) apply_filters(
-			'intelligent_search_post_data_post_author_name',
+			'scovello_post_data_post_author_name',
 			$author_name,
 			$this->post
 		);
@@ -130,7 +130,7 @@ class Post_Data_Source implements Data_Source_Interface {
 		 * @since 1.0.0
 		 */
 		return apply_filters(
-			'intelligent_search_post_data_post_excerpt',
+			'scovello_post_data_post_excerpt',
 			get_the_excerpt( $this->post->ID ),
 			$this->post
 		);
@@ -157,7 +157,7 @@ class Post_Data_Source implements Data_Source_Interface {
 			 * @since 1.0.0
 			 */
 			apply_filters(
-				'intelligent_search_post_data_post_word_count',
+				'scovello_post_data_post_word_count',
 				$word_count,
 				$this->post
 			)
@@ -177,7 +177,7 @@ class Post_Data_Source implements Data_Source_Interface {
 		 * @since 1.0.0
 		 */
 		return apply_filters(
-			'intelligent_search_post_data_post_date',
+			'scovello_post_data_post_date',
 			$this->post->post_date,
 			$this->post
 		);
@@ -196,7 +196,7 @@ class Post_Data_Source implements Data_Source_Interface {
 		 * @since 1.0.0
 		 */
 		return apply_filters(
-			'intelligent_search_post_data_post_status',
+			'scovello_post_data_post_status',
 			$this->post->post_status,
 			$this->post
 		);
@@ -215,7 +215,7 @@ class Post_Data_Source implements Data_Source_Interface {
 		 * @since 1.0.0
 		 */
 		return apply_filters(
-			'intelligent_search_post_data_comment_status',
+			'scovello_post_data_comment_status',
 			$this->post->comment_status,
 			$this->post
 		);
@@ -234,7 +234,7 @@ class Post_Data_Source implements Data_Source_Interface {
 		 * @since 1.0.0
 		 */
 		return apply_filters(
-			'intelligent_search_post_data_post_modified_date',
+			'scovello_post_data_post_modified_date',
 			$this->post->post_modified,
 			$this->post
 		);
@@ -253,7 +253,7 @@ class Post_Data_Source implements Data_Source_Interface {
 		 * @since 1.0.0
 		 */
 		return apply_filters(
-			'intelligent_search_post_data_post_parent',
+			'scovello_post_data_post_parent',
 			get_post_parent( $this->post ),
 			$this->post
 		);
@@ -261,7 +261,7 @@ class Post_Data_Source implements Data_Source_Interface {
 }
 
 add_action(
-	'intelligent_search_register_field_providers',
+	'scovello_register_field_providers',
 	function ( Field_Provider_Registry $field_provider_registry ) {
 
 		$field_provider_registry->register(

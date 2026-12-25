@@ -184,7 +184,7 @@ export const CollectionAnalytics = ( {
 		setErrorMessage( '' );
 
 		return apiFetch< { data?: AnalyticsData } >( {
-			path: `/intelligent-search/v1/collections/analytics?collection_id=${ collectionId }&days=${ days }`,
+			path: `/scovello/v1/collections/analytics?collection_id=${ collectionId }&days=${ days }`,
 		} )
 			.then( ( response ) => {
 				setData( response.data ?? null );

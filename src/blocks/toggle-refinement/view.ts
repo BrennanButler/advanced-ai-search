@@ -29,6 +29,6 @@ const toggleRefinementWidget = ( node: HTMLElement, search: Search ) => {
 
 registerSearchWidget( {
 	name: 'Toggle refinement',
-	widgetClass: '.wp-block-intelligent-search-toggle-refinement',
+	widgetClass: '.wp-block-scovello-toggle-refinement',
 	widgetFunc: toggleRefinementWidget,
 } );

@@ -575,7 +575,7 @@ const FriendlyRecord = ( {
 	recordSchema,
 }: FriendlyRecordProps ) => {
 	const [ isDetailsOpen, setIsDetailsOpen ] = useState( false );
-	const detailsId = `intelligent-search-record-details-${ index }`;
+	const detailsId = `scovello-record-details-${ index }`;
 	const title =
 		firstText( readPath( record, fieldPaths.title ) ) ||
 		`Record ${ index + 1 }`;
@@ -1565,7 +1565,7 @@ export const DataPreview = ( {
 							) }
 						</h3>
 						<label
-							htmlFor="intelligent-search-preview-advanced-view"
+							htmlFor="scovello-preview-advanced-view"
 							style={ {
 								display: 'inline-flex',
 								alignItems: 'center',
@@ -1577,7 +1577,7 @@ export const DataPreview = ( {
 							} }
 						>
 							<FormToggle
-								id="intelligent-search-preview-advanced-view"
+								id="scovello-preview-advanced-view"
 								checked={ isAdvanced }
 								onChange={ ( event ) =>
 									setIsAdvanced( event.target.checked )

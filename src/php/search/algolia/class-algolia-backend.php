@@ -5,10 +5,10 @@
  * Thin wrapper around the Algolia Search client. It performs SDK I/O only;
  * record traversal, batching and cutover live in the collection indexer.
  *
- * @package IntelligentSearch\Search\Algolia
+ * @package Scovello\Search\Algolia
  */
 
-namespace IntelligentSearch\Search\Algolia;
+namespace Scovello\Search\Algolia;
 
 use Algolia\AlgoliaSearch\Api\SearchClient;
 use Algolia\AlgoliaSearch\Exceptions\NotFoundException;

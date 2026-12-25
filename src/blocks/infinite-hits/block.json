@@ -1,7 +1,7 @@
 {
     "$schema": "https://schemas.wp.org/trunk/block.json",
     "apiVersion": 3,
-    "name": "intelligent-search/infinite-hits",
+    "name": "scovello/infinite-hits",
     "title": "Infinite hits",
     "category": "text",
     "icon": "list-view",
@@ -12,7 +12,7 @@
         "infinite"
     ],
     "version": "1.0.5",
-    "textdomain": "intelligent-search",
+    "textdomain": "scovello",
     "attributes": {},
     "supports": {
         "align": true,
@@ -35,6 +35,6 @@
     ],
     "render": "file:./render.php",
     "usesContext": [
-        "intelligent-search/collection-id"
+        "scovello/collection-id"
     ]
 }

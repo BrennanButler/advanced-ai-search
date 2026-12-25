@@ -28,7 +28,7 @@ interface Attributes extends Record< string, unknown > {
 }
 
 interface RangeInputContext {
-	'intelligent-search/collection-id'?: string;
+	'scovello/collection-id'?: string;
 }
 
 type RangeInputEditProps = BlockEditProps< Attributes > & {
@@ -57,7 +57,7 @@ const Edit = ( {
 	setAttributes,
 	context,
 }: RangeInputEditProps ) => {
-	const collectionId = context?.[ 'intelligent-search/collection-id' ];
+	const collectionId = context?.[ 'scovello/collection-id' ];
 
 	const { fields, isLoading, errorMessage } =
 		useCollectionFields( collectionId );
@@ -115,7 +115,7 @@ const Edit = ( {
 	const renderPreview = () => {
 		if ( ! collectionId ) {
 			return (
-				<p className="wp-block-intelligent-search-range-input__state">
+				<p className="wp-block-scovello-range-input__state">
 					Select a collection to preview this range.
 				</p>
 			);
@@ -123,7 +123,7 @@ const Edit = ( {
 
 		if ( ! attribute ) {
 			return (
-				<p className="wp-block-intelligent-search-range-input__state">
+				<p className="wp-block-scovello-range-input__state">
 					Choose a numeric field for this range.
 				</p>
 			);
@@ -196,7 +196,7 @@ const Edit = ( {
 						}
 					/>
 					{ ! collectionId && (
-						<p className="wp-block-intelligent-search-range-input__hint">
+						<p className="wp-block-scovello-range-input__hint">
 							Choose a collection in the parent search block first.
 						</p>
 					) }
@@ -204,19 +204,19 @@ const Edit = ( {
 						! isLoading &&
 						! availableFields.length &&
 						! errorMessage && (
-							<p className="wp-block-intelligent-search-range-input__hint">
+							<p className="wp-block-scovello-range-input__hint">
 								This collection does not expose filterable
 								numeric fields.
 							</p>
 						) }
 					{ attribute && ! isLoading && ! selectedField && (
-						<p className="wp-block-intelligent-search-range-input__hint">
+						<p className="wp-block-scovello-range-input__hint">
 							The current field is not a filterable numeric field
 							in this collection.
 						</p>
 					) }
 					{ errorMessage && (
-						<p className="wp-block-intelligent-search-range-input__hint">
+						<p className="wp-block-scovello-range-input__hint">
 							{ errorMessage }
 						</p>
 					) }

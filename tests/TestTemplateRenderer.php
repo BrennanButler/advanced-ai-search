@@ -3,12 +3,12 @@
  * Record template renderer tests.
  */
 
-namespace IntelligentSearch\Tests;
+namespace Scovello\Tests;
 
 class TestTemplateRenderer extends \WP_UnitTestCase {
 
 	public function test_renders_variables_with_escaping() {
-		$output = intelligent_search_render_template(
+		$output = scovello_render_template(
 			'<h2>{{post_data_service.post_title}}</h2>',
 			array(
 				'post_data_service' => array(
@@ -28,7 +28,7 @@ class TestTemplateRenderer extends \WP_UnitTestCase {
 
 		$this->assertSame(
 			'<img src="https://example.com/image.jpg" />',
-			intelligent_search_render_template(
+			scovello_render_template(
 				$template,
 				array(
 					'thumbnail_service' => array(
@@ -40,7 +40,7 @@ class TestTemplateRenderer extends \WP_UnitTestCase {
 
 		$this->assertSame(
 			'No image',
-			intelligent_search_render_template(
+			scovello_render_template(
 				$template,
 				array(
 					'thumbnail_service' => array(

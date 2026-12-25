@@ -48,6 +48,6 @@ const hierarchicalMenuWidget = ( node: HTMLElement, search: Search ) => {
 
 registerSearchWidget( {
 	name: 'Hierarchical menu',
-	widgetClass: '.wp-block-intelligent-search-hierarchical-menu',
+	widgetClass: '.wp-block-scovello-hierarchical-menu',
 	widgetFunc: hierarchicalMenuWidget,
 } );

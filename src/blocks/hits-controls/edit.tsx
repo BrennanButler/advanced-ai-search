@@ -18,7 +18,7 @@ const TEMPLATE = [
 const ALLOWED_BLOCKS = [
 	'core/button',
 	'core/buttons',
-	'intelligent-search/pagination',
+	'scovello/pagination',
 ];
 
 const Edit = () => {

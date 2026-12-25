@@ -120,7 +120,7 @@ export const CollectionSearchPreview = ( {
 		setErrorMessage( '' );
 
 		return apiFetch< SearchConfigResponse >( {
-			path: `/intelligent-search/v1/collections/search-config?collection_id=${ collectionId }`,
+			path: `/scovello/v1/collections/search-config?collection_id=${ collectionId }`,
 		} )
 			.then( ( response ) => {
 				setConfig( response.data ?? null );

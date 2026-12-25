@@ -23,8 +23,8 @@ interface Attributes extends Record< string, unknown > {
 }
 
 interface RecordImageContext {
-	'intelligent-search/collection-id'?: string;
-	'intelligent-search/record'?: Record< string, unknown >;
+	'scovello/collection-id'?: string;
+	'scovello/record'?: Record< string, unknown >;
 }
 
 type RecordImageEditProps = BlockEditProps< Attributes > & {
@@ -186,8 +186,8 @@ const Edit = ( {
 	setAttributes,
 	context,
 }: RecordImageEditProps ) => {
-	const collectionId = context?.[ 'intelligent-search/collection-id' ];
-	const record = context?.[ 'intelligent-search/record' ];
+	const collectionId = context?.[ 'scovello/collection-id' ];
+	const record = context?.[ 'scovello/record' ];
 
 	const { fields, isLoading, errorMessage } =
 		useCollectionFields( collectionId );
@@ -275,7 +275,7 @@ const Edit = ( {
 	const renderPreview = () => {
 		if ( ! collectionId ) {
 			return (
-				<div className="wp-block-intelligent-search-record-image__placeholder">
+				<div className="wp-block-scovello-record-image__placeholder">
 					<span>Select a collection to preview this image.</span>
 				</div>
 			);
@@ -283,7 +283,7 @@ const Edit = ( {
 
 		if ( ! field ) {
 			return (
-				<div className="wp-block-intelligent-search-record-image__placeholder">
+				<div className="wp-block-scovello-record-image__placeholder">
 					<span>Choose an image field.</span>
 				</div>
 			);
@@ -296,7 +296,7 @@ const Edit = ( {
 		}
 
 		return (
-			<div className="wp-block-intelligent-search-record-image__placeholder">
+			<div className="wp-block-scovello-record-image__placeholder">
 				<span>{ fieldLabel || field }</span>
 				<small>No image for this record.</small>
 			</div>
@@ -326,20 +326,20 @@ const Edit = ( {
 						}
 					/>
 					{ altField && ! isLoading && ! selectedAltField && (
-						<p className="wp-block-intelligent-search-record-image__hint">
+						<p className="wp-block-scovello-record-image__hint">
 							The current alt-text field is not a text field in
 							this collection.
 						</p>
 					) }
 					{ field && ! isLoading && (
-						<p className="wp-block-intelligent-search-record-image__hint">
+						<p className="wp-block-scovello-record-image__hint">
 							{ imageAlt
 								? `Current alt text: ${ imageAlt }`
 								: 'No alt text found for this record.' }
 						</p>
 					) }
 					{ ! collectionId && (
-						<p className="wp-block-intelligent-search-record-image__hint">
+						<p className="wp-block-scovello-record-image__hint">
 							Choose a collection in the parent search block first.
 						</p>
 					) }
@@ -347,19 +347,19 @@ const Edit = ( {
 						! isLoading &&
 						! availableFields.length &&
 						! errorMessage && (
-							<p className="wp-block-intelligent-search-record-image__hint">
+							<p className="wp-block-scovello-record-image__hint">
 								This collection does not expose any image
 								fields.
 							</p>
 						) }
 					{ field && ! isLoading && ! selectedField && (
-						<p className="wp-block-intelligent-search-record-image__hint">
+						<p className="wp-block-scovello-record-image__hint">
 							The current field is not an image field in this
 							collection.
 						</p>
 					) }
 					{ errorMessage && (
-						<p className="wp-block-intelligent-search-record-image__hint">
+						<p className="wp-block-scovello-record-image__hint">
 							{ errorMessage }
 						</p>
 					) }

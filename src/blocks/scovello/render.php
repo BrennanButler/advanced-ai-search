@@ -1,18 +1,18 @@
 <?php
 /**
- * Intelligent search root block render.
+ * Scovello root block render.
  *
  * Resolves the public search configuration server-side and exposes only the
  * app ID, search-only key and resolved index name to the client. Write keys are
  * never emitted.
  *
- * @package IntelligentSearch
+ * @package Scovello
  */
 
 $collection_id  = isset( $attributes['collectionId'] ) ? sanitize_key( (string) $attributes['collectionId'] ) : '';
 $application_id = (string) get_option( 'algolia-application-id', '' );
 $search_key     = (string) get_option( 'algolia-search-key', '' );
-$index_name     = intelligent_search_get_collection_index_name( $collection_id );
+$index_name     = scovello_get_collection_index_name( $collection_id );
 
 $wrapper_attributes = get_block_wrapper_attributes(
 	array(
@@ -24,6 +24,6 @@ $wrapper_attributes = get_block_wrapper_attributes(
 ?>
 <div <?php echo $wrapper_attributes; ?>>
 	<div class="search-interface">
-		<?php echo intelligent_search_render_inner_blocks( $block ); ?>
+		<?php echo scovello_render_inner_blocks( $block ); ?>
 	</div>
 </div>

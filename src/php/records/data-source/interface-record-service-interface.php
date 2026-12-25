@@ -2,10 +2,10 @@
 /**
  * Data Source Interface.
  *
- * @package IntelligentSearch\Records\DataSource
+ * @package Scovello\Records\DataSource
  */
 
-namespace IntelligentSearch\Records\DataSource;
+namespace Scovello\Records\DataSource;
 
 interface Data_Source_Interface {
 

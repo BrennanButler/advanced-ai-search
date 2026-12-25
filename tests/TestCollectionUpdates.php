@@ -3,10 +3,10 @@
  * Collection update behavior tests.
  */
 
-namespace IntelligentSearch\Tests;
+namespace Scovello\Tests;
 
-use IntelligentSearch\CollectionTypes\Post_Type_Collection_Type;
-use IntelligentSearch\Records\Record_Builder_Interface;
+use Scovello\CollectionTypes\Post_Type_Collection_Type;
+use Scovello\Records\Record_Builder_Interface;
 
 class TestCollectionUpdates extends \WP_UnitTestCase {
 

@@ -259,7 +259,7 @@ export const stage = () => {
 					};
 				};
 			} >( {
-				path: `/intelligent-search/v1/collections/index-status?collection_id=${ collectionId }`,
+				path: `/scovello/v1/collections/index-status?collection_id=${ collectionId }`,
 			} )
 				.then( ( response ) => {
 					const progress = response.data?.sync_progress;
@@ -284,7 +284,7 @@ export const stage = () => {
 		resyncIntervalRef.current = window.setInterval( pollProgress, 1200 );
 
 		apiFetch< { data?: { indexed?: number } } >( {
-			path: '/intelligent-search/v1/collections/sync',
+			path: '/scovello/v1/collections/sync',
 			method: 'POST',
 			data: { collection_id: collectionId },
 		} )
@@ -393,7 +393,7 @@ export const stage = () => {
 					<button
 						type="button"
 						data-collection-id={ item.id }
-						aria-controls="intelligent-search-collection-detail"
+						aria-controls="scovello-collection-detail"
 						aria-expanded={
 							item.id === selectedCollectionId &&
 							detailIsOpen
@@ -452,7 +452,7 @@ export const stage = () => {
 		setErrorMessage( '' );
 
 		apiFetch< { data?: Collection[] } >( {
-			path: '/intelligent-search/v1/collections/',
+			path: '/scovello/v1/collections/',
 		} )
 			.then( ( response ) => {
 				if ( isMounted ) {
@@ -473,7 +473,7 @@ export const stage = () => {
 		// Types are only needed for the sidebar and settings schema, so the
 		// table can render as soon as the collections request finishes.
 		apiFetch< { data?: CollectionType[] } | CollectionType[] >( {
-			path: '/intelligent-search/v1/collection-types',
+			path: '/scovello/v1/collection-types',
 		} )
 			.then( ( response ) => {
 				if ( ! isMounted ) {
@@ -689,7 +689,7 @@ export const stage = () => {
 			) : (
 				<>
 					<div
-						className="intelligent-search-collections-list"
+						className="scovello-collections-list"
 						style={ {
 							display: 'flex',
 							flexDirection: 'column',
@@ -780,12 +780,12 @@ export const stage = () => {
 
 					<div
 						ref={ detailPanelRef }
-						id="intelligent-search-collection-detail"
+						id="scovello-collection-detail"
 						role="region"
 						aria-label="Collection overview"
 						aria-hidden={ ! detailIsOpen }
 						onKeyDown={ handleDetailKeyDown }
-						className="intelligent-search-collection-detail"
+						className="scovello-collection-detail"
 						style={ {
 							display: 'flex',
 							flexDirection: 'column',

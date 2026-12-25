@@ -2,10 +2,10 @@
 /**
  * Duplicate collection name exception.
  *
- * @package IntelligentSearch\Collections
+ * @package Scovello\Collections
  */
 
-namespace IntelligentSearch\Collections;
+namespace Scovello\Collections;
 
 /**
  * Thrown when a collection slug is already taken.

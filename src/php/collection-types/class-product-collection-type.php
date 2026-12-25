@@ -2,15 +2,15 @@
 /**
  * WooCommerce product collection type.
  *
- * @package IntelligentSearch\CollectionTypes
+ * @package Scovello\CollectionTypes
  */
 
-namespace IntelligentSearch\CollectionTypes;
+namespace Scovello\CollectionTypes;
 
-use IntelligentSearch\Collections\Collection_Interface;
-use IntelligentSearch\Records\Field_Definition;
-use IntelligentSearch\Records\Product_Record_Builder;
-use IntelligentSearch\Records\Record_Schema;
+use Scovello\Collections\Collection_Interface;
+use Scovello\Records\Field_Definition;
+use Scovello\Records\Product_Record_Builder;
+use Scovello\Records\Record_Schema;
 
 /**
  * Collection type for WooCommerce products.
@@ -64,19 +64,19 @@ class Product_Collection_Type extends Abstract_Collection_Type {
 			array(
 				'price'         => array(
 					'label' => 'Price',
-					'block' => 'intelligent-search/record-text',
+					'block' => 'scovello/record-text',
 					'field' => 'woo_pricing_service.price',
 					'icon'  => 'cart',
 				),
 				'regular_price' => array(
 					'label' => 'Regular price',
-					'block' => 'intelligent-search/record-text',
+					'block' => 'scovello/record-text',
 					'field' => 'woo_pricing_service.regular_price',
 					'icon'  => 'cart',
 				),
 				'sale_price'    => array(
 					'label' => 'Sale price',
-					'block' => 'intelligent-search/record-text',
+					'block' => 'scovello/record-text',
 					'field' => 'woo_pricing_service.sale_price',
 					'icon'  => 'cart',
 				),

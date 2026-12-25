@@ -2,10 +2,10 @@
 /**
  * A record schema: the authoritative list of record fields.
  *
- * @package IntelligentSearch\Records
+ * @package Scovello\Records
  */
 
-namespace IntelligentSearch\Records;
+namespace Scovello\Records;
 
 /**
  * Holds the field definitions for a collection type's records and derives

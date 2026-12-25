@@ -2,14 +2,14 @@
 /**
  * Abstract record class.
  *
- * @package IntelligentSearch\Records
+ * @package Scovello\Records
  */
 
-namespace IntelligentSearch\Records;
+namespace Scovello\Records;
 
-use IntelligentSearch\Records\Attributes\AttributeInterface;
-use IntelligentSearch\Records\Record_Builder_Interface;
-use IntelligentSearch\Records\DataSource\Data_Source_Registry;
+use Scovello\Records\Attributes\AttributeInterface;
+use Scovello\Records\Record_Builder_Interface;
+use Scovello\Records\DataSource\Data_Source_Registry;
 
 use Exception;
 

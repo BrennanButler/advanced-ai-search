@@ -2,10 +2,10 @@
 /**
  * Record Interface.
  *
- * @package IntelligentSearch\Records
+ * @package Scovello\Records
  */
 
-namespace IntelligentSearch\Records;
+namespace Scovello\Records;
 
 interface Record_Builder_Interface {
 

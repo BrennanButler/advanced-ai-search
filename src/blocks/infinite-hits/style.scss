@@ -1,8 +1,8 @@
-.wp-block-intelligent-search-infinite-hits {
+.wp-block-scovello-infinite-hits {
 	.ais-InfiniteHits-list {
 		display: flex;
 		flex-direction: column;
-		gap: var(--intelligent-search-infinite-hits-gap, 1rem);
+		gap: var(--scovello-infinite-hits-gap, 1rem);
 		margin: 0;
 		padding: 0;
 		list-style: none;

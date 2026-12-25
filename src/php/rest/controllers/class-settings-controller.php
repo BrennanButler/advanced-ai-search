@@ -5,10 +5,10 @@
  * Reads and saves the plugin's Algolia credentials. The values are stored in
  * the same options the indexer and block renderer read.
  *
- * @package IntelligentSearch\Rest\Controllers
+ * @package Scovello\Rest\Controllers
  */
 
-namespace IntelligentSearch\Rest\Controllers;
+namespace Scovello\Rest\Controllers;
 
 use WP_REST_Request;
 use WP_REST_Response;
@@ -61,7 +61,7 @@ class Settings_Controller {
 		return new WP_REST_Response(
 			array(
 				'data'    => $data,
-				'message' => __( 'Settings saved.', 'intelligent-search' ),
+				'message' => __( 'Settings saved.', 'scovello' ),
 			),
 			200
 		);

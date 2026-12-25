@@ -38,10 +38,10 @@ export const stage = () => {
 
 		Promise.all( [
 			apiFetch< { data?: Partial< AlgoliaSettings > } >( {
-				path: '/intelligent-search/v1/settings',
+				path: '/scovello/v1/settings',
 			} ),
 			apiFetch< { data?: CollectionType[] } | CollectionType[] >( {
-				path: '/intelligent-search/v1/collection-types',
+				path: '/scovello/v1/collection-types',
 			} ),
 		] )
 			.then( ( [ settingsResponse, typesResponse ] ) => {
@@ -78,7 +78,7 @@ export const stage = () => {
 	const finishSetup = async ( target: string ) => {
 		try {
 			await apiFetch( {
-				path: '/intelligent-search/v1/setup/complete',
+				path: '/scovello/v1/setup/complete',
 				method: 'POST',
 			} );
 		} catch {
@@ -99,7 +99,7 @@ export const stage = () => {
 		<AdminShell
 			section="dashboard"
 			title="Setup"
-			description="Get started with Intelligent Search."
+			description="Get started with Scovello."
 		>
 			<AdminPanel style={ { overflowY: 'auto' } }>
 				{ isLoading && (

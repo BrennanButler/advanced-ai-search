@@ -35,7 +35,7 @@ interface Attributes extends Record< string, unknown > {
 }
 
 interface RefinementListContext {
-	'intelligent-search/collection-id'?: string;
+	'scovello/collection-id'?: string;
 }
 
 interface FacetValue {
@@ -81,7 +81,7 @@ const Edit = ( {
 	setAttributes,
 	context,
 }: RefinementListEditProps ) => {
-	const collectionId = context?.[ 'intelligent-search/collection-id' ];
+	const collectionId = context?.[ 'scovello/collection-id' ];
 
 	const { fields, isLoading, errorMessage } =
 		useCollectionFields( collectionId );
@@ -142,7 +142,7 @@ const Edit = ( {
 		setIsFacetLoading( true );
 
 		apiFetch< FacetResponse >( {
-			path: `/intelligent-search/v1/collections/facets?collection_id=${ encodeURIComponent(
+			path: `/scovello/v1/collections/facets?collection_id=${ encodeURIComponent(
 				collectionId
 			) }&attribute=${ encodeURIComponent(
 				attribute
@@ -205,7 +205,7 @@ const Edit = ( {
 	const renderPreview = () => {
 		if ( ! collectionId ) {
 			return (
-				<p className="wp-block-intelligent-search-refinement-list__state">
+				<p className="wp-block-scovello-refinement-list__state">
 					Select a collection to preview this refinement list.
 				</p>
 			);
@@ -213,7 +213,7 @@ const Edit = ( {
 
 		if ( ! attribute ) {
 			return (
-				<p className="wp-block-intelligent-search-refinement-list__state">
+				<p className="wp-block-scovello-refinement-list__state">
 					Choose a field for this refinement list.
 				</p>
 			);
@@ -221,7 +221,7 @@ const Edit = ( {
 
 		if ( isFacetLoading ) {
 			return (
-				<p className="wp-block-intelligent-search-refinement-list__state">
+				<p className="wp-block-scovello-refinement-list__state">
 					<Spinner /> Loading refinement values…
 				</p>
 			);
@@ -229,7 +229,7 @@ const Edit = ( {
 
 		if ( facetError ) {
 			return (
-				<p className="wp-block-intelligent-search-refinement-list__state">
+				<p className="wp-block-scovello-refinement-list__state">
 					{ facetError }
 				</p>
 			);
@@ -237,7 +237,7 @@ const Edit = ( {
 
 		if ( ! facetValues.length ) {
 			return (
-				<p className="wp-block-intelligent-search-refinement-list__state">
+				<p className="wp-block-scovello-refinement-list__state">
 					No values found for this field in the collection's records.
 				</p>
 			);
@@ -324,7 +324,7 @@ const Edit = ( {
 						}
 					/>
 					{ ! collectionId && (
-						<p className="wp-block-intelligent-search-refinement-list__hint">
+						<p className="wp-block-scovello-refinement-list__hint">
 							Choose a collection in the parent search block first.
 						</p>
 					) }
@@ -332,19 +332,19 @@ const Edit = ( {
 						! isLoading &&
 						! availableFields.length &&
 						! errorMessage && (
-							<p className="wp-block-intelligent-search-refinement-list__hint">
+							<p className="wp-block-scovello-refinement-list__hint">
 								This collection does not expose refinable
 								fields.
 							</p>
 						) }
 					{ attribute && ! isLoading && ! selectedField && (
-						<p className="wp-block-intelligent-search-refinement-list__hint">
+						<p className="wp-block-scovello-refinement-list__hint">
 							The current field is not refinable in this
 							collection.
 						</p>
 					) }
 					{ errorMessage && (
-						<p className="wp-block-intelligent-search-refinement-list__hint">
+						<p className="wp-block-scovello-refinement-list__hint">
 							{ errorMessage }
 						</p>
 					) }

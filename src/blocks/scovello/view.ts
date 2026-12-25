@@ -5,7 +5,7 @@ import { attachWidgets } from '../../frontend/search-widgets';
 
 document.addEventListener( 'DOMContentLoaded', () => {
 	const searchBlocks = document.querySelectorAll(
-		'.wp-block-intelligent-search-intelligent-search'
+		'.wp-block-scovello-scovello'
 	);
 
 	searchBlocks.forEach( ( block ) => {

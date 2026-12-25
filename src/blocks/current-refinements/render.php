@@ -1,14 +1,14 @@
 <?php
 $include_query = ! empty( $attributes['includeQuery'] );
-$collection_id = isset( $block->context['intelligent-search/collection-id'] )
-	? (string) $block->context['intelligent-search/collection-id']
+$collection_id = isset( $block->context['scovello/collection-id'] )
+	? (string) $block->context['scovello/collection-id']
 	: '';
 $field_labels  = array();
 
 if ( '' !== $collection_id ) {
 	global $wpdb;
 
-	$repository = new \IntelligentSearch\Collections\Storage\WP_Collection_Repository( $wpdb );
+	$repository = new \Scovello\Collections\Storage\WP_Collection_Repository( $wpdb );
 	$collection = $repository->get_collection( (int) $collection_id );
 
 	if ( $collection ) {

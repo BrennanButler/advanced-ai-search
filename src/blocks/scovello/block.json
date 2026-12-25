@@ -1,8 +1,8 @@
 {
     "$schema": "https://schemas.wp.org/trunk/block.json",
     "apiVersion": 3,
-    "name": "intelligent-search/intelligent-search",
-    "title": "Intelligent Search",
+    "name": "scovello/scovello",
+    "title": "Scovello",
     "category": "text",
     "icon": "search",
     "description": "Connects a search interface to a saved collection.",
@@ -12,14 +12,14 @@
         "collection"
     ],
     "version": "1.0.3",
-    "textdomain": "intelligent-search",
+    "textdomain": "scovello",
     "attributes": {
         "collectionId": {
             "type": "string"
         }
     },
     "providesContext": {
-        "intelligent-search/collection-id": "collectionId"
+        "scovello/collection-id": "collectionId"
     },
     "supports": {
         "align": true,

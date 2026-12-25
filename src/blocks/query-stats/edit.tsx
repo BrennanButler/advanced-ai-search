@@ -32,7 +32,7 @@ interface Attributes extends Record< string, unknown > {
 }
 
 interface QueryStatsContext {
-	'intelligent-search/collection-id'?: string;
+	'scovello/collection-id'?: string;
 }
 
 interface SampleResponse {
@@ -52,7 +52,7 @@ const Edit = ( {
 	setAttributes,
 	context,
 }: QueryStatsEditProps ) => {
-	const collectionId = context?.[ 'intelligent-search/collection-id' ];
+	const collectionId = context?.[ 'scovello/collection-id' ];
 
 	const [ total, setTotal ] = useState( 0 );
 	const [ isLoading, setIsLoading ] = useState( false );
@@ -71,7 +71,7 @@ const Edit = ( {
 		setIsLoading( true );
 
 		apiFetch< SampleResponse >( {
-			path: `/intelligent-search/v1/collections/sample?collection_id=${ encodeURIComponent(
+			path: `/scovello/v1/collections/sample?collection_id=${ encodeURIComponent(
 				collectionId
 			) }&per_page=1`,
 		} )
@@ -105,7 +105,7 @@ const Edit = ( {
 	const renderPreview = () => {
 		if ( ! collectionId ) {
 			return (
-				<p className="wp-block-intelligent-search-query-stats__state">
+				<p className="wp-block-scovello-query-stats__state">
 					Select a collection to preview search statistics.
 				</p>
 			);
@@ -113,7 +113,7 @@ const Edit = ( {
 
 		if ( isLoading ) {
 			return (
-				<p className="wp-block-intelligent-search-query-stats__state">
+				<p className="wp-block-scovello-query-stats__state">
 					<Spinner /> Loading search statistics…
 				</p>
 			);
@@ -121,7 +121,7 @@ const Edit = ( {
 
 		if ( errorMessage ) {
 			return (
-				<p className="wp-block-intelligent-search-query-stats__state">
+				<p className="wp-block-scovello-query-stats__state">
 					{ errorMessage }
 				</p>
 			);
@@ -130,12 +130,12 @@ const Edit = ( {
 		return (
 			<div className="ais-Stats">
 				<span className="ais-Stats-text">
-					<span className="wp-block-intelligent-search-query-stats__count">
+					<span className="wp-block-scovello-query-stats__count">
 						{ formatStatsNumber( total ) }
 					</span>{ ' ' }
 					<RichText
 						tagName="span"
-						className="wp-block-intelligent-search-query-stats__text"
+						className="wp-block-scovello-query-stats__text"
 						value={ text ?? '' }
 						onChange={ ( value ) =>
 							setAttributes( { text: value } )
@@ -143,7 +143,7 @@ const Edit = ( {
 						placeholder={ DEFAULT_STATS_TEXT }
 					/>{ ' ' }
 					{ ( showProcessingTime ?? true ) && (
-						<span className="wp-block-intelligent-search-query-stats__time">
+						<span className="wp-block-scovello-query-stats__time">
 							{ PREVIEW_TIME_MS }ms
 						</span>
 					) }
@@ -156,7 +156,7 @@ const Edit = ( {
 		<>
 			<InspectorControls>
 				<PanelBody title="Statistics settings">
-					<p className="wp-block-intelligent-search-query-stats__hint">
+					<p className="wp-block-scovello-query-stats__hint">
 						Edit the text between the result count and the
 						processing time directly in the block.
 					</p>
@@ -178,7 +178,7 @@ const Edit = ( {
 						}
 					/>
 					{ collectionId && ! isLoading && ! errorMessage && (
-						<p className="wp-block-intelligent-search-query-stats__hint">
+						<p className="wp-block-scovello-query-stats__hint">
 							The editor preview uses the collection's total
 							record count.
 						</p>

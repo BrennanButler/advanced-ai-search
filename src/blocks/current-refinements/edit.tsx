@@ -24,7 +24,7 @@ interface Attributes extends Record< string, unknown > {
 }
 
 interface CurrentRefinementsContext {
-	'intelligent-search/collection-id'?: string;
+	'scovello/collection-id'?: string;
 }
 
 interface FacetValue {
@@ -60,7 +60,7 @@ const Edit = ( {
 	setAttributes,
 	context,
 }: CurrentRefinementsEditProps ) => {
-	const collectionId = context?.[ 'intelligent-search/collection-id' ];
+	const collectionId = context?.[ 'scovello/collection-id' ];
 
 	const {
 		fields,
@@ -92,7 +92,7 @@ const Edit = ( {
 		Promise.all(
 			filterableFields.map( ( field ) =>
 				apiFetch< FacetResponse >( {
-					path: `/intelligent-search/v1/collections/facets?collection_id=${ encodeURIComponent(
+					path: `/scovello/v1/collections/facets?collection_id=${ encodeURIComponent(
 						collectionId
 					) }&attribute=${ encodeURIComponent(
 						field.path
@@ -148,7 +148,7 @@ const Edit = ( {
 	const renderPreview = () => {
 		if ( ! collectionId ) {
 			return (
-				<p className="wp-block-intelligent-search-current-refinements__state">
+				<p className="wp-block-scovello-current-refinements__state">
 					Select a collection to preview current refinements.
 				</p>
 			);
@@ -156,7 +156,7 @@ const Edit = ( {
 
 		if ( areFieldsLoading || isFacetLoading ) {
 			return (
-				<p className="wp-block-intelligent-search-current-refinements__state">
+				<p className="wp-block-scovello-current-refinements__state">
 					<Spinner /> Loading current refinements…
 				</p>
 			);
@@ -164,7 +164,7 @@ const Edit = ( {
 
 		if ( errorMessage ) {
 			return (
-				<p className="wp-block-intelligent-search-current-refinements__state">
+				<p className="wp-block-scovello-current-refinements__state">
 					{ errorMessage }
 				</p>
 			);
@@ -172,7 +172,7 @@ const Edit = ( {
 
 		if ( ! filterableFields.length ) {
 			return (
-				<p className="wp-block-intelligent-search-current-refinements__state">
+				<p className="wp-block-scovello-current-refinements__state">
 					This collection does not expose filterable fields.
 				</p>
 			);
@@ -180,7 +180,7 @@ const Edit = ( {
 
 		if ( ! previewItems.length ) {
 			return (
-				<p className="wp-block-intelligent-search-current-refinements__state">
+				<p className="wp-block-scovello-current-refinements__state">
 					No example refinements found. This block updates when
 					visitors apply filters.
 				</p>
@@ -222,7 +222,7 @@ const Edit = ( {
 						) ) }
 					</ul>
 				</div>
-				<p className="wp-block-intelligent-search-current-refinements__preview-note">
+				<p className="wp-block-scovello-current-refinements__preview-note">
 					Example preview — active refinements appear here on the
 					frontend.
 				</p>
@@ -242,7 +242,7 @@ const Edit = ( {
 							setAttributes( { includeQuery: value } )
 						}
 					/>
-					<p className="wp-block-intelligent-search-current-refinements__hint">
+					<p className="wp-block-scovello-current-refinements__hint">
 						Refinement labels use the collection's field names.
 					</p>
 				</PanelBody>

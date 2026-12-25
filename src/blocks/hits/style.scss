@@ -1,8 +1,8 @@
-.wp-block-intelligent-search-hits {
+.wp-block-scovello-hits {
 	.ais-Hits-list {
 		display: flex;
 		flex-direction: column;
-		gap: var(--intelligent-search-hits-gap, 1rem);
+		gap: var(--scovello-hits-gap, 1rem);
 		margin: 0;
 		padding: 0;
 		list-style: none;

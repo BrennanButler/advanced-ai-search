@@ -28,7 +28,7 @@ export const registerRecordFieldVariations = () => {
 	started = true;
 
 	apiFetch< { data?: CollectionType[] } | CollectionType[] >( {
-		path: '/intelligent-search/v1/collection-types',
+		path: '/scovello/v1/collection-types',
 	} )
 		.then( ( response ) => {
 			const types = Array.isArray( response )

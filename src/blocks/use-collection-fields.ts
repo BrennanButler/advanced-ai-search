@@ -88,10 +88,10 @@ export const useCollectionFields = (
 
 		Promise.all( [
 			apiFetch< { data?: Collection[] } >( {
-				path: '/intelligent-search/v1/collections',
+				path: '/scovello/v1/collections',
 			} ),
 			apiFetch< { data?: CollectionType[] } >( {
-				path: '/intelligent-search/v1/collection-types',
+				path: '/scovello/v1/collection-types',
 			} ),
 		] )
 			.then( ( [ collectionsResponse, typesResponse ] ) => {

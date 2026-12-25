@@ -149,20 +149,20 @@ const infiniteHitsWidget = ( node: HTMLElement, search: Search ) => {
 		},
 	} );
 
-	const block = node.closest( '.wp-block-intelligent-search-infinite-hits' );
+	const block = node.closest( '.wp-block-scovello-infinite-hits' );
 	const loadMoreButton =
 		block?.querySelector< HTMLButtonElement >(
 			'.is-load-more-button button.wp-block-button__link'
 		) ??
 		block?.querySelector< HTMLButtonElement >(
-			'.wp-block-intelligent-search-infinite-hits__load-more button.wp-block-button__link'
+			'.wp-block-scovello-infinite-hits__load-more button.wp-block-button__link'
 		);
 
 	if ( loadMoreButton ) {
 		bindLoadMoreButton( node, loadMoreButton );
 	} else {
 		const sentinel = block?.querySelector< HTMLElement >(
-			'.wp-block-intelligent-search-infinite-hits__sentinel'
+			'.wp-block-scovello-infinite-hits__sentinel'
 		);
 
 		if ( sentinel ) {
@@ -175,6 +175,6 @@ const infiniteHitsWidget = ( node: HTMLElement, search: Search ) => {
 
 registerSearchWidget( {
 	name: 'Infinite hits',
-	widgetClass: '.wp-block-intelligent-search-infinite-hits__results',
+	widgetClass: '.wp-block-scovello-infinite-hits__results',
 	widgetFunc: infiniteHitsWidget,
 } );

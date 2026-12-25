@@ -230,7 +230,7 @@ const Edit = ( {
 						) }
 					</ul>
 				</div>
-				<p className="wp-block-intelligent-search-pagination__preview-note">
+				<p className="wp-block-scovello-pagination__preview-note">
 					Example pagination — page links update real results on the
 					frontend.
 				</p>

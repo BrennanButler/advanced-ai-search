@@ -16,7 +16,7 @@ import type { Block, BlockEditProps } from '@wordpress/blocks';
 
 import './index.scss';
 
-const TEMPLATE = [ [ 'intelligent-search/record-text' ] ] as [ string ][];
+const TEMPLATE = [ [ 'scovello/record-text' ] ] as [ string ][];
 
 const PREVIEW_LIMIT = 5;
 
@@ -30,7 +30,7 @@ interface SampleResponse {
 }
 
 interface HitTemplateContext {
-	'intelligent-search/collection-id'?: string;
+	'scovello/collection-id'?: string;
 }
 
 type HitTemplateEditProps = BlockEditProps<
@@ -48,7 +48,7 @@ const ResultPreview = memo( ( { blocks }: { blocks: Block[] } ) => {
 	const previewProps = useBlockPreview( {
 		blocks,
 		props: {
-			className: 'wp-block-intelligent-search-hit-template__result',
+			className: 'wp-block-scovello-hit-template__result',
 		},
 	} );
 
@@ -56,7 +56,7 @@ const ResultPreview = memo( ( { blocks }: { blocks: Block[] } ) => {
 } );
 
 const Edit = ( { clientId, context }: HitTemplateEditProps ) => {
-	const collectionId = context?.[ 'intelligent-search/collection-id' ];
+	const collectionId = context?.[ 'scovello/collection-id' ];
 
 	const [ records, setRecords ] = useState< RecordData[] >( [] );
 	const [ isLoading, setIsLoading ] = useState( false );
@@ -81,7 +81,7 @@ const Edit = ( { clientId, context }: HitTemplateEditProps ) => {
 		setIsLoading( true );
 
 		apiFetch< SampleResponse >( {
-			path: `/intelligent-search/v1/collections/sample?collection_id=${ encodeURIComponent(
+			path: `/scovello/v1/collections/sample?collection_id=${ encodeURIComponent(
 				collectionId
 			) }&per_page=${ PREVIEW_LIMIT }`,
 		} )
@@ -113,7 +113,7 @@ const Edit = ( { clientId, context }: HitTemplateEditProps ) => {
 	const blockProps = useBlockProps();
 	const innerBlocksProps = useInnerBlocksProps(
 		{
-			className: 'wp-block-intelligent-search-hit-template__content',
+			className: 'wp-block-scovello-hit-template__content',
 		},
 		{
 			template: TEMPLATE,
@@ -129,12 +129,12 @@ const Edit = ( { clientId, context }: HitTemplateEditProps ) => {
 
 	return (
 		<div { ...blockProps }>
-			<div className="wp-block-intelligent-search-hit-template__preview-results">
+			<div className="wp-block-scovello-hit-template__preview-results">
 				{ previewRecords.map( ( record, index ) => (
 					<BlockContextProvider
 						key={ index }
 						value={ {
-							'intelligent-search/record': record,
+							'scovello/record': record,
 						} }
 					>
 						<ResultPreview blocks={ innerBlocks } />
@@ -143,7 +143,7 @@ const Edit = ( { clientId, context }: HitTemplateEditProps ) => {
 
 				<BlockContextProvider
 					value={ {
-						'intelligent-search/record': activeRecord,
+						'scovello/record': activeRecord,
 					} }
 				>
 					<div { ...innerBlocksProps } />
@@ -151,14 +151,14 @@ const Edit = ( { clientId, context }: HitTemplateEditProps ) => {
 			</div>
 
 			{ records.length > 0 && (
-				<div className="wp-block-intelligent-search-hit-template__preview-note">
+				<div className="wp-block-scovello-hit-template__preview-note">
 					Previewing { records.length } sample record
 					{ records.length === 1 ? '' : 's' }.
 				</div>
 			) }
 
 			{ ! isLoading && collectionId && records.length === 0 && (
-				<div className="wp-block-intelligent-search-hit-template__preview-note">
+				<div className="wp-block-scovello-hit-template__preview-note">
 					No records found in this collection yet.
 				</div>
 			) }

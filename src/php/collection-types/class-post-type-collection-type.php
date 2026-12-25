@@ -2,14 +2,14 @@
 /**
  * Post type collection type for core and custom WordPress post types.
  *
- * @package IntelligentSearch\CollectionTypes
+ * @package Scovello\CollectionTypes
  */
 
-namespace IntelligentSearch\CollectionTypes;
+namespace Scovello\CollectionTypes;
 
-use IntelligentSearch\Records\Field_Definition;
-use IntelligentSearch\Records\Post_Record_Builder;
-use IntelligentSearch\Records\Record_Schema;
+use Scovello\Records\Field_Definition;
+use Scovello\Records\Post_Record_Builder;
+use Scovello\Records\Record_Schema;
 
 /**
  * Collection type for WordPress post types.

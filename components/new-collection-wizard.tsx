@@ -163,7 +163,7 @@ export const createCollection = async (
 	values: CollectionWizardValues
 ): Promise< void > => {
 	await apiFetch( {
-		path: '/intelligent-search/v1/collections/',
+		path: '/scovello/v1/collections/',
 		method: 'POST',
 		data: {
 			name: values.name.trim(),
@@ -250,7 +250,7 @@ const CollectionTypeSelect = ( {
 
 	return (
 		<Dropdown
-			className="intelligent-search-collection-type-select"
+			className="scovello-collection-type-select"
 			style={ { display: 'flex', justifyContent: 'center' } }
 			popoverProps={ { placement: 'bottom' } }
 			renderToggle={ ( { isOpen, onToggle } ) => (
@@ -475,7 +475,7 @@ const CollectionPreviewStep = ( {
 
 		const timeoutId = window.setTimeout( () => {
 			apiFetch< { data?: PreviewRecord[] } >( {
-				path: '/intelligent-search/v1/collections/preview',
+				path: '/scovello/v1/collections/preview',
 				method: 'POST',
 				data: previewPayload,
 			} )
@@ -999,7 +999,7 @@ export const NewCollectionWizard = ( {
 		setLoadError( '' );
 
 		apiFetch< { data?: CollectionType[] } | CollectionType[] >( {
-			path: '/intelligent-search/v1/collection-types',
+			path: '/scovello/v1/collection-types',
 		} )
 			.then( ( response ) => {
 				if ( ! isMounted ) {

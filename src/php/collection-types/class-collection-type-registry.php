@@ -2,10 +2,10 @@
 /**
  * Collection type registry.
  *
- * @package IntelligentSearch\CollectionTypes
+ * @package Scovello\CollectionTypes
  */
 
-namespace IntelligentSearch\CollectionTypes;
+namespace Scovello\CollectionTypes;
 
 use Exception;
 

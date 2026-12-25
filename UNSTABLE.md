@@ -68,7 +68,7 @@ uses that system for the whole admin app.
 | API / setting | Used in |
 | --- | --- |
 | `wp-build` command (`build`, `start` scripts) | `package.json` |
-| `wpPlugin.pages` | `package.json` (`"pages": ["intelligent-search"]`) |
+| `wpPlugin.pages` | `package.json` (`"pages": ["scovello"]`) |
 | Route package config (`"route": { "path", "page" }`) | `routes/collections/package.json`, `routes/dashboard/package.json`, `routes/settings/package.json` |
 | Route module config (`export const route`) | `routes/collections/route.tsx`, `routes/dashboard/route.tsx`, `routes/settings/route.tsx` |
 | Generated route/page registration consumed at runtime | `plugin.php` (requires the generated `build/build.php`, which loads the generated page/route registration) |
@@ -123,7 +123,7 @@ customise the label shown for a block in the editor.
 
 | API | Used in |
 | --- | --- |
-| `registerBlockType( ..., { __experimentalLabel } )` | `src/blocks/record-text/index.ts` (block `intelligent-search/record-text`), `src/blocks/record-image/index.ts` (block `intelligent-search/record-image`) |
+| `registerBlockType( ..., { __experimentalLabel } )` | `src/blocks/record-text/index.ts` (block `scovello/record-text`), `src/blocks/record-image/index.ts` (block `scovello/record-image`) |
 
 ---
 
@@ -134,10 +134,10 @@ the controls available in the block inspector.
 
 | Block | File | Experimental keys |
 | --- | --- | --- |
-| `intelligent-search/hits` | `src/blocks/hits/block.json` | `supports.spacing.blockGap.__experimentalDefault`, `supports.spacing.__experimentalDefaultControls` |
-| `intelligent-search/infinite-hits` | `src/blocks/infinite-hits/block.json` | `supports.spacing.blockGap.__experimentalDefault`, `supports.spacing.__experimentalDefaultControls` |
-| `intelligent-search/record-text` | `src/blocks/record-text/block.json` | `supports.typography.__experimentalFontFamily`, `__experimentalFontWeight`, `__experimentalFontStyle`, `__experimentalLetterSpacing`, `__experimentalTextDecoration`, `__experimentalTextTransform`, `supports.typography.__experimentalDefaultControls`, `supports.color.__experimentalDefaultControls`, `supports.spacing.__experimentalDefaultControls` |
-| `intelligent-search/query-stats` | `src/blocks/query-stats/block.json` | `supports.typography.__experimentalFontFamily`, `__experimentalFontWeight`, `__experimentalFontStyle`, `__experimentalLetterSpacing`, `__experimentalTextDecoration`, `__experimentalTextTransform`, `supports.typography.__experimentalDefaultControls`, `supports.color.__experimentalDefaultControls`, `supports.spacing.__experimentalDefaultControls` |
+| `scovello/hits` | `src/blocks/hits/block.json` | `supports.spacing.blockGap.__experimentalDefault`, `supports.spacing.__experimentalDefaultControls` |
+| `scovello/infinite-hits` | `src/blocks/infinite-hits/block.json` | `supports.spacing.blockGap.__experimentalDefault`, `supports.spacing.__experimentalDefaultControls` |
+| `scovello/record-text` | `src/blocks/record-text/block.json` | `supports.typography.__experimentalFontFamily`, `__experimentalFontWeight`, `__experimentalFontStyle`, `__experimentalLetterSpacing`, `__experimentalTextDecoration`, `__experimentalTextTransform`, `supports.typography.__experimentalDefaultControls`, `supports.color.__experimentalDefaultControls`, `supports.spacing.__experimentalDefaultControls` |
+| `scovello/query-stats` | `src/blocks/query-stats/block.json` | `supports.typography.__experimentalFontFamily`, `__experimentalFontWeight`, `__experimentalFontStyle`, `__experimentalLetterSpacing`, `__experimentalTextDecoration`, `__experimentalTextTransform`, `supports.typography.__experimentalDefaultControls`, `supports.color.__experimentalDefaultControls`, `supports.spacing.__experimentalDefaultControls` |
 
 ---
 
@@ -151,13 +151,13 @@ stable WordPress APIs (`registerBlockType`, `registerBlockVariation`,
 
 | Block | File(s) | Unstable API(s) |
 | --- | --- | --- |
-| `intelligent-search/hits` | `src/blocks/hits/block.json` | Experimental spacing supports |
-| `intelligent-search/infinite-hits` | `src/blocks/infinite-hits/edit.tsx`, `src/blocks/infinite-hits/block.json` | `__experimentalBlockVariationPicker`; experimental spacing supports |
-| `intelligent-search/hits-per-page` | `src/blocks/hits-per-page/edit.tsx` | `__experimentalDivider`, `__experimentalHStack`, `__experimentalHeading`, `__experimentalNumberControl`, `__experimentalVStack` |
-| `intelligent-search/hit-template` | `src/blocks/hit-template/edit.tsx` | `__experimentalUseBlockPreview` |
-| `intelligent-search/query-stats` | `src/blocks/query-stats/block.json` | Experimental typography, color, and spacing supports |
-| `intelligent-search/record-text` | `src/blocks/record-text/index.ts`, `src/blocks/record-text/block.json` | `__experimentalLabel`; experimental typography, color, and spacing supports |
-| `intelligent-search/record-image` | `src/blocks/record-image/index.ts` | `__experimentalLabel` |
+| `scovello/hits` | `src/blocks/hits/block.json` | Experimental spacing supports |
+| `scovello/infinite-hits` | `src/blocks/infinite-hits/edit.tsx`, `src/blocks/infinite-hits/block.json` | `__experimentalBlockVariationPicker`; experimental spacing supports |
+| `scovello/hits-per-page` | `src/blocks/hits-per-page/edit.tsx` | `__experimentalDivider`, `__experimentalHStack`, `__experimentalHeading`, `__experimentalNumberControl`, `__experimentalVStack` |
+| `scovello/hit-template` | `src/blocks/hit-template/edit.tsx` | `__experimentalUseBlockPreview` |
+| `scovello/query-stats` | `src/blocks/query-stats/block.json` | Experimental typography, color, and spacing supports |
+| `scovello/record-text` | `src/blocks/record-text/index.ts`, `src/blocks/record-text/block.json` | `__experimentalLabel`; experimental typography, color, and spacing supports |
+| `scovello/record-image` | `src/blocks/record-image/index.ts` | `__experimentalLabel` |
 
 No unstable WordPress JavaScript APIs are used in `src/frontend/` or in the
 blocks' frontend `view.ts` files; those files use InstantSearch only.

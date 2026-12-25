@@ -25,7 +25,7 @@ type InnerBlocksOptions = Parameters<typeof useInnerBlocksProps>[1];
 type BlockTemplate = NonNullable<InnerBlocksOptions>['template'];
 
 const BLOCK_TEMPLATE = [
-	[ 'intelligent-search/hits' ],
+	[ 'scovello/hits' ],
 ] satisfies BlockTemplate;
 
 interface Collection {
@@ -45,7 +45,7 @@ const Edit = ( { setAttributes, attributes }: BlockEditProps< Attributes > ) => 
 		let isMounted = true;
 
 		apiFetch< { data?: Collection[] } >( {
-			path: '/intelligent-search/v1/collections/',
+			path: '/scovello/v1/collections/',
 		} )
 			.then( ( response ) => {
 				if ( isMounted ) {

@@ -1,4 +1,5 @@
 {
+    "name": "scovello",
     "version": "0.0.1",
     "scripts": {
         "wp-env:start": "wp-env start --xdebug=coverage",
@@ -13,12 +14,12 @@
         "start:blocks": "wp-scripts start"
     },
     "wpPlugin": {
-        "name": "intelligent_search",
-        "scriptGlobal": "intelligentSearch",
-        "packageNamespace": "intelligent-search",
-        "handlePrefix": "intelligent-search",
+        "name": "scovello",
+        "scriptGlobal": "scovello",
+        "packageNamespace": "scovello",
+        "handlePrefix": "scovello",
         "pages": [
-            "intelligent-search"
+            "scovello"
         ]
     },
     "devDependencies": {

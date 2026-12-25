@@ -9,7 +9,7 @@ interface Attributes extends Record< string, unknown > {
 }
 
 interface RecordTextContext {
-	'intelligent-search/record'?: Record< string, unknown >;
+	'scovello/record'?: Record< string, unknown >;
 }
 
 type RecordTextEditProps = BlockEditProps< Attributes > & {
@@ -35,7 +35,7 @@ const Edit = ( {
 	context,
 }: RecordTextEditProps ) => {
 	const recordValue = readPath(
-		context?.[ 'intelligent-search/record' ],
+		context?.[ 'scovello/record' ],
 		field
 	);
 	const preview = field

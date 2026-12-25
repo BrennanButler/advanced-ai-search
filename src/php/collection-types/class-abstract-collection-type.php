@@ -2,15 +2,15 @@
 /**
  * Abstract collection type.
  *
- * @package IntelligentSearch\CollectionTypes
+ * @package Scovello\CollectionTypes
  */
 
-namespace IntelligentSearch\CollectionTypes;
+namespace Scovello\CollectionTypes;
 
-use IntelligentSearch\Collections\Collection_Interface;
-use IntelligentSearch\Records\Field_Definition;
-use IntelligentSearch\Records\Record_Builder_Interface;
-use IntelligentSearch\Records\Record_Schema;
+use Scovello\Collections\Collection_Interface;
+use Scovello\Records\Field_Definition;
+use Scovello\Records\Record_Builder_Interface;
+use Scovello\Records\Record_Schema;
 
 /**
  * Abstract collection type carrying immutable type metadata and reusable
@@ -124,7 +124,7 @@ abstract class Abstract_Collection_Type implements Collection_Type_Interface {
 		$prefix    = $this->get_record_prefix();
 
 		return (string) apply_filters(
-			"intelligent_search_posttype_record_{$post_type}_objectid",
+			"scovello_posttype_record_{$post_type}_objectid",
 			$prefix ? "{$prefix}{$object_id}" : "{$post_type}_{$object_id}",
 			array( $post_type, $object_id )
 		);
@@ -236,7 +236,7 @@ abstract class Abstract_Collection_Type implements Collection_Type_Interface {
 		 * @param Abstract_Collection_Type      $collection_type   The collection type instance.
 		 */
 		$excluded_prefixes = (array) apply_filters(
-			'intelligent_search_excluded_image_size_prefixes',
+			'scovello_excluded_image_size_prefixes',
 			$excluded_prefixes,
 			$this->get_type_id(),
 			$this
@@ -330,31 +330,31 @@ abstract class Abstract_Collection_Type implements Collection_Type_Interface {
 		return array(
 			'title'   => array(
 				'label' => 'Title',
-				'block' => 'intelligent-search/record-text',
+				'block' => 'scovello/record-text',
 				'field' => 'post_data_service.post_title',
 				'icon'  => 'text',
 			),
 			'excerpt' => array(
 				'label' => 'Excerpt',
-				'block' => 'intelligent-search/record-text',
+				'block' => 'scovello/record-text',
 				'field' => 'post_data_service.excerpt',
 				'icon'  => 'text',
 			),
 			'author'  => array(
 				'label' => 'Author',
-				'block' => 'intelligent-search/record-text',
+				'block' => 'scovello/record-text',
 				'field' => 'post_data_service.post_author_name',
 				'icon'  => 'admin-users',
 			),
 			'date'    => array(
 				'label' => 'Published date',
-				'block' => 'intelligent-search/record-text',
+				'block' => 'scovello/record-text',
 				'field' => 'post_data_service.post_date',
 				'icon'  => 'calendar',
 			),
 			'image'   => array(
 				'label' => 'Image',
-				'block' => 'intelligent-search/record-image',
+				'block' => 'scovello/record-image',
 				'field' => 'thumbnail_service.large',
 				'icon'  => 'format-image',
 			),

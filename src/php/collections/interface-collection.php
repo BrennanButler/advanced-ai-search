@@ -1,8 +1,8 @@
 <?php
 
-namespace IntelligentSearch\Collections;
+namespace Scovello\Collections;
 
-use IntelligentSearch\CollectionTypes\Collection_Type_Interface;
+use Scovello\CollectionTypes\Collection_Type_Interface;
 
 interface Collection_Interface {
 

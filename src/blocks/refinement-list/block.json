@@ -1,7 +1,7 @@
 {
     "$schema": "https://schemas.wp.org/trunk/block.json",
     "apiVersion": 3,
-    "name": "intelligent-search/refinement-list",
+    "name": "scovello/refinement-list",
     "title": "Refinement list",
     "category": "text",
     "icon": "star",
@@ -13,7 +13,7 @@
         "facet"
     ],
     "version": "1.0.4",
-    "textdomain": "intelligent-search",
+    "textdomain": "scovello",
     "attributes": {
         "attribute": {
             "type": "string",
@@ -49,7 +49,7 @@
         }
     },
     "usesContext": [
-        "intelligent-search/collection-id"
+        "scovello/collection-id"
     ],
     "supports": {
         "align": true

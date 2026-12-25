@@ -1,13 +1,13 @@
 {
     "$schema": "https://schemas.wp.org/trunk/block.json",
     "apiVersion": 3,
-    "name": "intelligent-search/record-image",
+    "name": "scovello/record-image",
     "title": "Record image",
     "category": "text",
     "parent": [
-        "intelligent-search/hits",
-        "intelligent-search/infinite-hits",
-        "intelligent-search/hit-template"
+        "scovello/hits",
+        "scovello/infinite-hits",
+        "scovello/hit-template"
     ],
     "icon": "format-image",
     "description": "Displays the image for a record.",
@@ -17,7 +17,7 @@
         "image"
     ],
     "version": "1.0.6",
-    "textdomain": "intelligent-search",
+    "textdomain": "scovello",
     "attributes": {
         "field": {
             "type": "string",
@@ -33,8 +33,8 @@
         }
     },
     "usesContext": [
-        "intelligent-search/collection-id",
-        "intelligent-search/record"
+        "scovello/collection-id",
+        "scovello/record"
     ],
     "supports": {
         "spacing": {

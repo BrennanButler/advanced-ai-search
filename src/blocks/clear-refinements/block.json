@@ -1,7 +1,7 @@
 {
     "$schema": "https://schemas.wp.org/trunk/block.json",
     "apiVersion": 3,
-    "name": "intelligent-search/clear-refinements",
+    "name": "scovello/clear-refinements",
     "title": "Clear refinements",
     "category": "text",
     "icon": "star",
@@ -12,7 +12,7 @@
         "reset"
     ],
     "version": "1.0.5",
-    "textdomain": "intelligent-search",
+    "textdomain": "scovello",
     "attributes": {
         "clearQuery": {
             "type": "boolean",
@@ -20,7 +20,7 @@
         }
     },
     "usesContext": [
-        "intelligent-search/collection-id"
+        "scovello/collection-id"
     ],
     "supports": {
         "align": true,

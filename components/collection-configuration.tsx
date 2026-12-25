@@ -449,7 +449,7 @@ export const CollectionConfiguration = ( {
 		setNotice( null );
 
 		apiFetch< SearchConfigResponse >( {
-			path: `/intelligent-search/v1/collections/${ collection.id }/search-config`,
+			path: `/scovello/v1/collections/${ collection.id }/search-config`,
 			method: 'POST',
 			data: {
 				searchable_attributes: searchable,

@@ -5,46 +5,46 @@
  * These are load-time helpers (not autoloaded classes), kept global so block
  * render templates can call them.
  *
- * @package IntelligentSearch
+ * @package Scovello
  */
 
-if ( ! function_exists( 'intelligent_search_collection_slug' ) ) {
+if ( ! function_exists( 'scovello_collection_slug' ) ) {
 	/**
 	 * Build the slug used to identify a collection uniquely.
 	 *
 	 * @param string $collection_name The collection name.
 	 * @return string The slug.
 	 */
-	function intelligent_search_collection_slug( $collection_name ) {
+	function scovello_collection_slug( $collection_name ) {
 		return sanitize_title( (string) $collection_name );
 	}
 }
 
-if ( ! function_exists( 'intelligent_search_collection_index_name' ) ) {
+if ( ! function_exists( 'scovello_collection_index_name' ) ) {
 	/**
 	 * Build the search index name for a collection name.
 	 *
 	 * Indexes are named after the collection, e.g. a collection called
-	 * "Products" is indexed as "intelligent-search-products".
+	 * "Products" is indexed as "scovello-products".
 	 *
 	 * @param string $collection_name The collection name.
 	 * @return string The index name, or an empty string when the name is blank.
 	 */
-	function intelligent_search_collection_index_name( $collection_name ) {
-		$slug = intelligent_search_collection_slug( $collection_name );
+	function scovello_collection_index_name( $collection_name ) {
+		$slug = scovello_collection_slug( $collection_name );
 
-		return '' === $slug ? '' : 'intelligent-search-' . $slug;
+		return '' === $slug ? '' : 'scovello-' . $slug;
 	}
 }
 
-if ( ! function_exists( 'intelligent_search_get_collection_index_name' ) ) {
+if ( ! function_exists( 'scovello_get_collection_index_name' ) ) {
 	/**
 	 * Resolve a collection's search index name from its ID.
 	 *
 	 * @param int $collection_id The collection ID.
 	 * @return string The index name, or an empty string when the collection is missing.
 	 */
-	function intelligent_search_get_collection_index_name( $collection_id ) {
+	function scovello_get_collection_index_name( $collection_id ) {
 		$collection_id = (int) $collection_id;
 
 		if ( $collection_id <= 0 ) {
@@ -53,14 +53,14 @@ if ( ! function_exists( 'intelligent_search_get_collection_index_name' ) ) {
 
 		global $wpdb;
 
-		$repository = new \IntelligentSearch\Collections\Storage\WP_Collection_Repository( $wpdb );
+		$repository = new \Scovello\Collections\Storage\WP_Collection_Repository( $wpdb );
 		$collection = $repository->get_collection( $collection_id );
 
-		return $collection ? intelligent_search_collection_index_name( $collection->get_name() ) : '';
+		return $collection ? scovello_collection_index_name( $collection->get_name() ) : '';
 	}
 }
 
-if ( ! function_exists( 'intelligent_search_get_menu_facet_attribute' ) ) {
+if ( ! function_exists( 'scovello_get_menu_facet_attribute' ) ) {
 	/**
 	 * Resolve the Algolia facet attribute a flat menu should target.
 	 *
@@ -71,7 +71,7 @@ if ( ! function_exists( 'intelligent_search_get_menu_facet_attribute' ) ) {
 	 * @param string $attribute The record field path chosen in the block.
 	 * @return string The facet attribute for the menu widget.
 	 */
-	function intelligent_search_get_menu_facet_attribute( $attribute ) {
+	function scovello_get_menu_facet_attribute( $attribute ) {
 		$attribute = (string) $attribute;
 
 		if ( '' !== $attribute && str_ends_with( $attribute, '.hierarchy' ) ) {
@@ -82,14 +82,14 @@ if ( ! function_exists( 'intelligent_search_get_menu_facet_attribute' ) ) {
 	}
 }
 
-if ( ! function_exists( 'intelligent_search_render_inner_blocks' ) ) {
+if ( ! function_exists( 'scovello_render_inner_blocks' ) ) {
 	/**
 	 * Render a block's inner blocks.
 	 *
 	 * @param WP_Block $block The block whose inner blocks to render.
 	 * @return string
 	 */
-	function intelligent_search_render_inner_blocks( $block ) {
+	function scovello_render_inner_blocks( $block ) {
 		if ( ! $block instanceof WP_Block || empty( $block->inner_blocks ) ) {
 			return '';
 		}
@@ -106,7 +106,7 @@ if ( ! function_exists( 'intelligent_search_render_inner_blocks' ) ) {
 	}
 }
 
-if ( ! function_exists( 'intelligent_search_find_inner_block' ) ) {
+if ( ! function_exists( 'scovello_find_inner_block' ) ) {
 	/**
 	 * Find the first descendant block with a given name.
 	 *
@@ -114,7 +114,7 @@ if ( ! function_exists( 'intelligent_search_find_inner_block' ) ) {
 	 * @param string   $name  The block name to find.
 	 * @return WP_Block|null
 	 */
-	function intelligent_search_find_inner_block( $block, $name ) {
+	function scovello_find_inner_block( $block, $name ) {
 		if ( ! $block instanceof WP_Block ) {
 			return null;
 		}
@@ -124,7 +124,7 @@ if ( ! function_exists( 'intelligent_search_find_inner_block' ) ) {
 				return $inner_block;
 			}
 
-			$found = intelligent_search_find_inner_block( $inner_block, $name );
+			$found = scovello_find_inner_block( $inner_block, $name );
 
 			if ( $found ) {
 				return $found;
@@ -135,7 +135,7 @@ if ( ! function_exists( 'intelligent_search_find_inner_block' ) ) {
 	}
 }
 
-if ( ! function_exists( 'intelligent_search_get_template_value' ) ) {
+if ( ! function_exists( 'scovello_get_template_value' ) ) {
 	/**
 	 * Read a dot-separated value from a record template context.
 	 *
@@ -143,7 +143,7 @@ if ( ! function_exists( 'intelligent_search_get_template_value' ) ) {
 	 * @param string $path The dot-separated path.
 	 * @return mixed The value, or null when it does not exist.
 	 */
-	function intelligent_search_get_template_value( $data, $path ) {
+	function scovello_get_template_value( $data, $path ) {
 		$segments = explode( '.', (string) $path );
 		$value    = $data;
 
@@ -159,14 +159,14 @@ if ( ! function_exists( 'intelligent_search_get_template_value' ) ) {
 	}
 }
 
-if ( ! function_exists( 'intelligent_search_is_truthy_template_value' ) ) {
+if ( ! function_exists( 'scovello_is_truthy_template_value' ) ) {
 	/**
 	 * Whether a value should render a Mustache section.
 	 *
 	 * @param mixed $value The value to check.
 	 * @return bool
 	 */
-	function intelligent_search_is_truthy_template_value( $value ) {
+	function scovello_is_truthy_template_value( $value ) {
 		if ( null === $value || false === $value ) {
 			return false;
 		}
@@ -187,7 +187,7 @@ if ( ! function_exists( 'intelligent_search_is_truthy_template_value' ) ) {
 	}
 }
 
-if ( ! function_exists( 'intelligent_search_render_template' ) ) {
+if ( ! function_exists( 'scovello_render_template' ) ) {
 	/**
 	 * Render the Mustache subset used by record block templates.
 	 *
@@ -199,7 +199,7 @@ if ( ! function_exists( 'intelligent_search_render_template' ) ) {
 	 * @param array  $data     The record data.
 	 * @return string
 	 */
-	function intelligent_search_render_template( $template, $data ) {
+	function scovello_render_template( $template, $data ) {
 		$section_pattern = '/\{\{([#^])\s*([A-Za-z0-9_.\-]+)\s*\}\}(.*?)\{\{\/\s*\2\s*\}\}/s';
 
 		while ( preg_match( $section_pattern, $template, $matches, PREG_OFFSET_CAPTURE ) ) {
@@ -208,20 +208,20 @@ if ( ! function_exists( 'intelligent_search_render_template' ) ) {
 			$kind      = $matches[1][0];
 			$path      = $matches[2][0];
 			$inner     = $matches[3][0];
-			$value     = intelligent_search_get_template_value( $data, $path );
-			$is_truthy = intelligent_search_is_truthy_template_value( $value );
+			$value     = scovello_get_template_value( $data, $path );
+			$is_truthy = scovello_is_truthy_template_value( $value );
 			$rendered  = '';
 
 			if ( '^' === $kind ) {
-				$rendered = $is_truthy ? '' : intelligent_search_render_template( $inner, $data );
+				$rendered = $is_truthy ? '' : scovello_render_template( $inner, $data );
 			} elseif ( $is_truthy ) {
 				if ( is_array( $value ) && isset( $value[0] ) ) {
 					foreach ( $value as $item ) {
 						$item_data = is_array( $item ) ? array_replace( $data, $item ) : $data;
-						$rendered .= intelligent_search_render_template( $inner, $item_data );
+						$rendered .= scovello_render_template( $inner, $item_data );
 					}
 				} else {
-					$rendered = intelligent_search_render_template( $inner, $data );
+					$rendered = scovello_render_template( $inner, $data );
 				}
 			}
 
@@ -231,7 +231,7 @@ if ( ! function_exists( 'intelligent_search_render_template' ) ) {
 		$template = preg_replace_callback(
 			'/\{\{\{\s*([A-Za-z0-9_.\-]+)\s*\}\}\}/',
 			static function ( $matches ) use ( $data ) {
-				$value = intelligent_search_get_template_value( $data, $matches[1] );
+				$value = scovello_get_template_value( $data, $matches[1] );
 
 				return is_scalar( $value ) ? (string) $value : '';
 			},
@@ -241,7 +241,7 @@ if ( ! function_exists( 'intelligent_search_render_template' ) ) {
 		return preg_replace_callback(
 			'/\{\{\s*([A-Za-z0-9_.\-]+)\s*\}\}/',
 			static function ( $matches ) use ( $data ) {
-				$value = intelligent_search_get_template_value( $data, $matches[1] );
+				$value = scovello_get_template_value( $data, $matches[1] );
 
 				return is_scalar( $value ) ? esc_html( (string) $value ) : '';
 			},
@@ -250,7 +250,7 @@ if ( ! function_exists( 'intelligent_search_render_template' ) ) {
 	}
 }
 
-if ( ! function_exists( 'intelligent_search_get_block_gap_css_value' ) ) {
+if ( ! function_exists( 'scovello_get_block_gap_css_value' ) ) {
 	/**
 	 * Resolve a block's spacing.blockGap value to a CSS value.
 	 *
@@ -260,7 +260,7 @@ if ( ! function_exists( 'intelligent_search_get_block_gap_css_value' ) ) {
 	 * @param array $attributes Block attributes.
 	 * @return string The CSS gap value, or an empty string when unset/invalid.
 	 */
-	function intelligent_search_get_block_gap_css_value( $attributes ) {
+	function scovello_get_block_gap_css_value( $attributes ) {
 		$gap = $attributes['style']['spacing']['blockGap'] ?? '';
 
 		if ( is_array( $gap ) ) {

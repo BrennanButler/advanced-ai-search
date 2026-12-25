@@ -30,7 +30,7 @@ interface Attributes extends Record< string, unknown > {
 }
 
 interface MenuContext {
-	'intelligent-search/collection-id'?: string;
+	'scovello/collection-id'?: string;
 }
 
 interface FacetValue {
@@ -70,7 +70,7 @@ const Edit = ( {
 	setAttributes,
 	context,
 }: MenuEditProps ) => {
-	const collectionId = context?.[ 'intelligent-search/collection-id' ];
+	const collectionId = context?.[ 'scovello/collection-id' ];
 
 	const {
 		fields,
@@ -136,7 +136,7 @@ const Edit = ( {
 		setIsFacetLoading( true );
 
 		apiFetch< FacetResponse >( {
-			path: `/intelligent-search/v1/collections/facets?collection_id=${ encodeURIComponent(
+			path: `/scovello/v1/collections/facets?collection_id=${ encodeURIComponent(
 				collectionId
 			) }&attribute=${ encodeURIComponent(
 				getFacetAttribute( attribute )
@@ -178,7 +178,7 @@ const Edit = ( {
 	const renderPreview = () => {
 		if ( ! collectionId ) {
 			return (
-				<p className="wp-block-intelligent-search-menu__state">
+				<p className="wp-block-scovello-menu__state">
 					Select a collection to preview this menu.
 				</p>
 			);
@@ -186,7 +186,7 @@ const Edit = ( {
 
 		if ( ! attribute ) {
 			return (
-				<p className="wp-block-intelligent-search-menu__state">
+				<p className="wp-block-scovello-menu__state">
 					Choose a field for this menu.
 				</p>
 			);
@@ -194,7 +194,7 @@ const Edit = ( {
 
 		if ( isFacetLoading ) {
 			return (
-				<p className="wp-block-intelligent-search-menu__state">
+				<p className="wp-block-scovello-menu__state">
 					<Spinner /> Loading menu values…
 				</p>
 			);
@@ -202,7 +202,7 @@ const Edit = ( {
 
 		if ( facetError ) {
 			return (
-				<p className="wp-block-intelligent-search-menu__state">
+				<p className="wp-block-scovello-menu__state">
 					{ facetError }
 				</p>
 			);
@@ -210,7 +210,7 @@ const Edit = ( {
 
 		if ( ! facetValues.length ) {
 			return (
-				<p className="wp-block-intelligent-search-menu__state">
+				<p className="wp-block-scovello-menu__state">
 					No values found for this field in the collection's records.
 				</p>
 			);
@@ -287,18 +287,18 @@ const Edit = ( {
 						}
 					/>
 					{ ! collectionId && (
-						<p className="wp-block-intelligent-search-menu__hint">
+						<p className="wp-block-scovello-menu__hint">
 							Choose a collection in the parent search block first.
 						</p>
 					) }
 					{ attribute && ! isLoading && ! selectedField && (
-						<p className="wp-block-intelligent-search-menu__hint">
+						<p className="wp-block-scovello-menu__hint">
 							This field is not available for faceting in the
 							selected collection.
 						</p>
 					) }
 					{ errorMessage && (
-						<p className="wp-block-intelligent-search-menu__hint">
+						<p className="wp-block-scovello-menu__hint">
 							{ errorMessage }
 						</p>
 					) }

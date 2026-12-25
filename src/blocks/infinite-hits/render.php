@@ -1,12 +1,12 @@
 <?php
-$collection_id  = isset( $block->context['intelligent-search/collection-id'] )
-	? (string) $block->context['intelligent-search/collection-id']
+$collection_id  = isset( $block->context['scovello/collection-id'] )
+	? (string) $block->context['scovello/collection-id']
 	: '';
-$block_gap      = intelligent_search_get_block_gap_css_value( $attributes );
-$hit_template   = intelligent_search_find_inner_block( $block, 'intelligent-search/hit-template' );
-$controls_block = intelligent_search_find_inner_block( $block, 'intelligent-search/hits-controls' );
+$block_gap      = scovello_get_block_gap_css_value( $attributes );
+$hit_template   = scovello_find_inner_block( $block, 'scovello/hit-template' );
+$controls_block = scovello_find_inner_block( $block, 'scovello/hits-controls' );
 $template       = $hit_template
-	? intelligent_search_render_inner_blocks( $hit_template )
+	? scovello_render_inner_blocks( $hit_template )
 	: '';
 $button_html    = $controls_block ? $controls_block->render() : '';
 $has_button     = '' !== trim( $button_html );
@@ -14,7 +14,7 @@ $has_button     = '' !== trim( $button_html );
 $wrapper_attributes = get_block_wrapper_attributes(
 	array_merge(
 		array( 'data-has-load-more-button' => $has_button ? '1' : '0' ),
-		$block_gap ? array( 'style' => '--intelligent-search-infinite-hits-gap:' . $block_gap . ';' ) : array()
+		$block_gap ? array( 'style' => '--scovello-infinite-hits-gap:' . $block_gap . ';' ) : array()
 	)
 );
 $seo_records        = array();
@@ -22,7 +22,7 @@ $seo_records        = array();
 if ( '' !== $collection_id ) {
 	global $wpdb;
 
-	$repository = new \IntelligentSearch\Collections\Storage\WP_Collection_Repository( $wpdb );
+	$repository = new \Scovello\Collections\Storage\WP_Collection_Repository( $wpdb );
 	$collection = $repository->get_collection( (int) $collection_id );
 
 	if ( $collection ) {
@@ -49,9 +49,9 @@ $seo_items  = '';
 $json_items = array();
 
 foreach ( $seo_records as $index => $record ) {
-	$rendered = intelligent_search_render_template( $template, $record );
-	$url      = intelligent_search_get_template_value( $record, 'post_data_service.post_url' );
-	$title    = intelligent_search_get_template_value( $record, 'post_data_service.post_title' );
+	$rendered = scovello_render_template( $template, $record );
+	$url      = scovello_get_template_value( $record, 'post_data_service.post_url' );
+	$title    = scovello_get_template_value( $record, 'post_data_service.post_title' );
 
 	if ( is_string( $url ) && '' !== $url ) {
 		$json_items[] = array(
@@ -64,21 +64,21 @@ foreach ( $seo_records as $index => $record ) {
 		// Make the server-rendered card crawlable when the template itself
 		// does not already contain a link.
 		if ( false === stripos( $rendered, '<a ' ) ) {
-			$rendered = '<a class="wp-block-intelligent-search-infinite-hits__seo-link" href="' . esc_url( $url ) . '">' . $rendered . '</a>';
+			$rendered = '<a class="wp-block-scovello-infinite-hits__seo-link" href="' . esc_url( $url ) . '">' . $rendered . '</a>';
 		}
 	}
 
 	$seo_items .= '<li class="ais-InfiniteHits-item">' . $rendered . '</li>';
 }
 
-$results_html = '<div class="wp-block-intelligent-search-infinite-hits__results" data-collection-id="' . esc_attr( $collection_id ) . '">'
+$results_html = '<div class="wp-block-scovello-infinite-hits__results" data-collection-id="' . esc_attr( $collection_id ) . '">'
 	. '<template class="hit-template">' . $template . '</template>'
 	. ( '' !== $seo_items ? '<ol class="ais-InfiniteHits-list" data-seo-results="1">' . $seo_items . '</ol>' : '' )
 	. '</div>';
 
-$sentinel_html = '<div class="wp-block-intelligent-search-infinite-hits__sentinel" aria-hidden="true"></div>';
+$sentinel_html = '<div class="wp-block-scovello-infinite-hits__sentinel" aria-hidden="true"></div>';
 $controls_html = $has_button
-	? '<div class="wp-block-intelligent-search-infinite-hits__load-more">' . $button_html . '</div>'
+	? '<div class="wp-block-scovello-infinite-hits__load-more">' . $button_html . '</div>'
 	: '';
 
 /*
@@ -95,7 +95,7 @@ $replace_structure_blocks = static function ( $pre_render, $parsed_block ) use (
 
 	$name = isset( $parsed_block['blockName'] ) ? $parsed_block['blockName'] : '';
 
-	if ( 'intelligent-search/hit-template' === $name ) {
+	if ( 'scovello/hit-template' === $name ) {
 		if ( $results_rendered ) {
 			return '';
 		}
@@ -105,7 +105,7 @@ $replace_structure_blocks = static function ( $pre_render, $parsed_block ) use (
 		return $results_html . ( $has_button ? '' : $sentinel_html );
 	}
 
-	if ( 'intelligent-search/hits-controls' === $name ) {
+	if ( 'scovello/hits-controls' === $name ) {
 		if ( $controls_rendered || '' === $controls_html ) {
 			return '';
 		}
@@ -124,7 +124,7 @@ $content = '';
 
 foreach ( $block->inner_blocks as $inner_block ) {
 	if (
-		'intelligent-search/hit-template' === $inner_block->name &&
+		'scovello/hit-template' === $inner_block->name &&
 		! $results_rendered
 	) {
 		$content .= $results_html;
@@ -138,7 +138,7 @@ foreach ( $block->inner_blocks as $inner_block ) {
 	}
 
 	if (
-		'intelligent-search/hits-controls' === $inner_block->name &&
+		'scovello/hits-controls' === $inner_block->name &&
 		! $controls_rendered &&
 		'' !== $controls_html
 	) {

@@ -5,10 +5,10 @@
  * Wraps the Analytics API so the admin app can render collection analytics
  * without exposing the analytics key to the browser.
  *
- * @package IntelligentSearch\Search\Algolia
+ * @package Scovello\Search\Algolia
  */
 
-namespace IntelligentSearch\Search\Algolia;
+namespace Scovello\Search\Algolia;
 
 use Algolia\AlgoliaSearch\Api\AnalyticsClient;
 
@@ -86,7 +86,7 @@ class Algolia_Analytics {
 	 */
 	public function get_collection_summary( string $index_name, int $days = 7 ): array {
 		$days = max( 1, min( 365, $days ) );
-		$key  = 'intelligent_search_analytics_' . md5( $index_name . '|' . $days );
+		$key  = 'scovello_analytics_' . md5( $index_name . '|' . $days );
 
 		$cached = get_transient( $key );
 

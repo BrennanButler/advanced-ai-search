@@ -30,7 +30,7 @@ interface Attributes extends Record< string, unknown > {
 }
 
 interface RangeSliderContext {
-	'intelligent-search/collection-id'?: string;
+	'scovello/collection-id'?: string;
 }
 
 type RangeSliderEditProps = BlockEditProps< Attributes > & {
@@ -60,7 +60,7 @@ const Edit = ( {
 	setAttributes,
 	context,
 }: RangeSliderEditProps ) => {
-	const collectionId = context?.[ 'intelligent-search/collection-id' ];
+	const collectionId = context?.[ 'scovello/collection-id' ];
 
 	const { fields, isLoading, errorMessage } =
 		useCollectionFields( collectionId );
@@ -113,7 +113,7 @@ const Edit = ( {
 	const renderPreview = () => {
 		if ( ! collectionId ) {
 			return (
-				<p className="wp-block-intelligent-search-range-slider__state">
+				<p className="wp-block-scovello-range-slider__state">
 					Select a collection to preview this slider.
 				</p>
 			);
@@ -121,7 +121,7 @@ const Edit = ( {
 
 		if ( ! attribute ) {
 			return (
-				<p className="wp-block-intelligent-search-range-slider__state">
+				<p className="wp-block-scovello-range-slider__state">
 					Choose a numeric field for this slider.
 				</p>
 			);
@@ -130,7 +130,7 @@ const Edit = ( {
 		return (
 			<>
 				<div className="ais-RangeSlider">
-					<div className="rheostat wp-block-intelligent-search-range-slider__preview-slider">
+					<div className="rheostat wp-block-scovello-range-slider__preview-slider">
 						<div className="rheostat-background" />
 						<div
 							className="rheostat-progress"
@@ -162,23 +162,23 @@ const Edit = ( {
 					</div>
 
 					{ ( pips ?? true ) && (
-						<div className="wp-block-intelligent-search-range-slider__pips">
+						<div className="wp-block-scovello-range-slider__pips">
 							{ [ 0, 25, 50, 75, 100 ].map( ( position ) => (
 								<span
 									key={ position }
-									className="wp-block-intelligent-search-range-slider__pip"
+									className="wp-block-scovello-range-slider__pip"
 								/>
 							) ) }
 						</div>
 					) }
 				</div>
 
-				<div className="wp-block-intelligent-search-range-slider__values">
+				<div className="wp-block-scovello-range-slider__values">
 					<span>{ formatValue( startValue ) }</span>
 					<span>{ formatValue( endValue ) }</span>
 				</div>
 
-				<p className="wp-block-intelligent-search-range-slider__preview-note">
+				<p className="wp-block-scovello-range-slider__preview-note">
 					Example slider — filtering updates real results on the
 					frontend.
 				</p>
@@ -201,7 +201,7 @@ const Edit = ( {
 						}
 					/>
 					{ ! collectionId && (
-						<p className="wp-block-intelligent-search-range-slider__hint">
+						<p className="wp-block-scovello-range-slider__hint">
 							Choose a collection in the parent search block first.
 						</p>
 					) }
@@ -209,19 +209,19 @@ const Edit = ( {
 						! isLoading &&
 						! availableFields.length &&
 						! errorMessage && (
-							<p className="wp-block-intelligent-search-range-slider__hint">
+							<p className="wp-block-scovello-range-slider__hint">
 								This collection does not expose filterable
 								numeric fields.
 							</p>
 						) }
 					{ attribute && ! isLoading && ! selectedField && (
-						<p className="wp-block-intelligent-search-range-slider__hint">
+						<p className="wp-block-scovello-range-slider__hint">
 							The current field is not a filterable numeric field
 							in this collection.
 						</p>
 					) }
 					{ errorMessage && (
-						<p className="wp-block-intelligent-search-range-slider__hint">
+						<p className="wp-block-scovello-range-slider__hint">
 							{ errorMessage }
 						</p>
 					) }

@@ -29,7 +29,7 @@ interface Attributes extends Record< string, unknown > {
 }
 
 interface ToggleRefinementContext {
-	'intelligent-search/collection-id'?: string;
+	'scovello/collection-id'?: string;
 }
 
 interface FacetValue {
@@ -58,7 +58,7 @@ const Edit = ( {
 	setAttributes,
 	context,
 }: ToggleRefinementEditProps ) => {
-	const collectionId = context?.[ 'intelligent-search/collection-id' ];
+	const collectionId = context?.[ 'scovello/collection-id' ];
 
 	const { fields, isLoading, errorMessage } =
 		useCollectionFields( collectionId );
@@ -110,7 +110,7 @@ const Edit = ( {
 		setIsFacetLoading( true );
 
 		apiFetch< FacetResponse >( {
-			path: `/intelligent-search/v1/collections/facets?collection_id=${ encodeURIComponent(
+			path: `/scovello/v1/collections/facets?collection_id=${ encodeURIComponent(
 				collectionId
 			) }&attribute=${ encodeURIComponent( attribute ) }&limit=10`,
 		} )
@@ -174,7 +174,7 @@ const Edit = ( {
 	const renderPreview = () => {
 		if ( ! collectionId ) {
 			return (
-				<p className="wp-block-intelligent-search-toggle-refinement__state">
+				<p className="wp-block-scovello-toggle-refinement__state">
 					Select a collection to preview this toggle.
 				</p>
 			);
@@ -182,7 +182,7 @@ const Edit = ( {
 
 		if ( ! attribute ) {
 			return (
-				<p className="wp-block-intelligent-search-toggle-refinement__state">
+				<p className="wp-block-scovello-toggle-refinement__state">
 					Choose a field for this toggle.
 				</p>
 			);
@@ -190,7 +190,7 @@ const Edit = ( {
 
 		if ( isFacetLoading ) {
 			return (
-				<p className="wp-block-intelligent-search-toggle-refinement__state">
+				<p className="wp-block-scovello-toggle-refinement__state">
 					<Spinner /> Loading toggle values…
 				</p>
 			);
@@ -198,7 +198,7 @@ const Edit = ( {
 
 		if ( facetError ) {
 			return (
-				<p className="wp-block-intelligent-search-toggle-refinement__state">
+				<p className="wp-block-scovello-toggle-refinement__state">
 					{ facetError }
 				</p>
 			);
@@ -206,7 +206,7 @@ const Edit = ( {
 
 		if ( ! previewValue ) {
 			return (
-				<p className="wp-block-intelligent-search-toggle-refinement__state">
+				<p className="wp-block-scovello-toggle-refinement__state">
 					No values found for this field in the collection's records.
 				</p>
 			);
@@ -232,7 +232,7 @@ const Edit = ( {
 						</span>
 					</label>
 				</div>
-				<p className="wp-block-intelligent-search-toggle-refinement__preview-note">
+				<p className="wp-block-scovello-toggle-refinement__preview-note">
 					Example toggle for “{ previewValue.label }”
 					{ previewValue.count
 						? ` (${ previewValue.count } records)`
@@ -256,7 +256,7 @@ const Edit = ( {
 						onChange={ handleFieldChange }
 					/>
 					{ ! collectionId && (
-						<p className="wp-block-intelligent-search-toggle-refinement__hint">
+						<p className="wp-block-scovello-toggle-refinement__hint">
 							Choose a collection in the parent search block first.
 						</p>
 					) }
@@ -264,19 +264,19 @@ const Edit = ( {
 						! isLoading &&
 						! availableFields.length &&
 						! errorMessage && (
-							<p className="wp-block-intelligent-search-toggle-refinement__hint">
+							<p className="wp-block-scovello-toggle-refinement__hint">
 								This collection does not expose refinable
 								fields.
 							</p>
 						) }
 					{ attribute && ! isLoading && ! selectedField && (
-						<p className="wp-block-intelligent-search-toggle-refinement__hint">
+						<p className="wp-block-scovello-toggle-refinement__hint">
 							The current field is not refinable in this
 							collection.
 						</p>
 					) }
 					{ errorMessage && (
-						<p className="wp-block-intelligent-search-toggle-refinement__hint">
+						<p className="wp-block-scovello-toggle-refinement__hint">
 							{ errorMessage }
 						</p>
 					) }

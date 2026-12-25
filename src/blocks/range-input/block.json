@@ -1,7 +1,7 @@
 {
     "$schema": "https://schemas.wp.org/trunk/block.json",
     "apiVersion": 3,
-    "name": "intelligent-search/range-input",
+    "name": "scovello/range-input",
     "title": "Range input",
     "category": "text",
     "icon": "star",
@@ -13,7 +13,7 @@
         "numeric"
     ],
     "version": "1.0.4",
-    "textdomain": "intelligent-search",
+    "textdomain": "scovello",
     "attributes": {
         "attribute": {
             "type": "string",
@@ -39,7 +39,7 @@
         }
     },
     "usesContext": [
-        "intelligent-search/collection-id"
+        "scovello/collection-id"
     ],
     "supports": {
         "align": true

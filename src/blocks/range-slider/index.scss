@@ -1,4 +1,4 @@
-.wp-block-intelligent-search-range-slider__state {
+.wp-block-scovello-range-slider__state {
 	display: flex;
 	align-items: center;
 	gap: 8px;
@@ -10,26 +10,26 @@
 	font-size: 13px;
 }
 
-.wp-block-intelligent-search-range-slider__hint {
+.wp-block-scovello-range-slider__hint {
 	color: #757575;
 	font-size: 12px;
 }
 
-.wp-block-intelligent-search-range-slider__pips {
+.wp-block-scovello-range-slider__pips {
 	display: flex;
 	justify-content: space-between;
 	margin-top: -0.5rem;
 	padding: 0 7px;
 }
 
-.wp-block-intelligent-search-range-slider__pip {
+.wp-block-scovello-range-slider__pip {
 	width: 1px;
 	height: 6px;
 	background: currentColor;
 	opacity: 0.35;
 }
 
-.wp-block-intelligent-search-range-slider__preview-note {
+.wp-block-scovello-range-slider__preview-note {
 	margin: 8px 0 0;
 	font-size: 12px;
 	font-style: italic;

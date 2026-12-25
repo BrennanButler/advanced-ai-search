@@ -3,16 +3,16 @@
  * Record builder state-isolation tests (F01).
  */
 
-namespace IntelligentSearch\Tests;
+namespace Scovello\Tests;
 
-use IntelligentSearch\IntelligentSearch;
-use IntelligentSearch\CollectionTypes\Post_Type_Collection_Type;
+use Scovello\Scovello;
+use Scovello\CollectionTypes\Post_Type_Collection_Type;
 
 class TestRecordIsolation extends \WP_UnitTestCase {
 
 	public function set_up() {
 		parent::set_up();
-		IntelligentSearch::get_instance()->init();
+		Scovello::get_instance()->init();
 	}
 
 	public function test_records_keep_their_own_fields() {

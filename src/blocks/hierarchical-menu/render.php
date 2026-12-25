@@ -6,15 +6,15 @@
  * attribute and display options are passed to the front-end widget as data
  * attributes.
  *
- * @package IntelligentSearch
+ * @package Scovello
  */
 
 $attribute     = isset( $attributes['attribute'] ) ? sanitize_text_field( (string) $attributes['attribute'] ) : '';
 $limit         = isset( $attributes['limit'] ) ? absint( $attributes['limit'] ) : 10;
 $show_more     = ! empty( $attributes['showMore'] );
 $show_limit    = isset( $attributes['showMoreLimit'] ) ? absint( $attributes['showMoreLimit'] ) : 20;
-$collection_id = isset( $block->context['intelligent-search/collection-id'] )
-	? (string) $block->context['intelligent-search/collection-id']
+$collection_id = isset( $block->context['scovello/collection-id'] )
+	? (string) $block->context['scovello/collection-id']
 	: '';
 
 $wrapper_attributes = get_block_wrapper_attributes(

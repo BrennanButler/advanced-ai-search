@@ -2,7 +2,7 @@
 /**
  * Configuration file for unit tests located in /tests/
  *
- * @package IntelligentSearch
+ * @package Scovello
  */
 
 /* Path to the WordPress codebase you'd like to test. Add a forward slash in the end. */

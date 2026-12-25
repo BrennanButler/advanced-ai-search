@@ -2,12 +2,12 @@
 /**
  * Woo Pricing Data Source
  *
- * @package IntelligentSearch\Records\DataSource
+ * @package Scovello\Records\DataSource
  */
 
-namespace IntelligentSearch\Records\DataSource;
+namespace Scovello\Records\DataSource;
 
-use IntelligentSearch\Integrations\Field_Provider_Registry;
+use Scovello\Integrations\Field_Provider_Registry;
 
 use WC_Product;
 
@@ -49,7 +49,7 @@ class Woo_Pricing_Data_Source implements Data_Source_Interface {
 }
 
 add_action(
-	'intelligent_search_register_field_providers',
+	'scovello_register_field_providers',
 	function ( Field_Provider_Registry $field_provider_registry ) {
 
 		$field_provider_registry->register(

@@ -3,15 +3,15 @@
  * Sync progress storage tests.
  */
 
-namespace IntelligentSearch\Tests;
+namespace Scovello\Tests;
 
-use IntelligentSearch\Search\Sync_Progress;
+use Scovello\Search\Sync_Progress;
 
 class TestSyncProgress extends \WP_UnitTestCase {
 
 	private const COLLECTION_ID = 991;
 
-	private const OPTION_NAME = 'intelligent_search_sync_progress_991';
+	private const OPTION_NAME = 'scovello_sync_progress_991';
 
 	public function tear_down() {
 		delete_option( self::OPTION_NAME );
@@ -19,7 +19,7 @@ class TestSyncProgress extends \WP_UnitTestCase {
 	}
 
 	public function test_progress_lifecycle() {
-		Sync_Progress::start( self::COLLECTION_ID, 'intelligent-search-test', 120 );
+		Sync_Progress::start( self::COLLECTION_ID, 'scovello-test', 120 );
 
 		$progress = Sync_Progress::get( self::COLLECTION_ID );
 
@@ -47,14 +47,14 @@ class TestSyncProgress extends \WP_UnitTestCase {
 	}
 
 	public function test_start_preserves_last_completed_sync_date() {
-		Sync_Progress::start( self::COLLECTION_ID, 'intelligent-search-test', 10 );
+		Sync_Progress::start( self::COLLECTION_ID, 'scovello-test', 10 );
 		Sync_Progress::finish( self::COLLECTION_ID, 10 );
 
 		$completed_at = Sync_Progress::get( self::COLLECTION_ID )['completed_at'];
 
 		$this->assertGreaterThan( 0, $completed_at );
 
-		Sync_Progress::start( self::COLLECTION_ID, 'intelligent-search-test', 10 );
+		Sync_Progress::start( self::COLLECTION_ID, 'scovello-test', 10 );
 
 		$this->assertSame(
 			$completed_at,
@@ -63,7 +63,7 @@ class TestSyncProgress extends \WP_UnitTestCase {
 	}
 
 	public function test_reporter_reports_start_and_final_record() {
-		$reporter = Sync_Progress::reporter( self::COLLECTION_ID, 'intelligent-search-test' );
+		$reporter = Sync_Progress::reporter( self::COLLECTION_ID, 'scovello-test' );
 
 		$reporter( 'preparing', 0, 4 );
 
@@ -102,7 +102,7 @@ class TestSyncProgress extends \WP_UnitTestCase {
 		$this->assertSame( 'swapping', $progress['phase'] );
 	}
 
-	public function test_abandoned_run_is_reported_as_an_error() {		Sync_Progress::start( self::COLLECTION_ID, 'intelligent-search-test', 50 );
+	public function test_abandoned_run_is_reported_as_an_error() {		Sync_Progress::start( self::COLLECTION_ID, 'scovello-test', 50 );
 
 		$stored               = get_option( self::OPTION_NAME );
 		$stored['updated_at'] = time() - HOUR_IN_SECONDS;

@@ -1,13 +1,13 @@
 {
     "$schema": "https://schemas.wp.org/trunk/block.json",
     "apiVersion": 3,
-    "name": "intelligent-search/record-text",
+    "name": "scovello/record-text",
     "title": "Record text",
     "category": "text",
     "parent": [
-        "intelligent-search/hits",
-        "intelligent-search/infinite-hits",
-        "intelligent-search/hit-template"
+        "scovello/hits",
+        "scovello/infinite-hits",
+        "scovello/hit-template"
     ],
     "icon": "text",
     "description": "Displays a field from a record.",
@@ -17,7 +17,7 @@
         "text"
     ],
     "version": "1.0",
-    "textdomain": "intelligent-search",
+    "textdomain": "scovello",
     "attributes": {
         "field": {
             "type": "string",
@@ -29,8 +29,8 @@
         }
     },
     "usesContext": [
-        "intelligent-search/collection-id",
-        "intelligent-search/record"
+        "scovello/collection-id",
+        "scovello/record"
     ],
     "supports": {
         "align": true,

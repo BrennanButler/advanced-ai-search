@@ -72,6 +72,6 @@ const clearRefinementsWidget = ( node: HTMLElement, search: Search ) => {
 
 registerSearchWidget( {
 	name: 'Clear refinements',
-	widgetClass: '.wp-block-intelligent-search-clear-refinements',
+	widgetClass: '.wp-block-scovello-clear-refinements',
 	widgetFunc: clearRefinementsWidget,
 } );

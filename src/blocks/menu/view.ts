@@ -56,6 +56,6 @@ const menuWidget = ( node: HTMLElement, search: Search ) => {
 
 registerSearchWidget( {
 	name: 'Menu',
-	widgetClass: '.wp-block-intelligent-search-menu',
+	widgetClass: '.wp-block-scovello-menu',
 	widgetFunc: menuWidget,
 } );

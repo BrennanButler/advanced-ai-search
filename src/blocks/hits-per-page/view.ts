@@ -39,6 +39,6 @@ const hitsPerPageWidget = ( node: HTMLElement, search: Search ) => {
 
 registerSearchWidget( {
 	name: 'Hits per page',
-	widgetClass: '.wp-block-intelligent-search-hits-per-page',
+	widgetClass: '.wp-block-scovello-hits-per-page',
 	widgetFunc: hitsPerPageWidget,
 } );

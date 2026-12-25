@@ -6,8 +6,8 @@ $alt_field = isset( $attributes['altField'] ) && '' !== $attributes['altField']
 	? sanitize_text_field( (string) $attributes['altField'] )
 	: '';
 $wrapper_attributes = get_block_wrapper_attributes();
-$collection_id      = isset( $block->context['intelligent-search/collection-id'] )
-	? (string) $block->context['intelligent-search/collection-id']
+$collection_id      = isset( $block->context['scovello/collection-id'] )
+	? (string) $block->context['scovello/collection-id']
 	: '';
 
 // Use the chosen alt-text field, falling back to the featured image

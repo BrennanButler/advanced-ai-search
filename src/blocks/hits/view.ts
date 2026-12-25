@@ -22,6 +22,6 @@ const hitsWidget = ( node: HTMLElement, search: Search ) => {
 
 registerSearchWidget( {
 	name: 'Hits',
-	widgetClass: '.wp-block-intelligent-search-hits__results',
+	widgetClass: '.wp-block-scovello-hits__results',
 	widgetFunc: hitsWidget,
 } );

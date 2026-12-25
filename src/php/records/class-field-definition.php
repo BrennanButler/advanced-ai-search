@@ -2,10 +2,10 @@
 /**
  * A single record field definition.
  *
- * @package IntelligentSearch\Records
+ * @package Scovello\Records
  */
 
-namespace IntelligentSearch\Records;
+namespace Scovello\Records;
 
 /**
  * Describes one field of a record document: its data path, label, type and

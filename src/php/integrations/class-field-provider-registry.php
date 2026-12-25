@@ -2,10 +2,10 @@
 /**
  * Integration registry
  *
- * @package IntelligentSearch\Integrations
+ * @package Scovello\Integrations
  */
 
-namespace IntelligentSearch\Integrations;
+namespace Scovello\Integrations;
 
 use Exception;
 use Iterator;

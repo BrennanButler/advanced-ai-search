@@ -2,15 +2,15 @@
 /**
  * Service for creating and validating collections.
  *
- * @package IntelligentSearch\Collections
+ * @package Scovello\Collections
  */
 
-namespace IntelligentSearch\Collections;
+namespace Scovello\Collections;
 
-use IntelligentSearch\IntelligentSearch;
-use IntelligentSearch\CollectionTypes\Collection_Type_Interface;
-use IntelligentSearch\Collections\Storage\Collection_Repository_Interface;
-use IntelligentSearch\Collections\Storage\WP_Collection_Repository;
+use Scovello\Scovello;
+use Scovello\CollectionTypes\Collection_Type_Interface;
+use Scovello\Collections\Storage\Collection_Repository_Interface;
+use Scovello\Collections\Storage\WP_Collection_Repository;
 
 /**
  * Collection_Service
@@ -43,7 +43,7 @@ class Collection_Service {
 			throw new Duplicate_Collection_Name_Exception();
 		}
 
-		$integration_manager = IntelligentSearch::get_instance()->get_integration_manager();
+		$integration_manager = Scovello::get_instance()->get_integration_manager();
 		$type_registry       = $integration_manager->get_collection_type_registry();
 
 		try {
@@ -122,7 +122,7 @@ class Collection_Service {
 	 * @return bool True when the name is already taken.
 	 */
 	private static function collection_name_exists( Collection_Repository_Interface $repository, string $collection_name, int $exclude_collection_id = 0 ): bool {
-		$slug = \intelligent_search_collection_slug( $collection_name );
+		$slug = \scovello_collection_slug( $collection_name );
 
 		foreach ( $repository->get_all_collections() as $collection ) {
 			if ( ! $collection ) {
@@ -133,7 +133,7 @@ class Collection_Service {
 				continue;
 			}
 
-			if ( \intelligent_search_collection_slug( $collection->get_name() ) === $slug ) {
+			if ( \scovello_collection_slug( $collection->get_name() ) === $slug ) {
 				return true;
 			}
 		}
@@ -152,7 +152,7 @@ class Collection_Service {
 	public static function get_block_mappings( Collection_Type_Interface $type ): array {
 		$mappings = $type->get_block_mappings();
 
-		$integration_manager = IntelligentSearch::get_instance()->get_integration_manager();
+		$integration_manager = Scovello::get_instance()->get_integration_manager();
 
 		foreach ( $integration_manager->get_optional_field_providers( $type->get_type_id() ) as $provider ) {
 			$mappings = array_merge( $mappings, (array) $provider->get_block_mappings() );
@@ -164,7 +164,7 @@ class Collection_Service {
 		 * @param array                     $mappings The field-to-block mappings.
 		 * @param Collection_Type_Interface $type     The collection type.
 		 */
-		return apply_filters( 'intelligent_search_block_mappings', $mappings, $type );
+		return apply_filters( 'scovello_block_mappings', $mappings, $type );
 	}
 
 	/**
@@ -233,7 +233,7 @@ class Collection_Service {
 			);
 		}
 
-		$integration_manager = IntelligentSearch::get_instance()->get_integration_manager();
+		$integration_manager = Scovello::get_instance()->get_integration_manager();
 		$available_providers = $integration_manager->get_optional_field_providers( $type->get_type_id() );
 		$available_slugs     = array_map(
 			static function ( $provider ) {

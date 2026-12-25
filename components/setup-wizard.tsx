@@ -156,7 +156,7 @@ const FlowArrow = () => (
 const WelcomeContent = () => (
 	<div style={ { display: 'flex', flexDirection: 'column', gap: '16px' } }>
 		<p style={ paragraphStyle }>
-			Intelligent Search adds fast, relevant search to your WordPress
+			Scovello adds fast, relevant search to your WordPress
 			content. Instead of relying on the database’s basic search, it
 			builds a dedicated search index that supports instant results,
 			typo tolerance and faceted filtering.
@@ -305,7 +305,7 @@ const CredentialsContent = ( {
 		) }
 
 		<p style={ paragraphStyle }>
-			Intelligent Search stores records in Algolia and queries the index
+			Scovello stores records in Algolia and queries the index
 			from the front end. Add the credentials from your Algolia dashboard.
 		</p>
 
@@ -349,7 +349,7 @@ const CredentialsContent = ( {
 
 const welcomeStep = (): WizardStep< SetupValues > => ( {
 	id: 'welcome',
-	title: 'Welcome to Intelligent Search',
+	title: 'Welcome to Scovello',
 	description: 'A quick tour before you create your first collection.',
 	content: () => <WelcomeContent />,
 } );
@@ -394,7 +394,7 @@ const credentialsStep = (
 
 		try {
 			await apiFetch( {
-				path: '/intelligent-search/v1/settings',
+				path: '/scovello/v1/settings',
 				method: 'POST',
 				data: {
 					application_id: applicationId,

@@ -1,15 +1,21 @@
 {
     "name": "scovello",
     "version": "0.0.1",
+    "workspaces": [
+        "packages/*"
+    ],
     "scripts": {
         "wp-env:start": "wp-env start --xdebug=coverage",
         "test:unit": "wp-env run tests-cli --env-cwd=wp-content/plugins/advanced-ai-search ./vendor/bin/phpunit --configuration phpunit.xml --coverage-html coverage --coverage-filter src/php",
         "test:unit:debug": "wp-env run tests-cli --env-cwd=wp-content/plugins/advanced-ai-search ./vendor/bin/phpunit --configuration phpunit.xml --debug",
         "test:codestandards": "./vendor/bin/phpcs --ignore=*/vendor/*,*/tests/* --standard=WooCommerce-Core .",
         "test:phpstan": "./vendor/bin/phpstan analyse -c phpstan.neon",
+        "build:wizard": "npm run build --workspace wordpress-wizard",
+        "prebuild": "npm run build:wizard",
         "build": "wp-build",
         "build:blocks": "wp-scripts build",
         "build:all": "npm run build:blocks && npm run build",
+        "prestart": "npm run build:wizard",
         "start": "wp-build --watch",
         "start:blocks": "wp-scripts start"
     },
@@ -31,12 +37,13 @@
         "@wordpress/prettier-config": "^4.48.0",
         "@wordpress/route": "^0.25.0",
         "@wordpress/scripts": "^30.27.0",
-        "eslint-config-prettier": "^10.1.8"
+        "eslint-config-prettier": "^10.1.8",
+        "typescript": "5.9.3"
     },
     "dependencies": {
         "@wordpress/dataviews": "^22.0.0",
         "algoliasearch": "^5.46.1",
         "instantsearch.js": "^4.85.2",
-        "wordpress-wizard": "file:../WordPress/packages/wordpress-wizard"
+        "wordpress-wizard": "^0.1.0"
     }
 }

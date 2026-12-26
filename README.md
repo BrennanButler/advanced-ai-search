@@ -28,6 +28,12 @@ latest WordPress APIs (blocks, DataViews/DataForm, script modules).
 
 ## Development
 
+The reusable wizard shell lives in `packages/wordpress-wizard` as an npm
+workspace. `npm install` links it automatically, and `npm run build` rebuilds
+the package before the admin bundle. Run the package's own checks with
+`npm run typecheck --workspace wordpress-wizard` and
+`npm run build --workspace wordpress-wizard`.
+
 ```sh
 npm install          # install JS dependencies
 composer install     # install PHP dependencies

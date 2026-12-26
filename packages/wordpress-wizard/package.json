@@ -1,0 +1,65 @@
+{
+	"name": "wordpress-wizard",
+	"version": "0.1.0",
+	"description": "A reusable multi-step wizard for WordPress admin interfaces.",
+	"license": "GPL-2.0-or-later",
+	"type": "module",
+	"main": "./dist/index.cjs",
+	"module": "./dist/index.js",
+	"types": "./dist/index.d.ts",
+	"style": "./dist/index.css",
+	"exports": {
+		".": {
+			"import": {
+				"types": "./dist/index.d.ts",
+				"default": "./dist/index.js"
+			},
+			"require": {
+				"types": "./dist/index.d.cts",
+				"default": "./dist/index.cjs"
+			}
+		},
+		"./style.css": "./dist/index.css",
+		"./package.json": "./package.json"
+	},
+	"files": [
+		"dist",
+		"README.md",
+		"LICENSE"
+	],
+	"sideEffects": [
+		"**/*.css"
+	],
+	"scripts": {
+		"build": "tsup",
+		"dev": "tsup --watch",
+		"typecheck": "tsc --noEmit",
+		"prepare": "npm run build",
+		"prepack": "npm run build"
+	},
+	"peerDependencies": {
+		"@wordpress/components": ">=27.0.0",
+		"@wordpress/element": ">=6.0.0",
+		"@wordpress/i18n": ">=5.0.0",
+		"react": ">=18.0.0"
+	},
+	"devDependencies": {
+		"@types/react": "^18.3.12",
+		"@wordpress/components": "^30.0.0",
+		"@wordpress/element": "^6.0.0",
+		"@wordpress/i18n": "^6.0.0",
+		"react": "^18.3.1",
+		"tsup": "^8.3.5",
+		"typescript": "^5.9.3"
+	},
+	"keywords": [
+		"wordpress",
+		"wizard",
+		"multi-step",
+		"admin",
+		"react"
+	],
+	"engines": {
+		"node": ">=18"
+	}
+}

@@ -126,6 +126,95 @@ find src -name '*.php' -print0 | xargs -0 -n1 php -l
 the plugin folder to `scovello`, update the `test:unit` and `test:unit:debug`
 scripts in `package.json` to match.
 
+## Routes
+
+Everything the plugin registers that can be visited in a browser or called through
+the REST API. Admin pages require a logged-in user with the `manage_options`
+capability; in the local wp-env site, use `admin` / `password`.
+
+### Admin pages
+
+The plugin admin page is `scovello-wp-admin`. Its views are client-side routes
+selected by the `p` query parameter and registered from `routes/*/package.json`
+(see `build/routes/registry.php`).
+
+| Page | URL | Notes |
+| --- | --- | --- |
+| Scovello (Dashboard) | `http://localhost:8032/wp-admin/admin.php?page=scovello-wp-admin` | Top-level admin page; empty `p` renders the dashboard. |
+| Dashboard route | `http://localhost:8032/wp-admin/admin.php?page=scovello-wp-admin&p=/` | Client-side route `/` (same view as the top-level page). |
+| Setup wizard | `http://localhost:8032/wp-admin/admin.php?page=scovello-wp-admin&p=/setup` | First-run setup: intro, Algolia credentials, first collection. |
+| Collections | `http://localhost:8032/wp-admin/admin.php?page=scovello-wp-admin&p=/collections` | Collection list and detail panel. |
+| Settings | `http://localhost:8032/wp-admin/admin.php?page=scovello-wp-admin&p=/settings` | Algolia credentials and analytics settings. |
+| Setup menu redirect | `http://localhost:8032/wp-admin/admin.php?page=scovello-setup` | Redirects to the `/setup` route. |
+| Collections menu redirect | `http://localhost:8032/wp-admin/admin.php?page=scovello-collections` | Redirects to the `/collections` route. |
+| Settings menu redirect | `http://localhost:8032/wp-admin/admin.php?page=scovello-settings` | Redirects to the `/settings` route. |
+
+The `p` values are URL paths; the plugin's own links encode `/` as `%2F`
+(`p=%2Fcollections`), which is equivalent for tests. The Collections detail
+panel's Overview/Settings tabs and the setup wizard's steps are client-side UI
+state, not separate URLs.
+
+**Setup redirect:** After activation, the first admin page load redirects to
+`/setup` while the `scovello-setup-completed` option is unset. The redirect is
+controlled by the `scovello-activation-redirect` option and is consumed on the
+first redirect. For Playwright setup/teardown:
+
+```sh
+# Force the activation redirect on the next admin page load
+npx wp-env run cli wp option delete scovello-setup-completed
+npx wp-env run cli wp option update scovello-activation-redirect 1
+
+# Mark setup complete and remove any pending redirect
+npx wp-env run cli wp option update scovello-setup-completed 1
+npx wp-env run cli wp option delete scovello-activation-redirect
+```
+
+### Front-end pages and posts
+
+The plugin does not define custom post types, pages, rewrite rules, or front-end
+templates in code. Its blocks (`scovello/*`) render inside existing WordPress
+content, so there are no fixed plugin front-end URLs to test beyond the site
+itself:
+
+- Site home: `http://localhost:8032/`
+- Block editor: open any post or page in `http://localhost:8032/wp-admin/`
+
+Any post or page URLs used in Playwright tests are WordPress content created in
+the database (for example by a test fixture), not routes registered by the
+plugin.
+
+### REST API
+
+All routes are under `http://localhost:8032/wp-json/scovello/v1/` and require a
+logged-in `manage_options` user. They are registered in
+`src/php/rest/class-api.php`.
+
+| Method | Route | Purpose / parameters |
+| --- | --- | --- |
+| `GET` | `/collections` | List collections. |
+| `POST` | `/collections` | Create a collection. Body: `name`, `type_id`, `settings`, `optional_data_sources`. |
+| `GET` | `/collection-types` | List registered collection types, schemas, rankings, and providers. |
+| `PUT`, `PATCH`, `POST` | `/collections/{collection_id}` | Update a collection's name/settings. |
+| `POST` | `/collections/{collection_id}/search-config` | Save and apply search configuration. Body: `searchable_attributes`, `facet_attributes`, `ranking`. |
+| `GET` | `/collections/index-status` | Sync status. Query: `collection_id`. |
+| `GET` | `/collections/analytics` | Collection analytics. Query: `collection_id`, optional `days` (1–365, default 7). |
+| `GET` | `/collections/search-config` | Public search preview config (application ID, search key, index name). Query: `collection_id`. |
+| `POST` | `/collections/sync` | Start a collection sync. Body: `collection_id`. |
+| `GET` | `/settings` | Read the Algolia/settings credentials. |
+| `POST` | `/settings` | Save the Algolia/settings credentials. |
+| `POST` | `/setup/complete` | Mark the setup wizard complete. |
+| `GET` | `/collections/facets` | Facet values. Query: `collection_id`, `attribute`, optional `limit` (1–100, default 10), `scan` (1–1000, default 300). |
+| `GET` | `/collections/hierarchy` | Hierarchical facet tree. Query: `collection_id`, `attribute`, optional `scan`. |
+| `GET` | `/collections/sample` | Sample records. Query: `collection_id`, optional `per_page` (1–20, default 1). |
+| `POST` | `/collections/preview` | Preview records for a collection type. Body: `type_id`, `settings`, `optional_data_sources`. |
+
+Example: `http://localhost:8032/wp-json/scovello/v1/collection-types`.
+
+For direct Playwright REST calls, reuse the logged-in admin session and include
+the `X-WP-Nonce` header. The admin app's `apiFetch` calls add it automatically;
+for browser-context requests, read the current nonce from
+`window.wpApiSettings?.nonce` after loading an admin page.
+
 ## Registering a collection type
 
 Implement `Scovello\CollectionTypes\Collection_Type_Interface` (or
@@ -146,12 +235,3 @@ add_action( 'scovello_register_field_providers', static function ( $registry ) {
 	$registry->register( new My_Field_Provider() );
 } );
 ```
-
-## REST
-
-All routes require the `manage_options` capability.
-
-- `GET  /scovello/v1/collections`
-- `POST /scovello/v1/collections` — body: `{ name, type_id, settings, optional_data_sources }`
-- `GET  /scovello/v1/collection-types`
-- `POST /scovello/v1/collections/preview` — body: `{ type_id, settings, optional_data_sources }`

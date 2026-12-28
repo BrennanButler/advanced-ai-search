@@ -1,0 +1,81 @@
+{
+  "version": 1,
+  "setupCommands": [
+    "npm install",
+    "composer install --no-interaction --prefer-dist --no-progress",
+    "composer dump-autoload"
+  ],
+  "startCommand": "npx wp-env start",
+  "stopCommand": "npx wp-env stop",
+  "appUrl": "http://localhost:8032",
+  "healthPath": "/",
+  "exitBeforeReadyOk": true,
+  "readyTimeoutMs": 300000,
+  "units": [
+    {
+      "id": "blocks",
+      "command": "./node_modules/.bin/wp-scripts build",
+      "inputs": [
+        "src/blocks/**",
+        "webpack.config.js",
+        "package.json",
+        "package-lock.json"
+      ],
+      "outputs": ["build/blocks/**"]
+    },
+    {
+      "id": "wizard",
+      "command": "npm run build --workspace wordpress-wizard",
+      "inputs": [
+        "packages/wordpress-wizard/src/**",
+        "packages/wordpress-wizard/tsup.config.ts",
+        "packages/wordpress-wizard/package.json",
+        "packages/wordpress-wizard/tsconfig.json",
+        "package-lock.json"
+      ],
+      "outputs": ["packages/wordpress-wizard/dist/**"]
+    },
+    {
+      "id": "admin",
+      "command": "./node_modules/.bin/wp-build",
+      "dependsOn": ["blocks", "wizard"],
+      "inputs": [
+        "routes/**",
+        "components/**",
+        "package.json",
+        "packages/wordpress-wizard/dist/**",
+        "package-lock.json"
+      ],
+      "outputs": [
+        "build/build.php",
+        "build/constants.php",
+        "build/modules.php",
+        "build/modules/**",
+        "build/scripts.php",
+        "build/scripts/**",
+        "build/styles.php",
+        "build/styles/**",
+        "build/routes.php",
+        "build/routes/**",
+        "build/pages.php",
+        "build/pages/**",
+        "packages/wordpress-wizard/build/**",
+        "packages/wordpress-wizard/build-module/**"
+      ]
+    }
+  ],
+  "analysis": [
+    {
+      "id": "typecheck",
+      "command": "./node_modules/.bin/tsc --noEmit -p tsconfig.json",
+      "inputs": [
+        "tsconfig.json",
+        "global.d.ts",
+        "src/**",
+        "components/**",
+        "routes/**",
+        "packages/**"
+      ]
+    }
+  ]
+}

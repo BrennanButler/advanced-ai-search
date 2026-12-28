@@ -1,0 +1,152 @@
+[
+  {
+    "name": "Scovello Dashboard",
+    "category": "admin",
+    "path": "/wp-admin/admin.php?page=scovello-wp-admin",
+    "source": {
+      "entry": "routes/dashboard/route.tsx",
+      "relatedFiles": [
+        "routes/dashboard/stage.tsx",
+        "components/admin-shell.tsx",
+        "components/preview-icons.tsx"
+      ]
+    },
+    "auth": {
+      "requiresLogin": true,
+      "profile": "admin"
+    },
+    "description": "Top-level Scovello admin page; empty p renders the dashboard.",
+    "outboundLinks": [
+      {
+        "path": "/wp-admin/admin.php?page=scovello-wp-admin&p=/collections",
+        "outsideScope": false
+      },
+      {
+        "path": "/wp-admin/admin.php?page=scovello-wp-admin&p=/settings",
+        "outsideScope": false
+      },
+      {
+        "path": "/wp-admin/index.php",
+        "outsideScope": true
+      }
+    ]
+  },
+  {
+    "name": "Setup wizard",
+    "category": "admin",
+    "path": "/wp-admin/admin.php?page=scovello-wp-admin&p=/setup",
+    "source": {
+      "entry": "routes/setup/route.tsx",
+      "relatedFiles": [
+        "routes/setup/stage.tsx",
+        "components/admin-shell.tsx",
+        "components/preview-icons.tsx",
+        "components/setup-wizard.tsx",
+        "components/new-collection-wizard.tsx",
+        "components/DataPreview.tsx",
+        "packages/wordpress-wizard/src/index.ts",
+        "packages/wordpress-wizard/src/Wizard.tsx",
+        "packages/wordpress-wizard/src/WizardFooter.tsx",
+        "packages/wordpress-wizard/src/WizardProgress.tsx",
+        "packages/wordpress-wizard/src/useWizard.ts",
+        "packages/wordpress-wizard/src/utils.ts",
+        "packages/wordpress-wizard/src/types.ts",
+        "packages/wordpress-wizard/src/styles.css",
+        "packages/wordpress-wizard/src/css.d.ts"
+      ]
+    },
+    "auth": {
+      "requiresLogin": true,
+      "profile": "admin"
+    },
+    "description": "First-run setup: intro, Algolia credentials, first collection.",
+    "outboundLinks": [
+      {
+        "path": "/wp-admin/admin.php?page=scovello-wp-admin",
+        "outsideScope": false
+      },
+      {
+        "path": "/wp-admin/admin.php?page=scovello-wp-admin&p=/collections",
+        "outsideScope": false
+      },
+      {
+        "path": "/wp-admin/admin.php?page=scovello-wp-admin&p=/settings",
+        "outsideScope": false
+      },
+      {
+        "path": "/wp-admin/index.php",
+        "outsideScope": true
+      },
+      {
+        "path": "https://dashboard.algolia.com/account/api-keys",
+        "outsideScope": true
+      }
+    ]
+  },
+  {
+    "name": "Collections",
+    "category": "admin",
+    "path": "/wp-admin/admin.php?page=scovello-wp-admin&p=/collections",
+    "source": {
+      "entry": "routes/collections/route.tsx",
+      "relatedFiles": [
+        "routes/collections/stage.tsx",
+        "components/admin-shell.tsx",
+        "components/preview-icons.tsx",
+        "components/collection-analytics.tsx",
+        "components/collection-configuration.tsx",
+        "components/collection-search-preview.tsx",
+        "components/settings-summary.tsx",
+        "components/new-collection-wizard.tsx",
+        "components/DataPreview.tsx",
+        "packages/wordpress-wizard/src/index.ts",
+        "packages/wordpress-wizard/src/Wizard.tsx",
+        "packages/wordpress-wizard/src/WizardFooter.tsx",
+        "packages/wordpress-wizard/src/WizardProgress.tsx",
+        "packages/wordpress-wizard/src/useWizard.ts",
+        "packages/wordpress-wizard/src/utils.ts",
+        "packages/wordpress-wizard/src/types.ts",
+        "packages/wordpress-wizard/src/styles.css",
+        "packages/wordpress-wizard/src/css.d.ts"
+      ]
+    },
+    "auth": {
+      "requiresLogin": true,
+      "profile": "admin"
+    },
+    "description": "Collection list and detail panel. Overview/Settings tabs are client-side state, not separate URLs.",
+    "outboundLinks": []
+  },
+  {
+    "name": "Settings",
+    "category": "admin",
+    "path": "/wp-admin/admin.php?page=scovello-wp-admin&p=/settings",
+    "source": {
+      "entry": "routes/settings/route.tsx",
+      "relatedFiles": [
+        "routes/settings/stage.tsx",
+        "components/admin-shell.tsx",
+        "components/preview-icons.tsx"
+      ]
+    },
+    "auth": {
+      "requiresLogin": true,
+      "profile": "admin"
+    },
+    "description": "Algolia credentials and analytics settings.",
+    "outboundLinks": [
+      {
+        "path": "/wp-admin/admin.php?page=scovello-wp-admin",
+        "outsideScope": false
+      },
+      {
+        "path": "/wp-admin/admin.php?page=scovello-wp-admin&p=/collections",
+        "outsideScope": false
+      },
+      {
+        "path": "/wp-admin/index.php",
+        "outsideScope": true
+      }
+    ]
+  }
+]

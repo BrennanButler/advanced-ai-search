@@ -1,0 +1,131 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Synnel views.json",
+  "description": "An array of application views (routes/pages) with auth and link metadata.",
+  "type": "array",
+  "items": {
+    "$ref": "#/$defs/view"
+  },
+  "$defs": {
+    "view": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "category",
+        "path",
+        "source",
+        "auth",
+        "description",
+        "outboundLinks"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Display name of the view. Should be unique within the file."
+        },
+        "category": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Application-defined view category (for example admin, public, rest).",
+          "examples": [
+            "admin",
+            "public",
+            "rest"
+          ]
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Path or URL of the view, including any query parameters."
+        },
+        "source": {
+          "$ref": "#/$defs/source"
+        },
+        "auth": {
+          "$ref": "#/$defs/auth"
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1,
+          "description": "What the view is and what it contains."
+        },
+        "outboundLinks": {
+          "type": "array",
+          "description": "Links in this view that point to other routes or external destinations.",
+          "items": {
+            "$ref": "#/$defs/outboundLink"
+          }
+        }
+      }
+    },
+    "auth": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "requiresLogin",
+        "profile"
+      ],
+      "properties": {
+        "requiresLogin": {
+          "type": "boolean",
+          "description": "Whether the view requires a logged-in session."
+        },
+        "profile": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Session/profile used to test the view (for example admin, customer, guest).",
+          "examples": [
+            "admin",
+            "customer",
+            "guest"
+          ]
+        }
+      }
+    },
+    "outboundLink": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "path",
+        "outsideScope"
+      ],
+      "properties": {
+        "path": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Route path or absolute URL the link points to."
+        },
+        "outsideScope": {
+          "type": "boolean",
+          "description": "True when the link points outside this project (for example the WordPress admin or an external service)."
+        }
+      }
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "entry",
+        "relatedFiles"
+      ],
+      "properties": {
+        "entry": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Entry file for the view, relative to the project root."
+        },
+        "relatedFiles": {
+          "type": "array",
+          "description": "Project source files that the entry depends on or that depend on the entry. Do not include package.json manifests.",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        }
+      }
+    }
+  }
+}

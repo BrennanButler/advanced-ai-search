@@ -190,7 +190,7 @@ add_action('init', __NAMESPACE__ . '\\scovello_register_blocks');
  */
 function register_admin_menu() {
 	add_menu_page(
-		'Scovello',
+		'Dashboard',
 		'Scovello',
 		'manage_options',
 		'scovello-wp-admin',

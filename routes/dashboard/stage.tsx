@@ -3,7 +3,7 @@ import { AdminPanel, AdminShell } from '../../components/admin-shell';
 export const stage = () => (
 	<AdminShell
 		section="dashboard"
-		title="Dashboard"
+		title="Scovello Dashboard"
 		description="An overview of your Scovello setup."
 	>
 		<AdminPanel>
@@ -15,7 +15,7 @@ export const stage = () => (
 						fontWeight: 600,
 					} }
 				>
-					Dashboard
+					Scovello Dashboard
 				</h2>
 				<p
 					style={ {

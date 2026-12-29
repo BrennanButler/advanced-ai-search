@@ -98,7 +98,7 @@ export const stage = () => {
 	return (
 		<AdminShell
 			section="dashboard"
-			title="Setup"
+			title="Welcome to Scovello"
 			description="Get started with Scovello."
 		>
 			<AdminPanel style={ { overflowY: 'auto' } }>

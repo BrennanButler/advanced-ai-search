@@ -92,9 +92,19 @@ npm run build:wizard # the wordpress-wizard workspace package only
 their `prebuild` hook. The admin build also regenerates the route and page
 registration files under `build/`.
 
-For watch mode, run `npm run start` for the admin routes and/or
-`npm run start:blocks` for blocks. To watch the wizard package source, run
-`npm run dev --workspace wordpress-wizard` in a separate terminal.
+For a combined watch session, run:
+
+```sh
+npm run dev
+```
+
+This starts the admin route watcher, the block watcher, and the wizard package
+watcher together. It also watches `components/**` and the wizard's `dist/**`
+and triggers an admin route rebuild when either changes.
+
+To run a single watcher instead, use `npm run start` for admin routes,
+`npm run start:blocks` for blocks, or
+`npm run dev --workspace wordpress-wizard` for the wizard package.
 
 ### 4. Stop wp-env
 

@@ -6,6 +6,7 @@
     "composer dump-autoload"
   ],
   "startCommand": "npx wp-env start",
+  "devStartCommand": "npm run dev",
   "stopCommand": "npx wp-env stop",
   "appUrl": "http://localhost:8032",
   "healthPath": "/",

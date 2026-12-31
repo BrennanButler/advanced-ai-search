@@ -17,7 +17,8 @@
         "build:all": "npm run build:blocks && npm run build",
         "prestart": "npm run build:wizard",
         "start": "wp-build --watch",
-        "start:blocks": "wp-scripts start"
+        "start:blocks": "wp-scripts start",
+        "dev": "node scripts/dev.mjs"
     },
     "wpPlugin": {
         "name": "scovello",
@@ -37,6 +38,7 @@
         "@wordpress/prettier-config": "^4.48.0",
         "@wordpress/route": "^0.25.0",
         "@wordpress/scripts": "^30.27.0",
+        "chokidar": "^4.0.3",
         "eslint-config-prettier": "^10.1.8",
         "typescript": "5.9.3"
     },
